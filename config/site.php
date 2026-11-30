@@ -1,6 +1,9 @@
 <?php declare(strict_types=1);
 
 return [
+    'boot' => [
+        'dependable-ui-platform-colors' => \App\Studio\Presentation\DependableUiTheme::class.'::registerPlatformColors',
+    ],
     'routes' => [
         'app/routes.php',
     ],

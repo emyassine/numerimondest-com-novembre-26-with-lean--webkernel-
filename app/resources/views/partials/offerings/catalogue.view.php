@@ -26,34 +26,9 @@
     description="Digital assets, systems and teams, built to compound. Fixed-scope, partner-led mandates from Numerimondes."
 >
     <style>
-        .nm-services-marketplace .nm-page-heading {
-            min-height: 38vh; padding: 110px 0 40px; display:flex; flex-direction:column; justify-content:center; gap:22px;
-        }
-        .nm-services-kicker { margin:0; color:#77746e; font:400 10px/1.35 var(--nm-title); letter-spacing:.15em; text-transform:uppercase; }
-        .nm-services-marketplace .nm-page-heading h1 { margin:0; }
-        .nm-services-intro { max-width:730px; margin:0; font:400 18px/1.4 var(--nm-body); }
         .nm-marketplace-layout { max-width:1600px; margin:0 auto; }
-        .nm-marketplace-sidebar { position:sticky; top:100px; padding:24px 20px; border:1px solid var(--border-default, var(--nm-line)); border-radius:var(--radius-md, .375rem); background:var(--surface-panel, #fff); box-shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.04); }
-        .nm-marketplace-sidebar h2 { margin:0 0 24px; font:400 11px/1.4 var(--nm-title); letter-spacing:.14em; text-transform:uppercase; }
-        .nm-marketplace-search { display:grid; gap:10px; margin-bottom:25px; }
-        .nm-marketplace-search label,.nm-marketplace-filter-title { font:400 9px/1.4 var(--nm-title); letter-spacing:.13em; text-transform:uppercase; }
-        .nm-marketplace-search input[type=search] { width:100%; min-height:42px; padding:9px 10px; border:1px solid rgba(17,17,17,.24); border-radius:0; color:var(--nm-ink); background:transparent; font:400 14px/1.4 var(--nm-title); }
-        .nm-marketplace-select { width:100%; min-height:42px; padding:8px 10px; border:1px solid rgba(17,17,17,.24); border-radius:0; color:var(--nm-ink); background:transparent; font:400 13px/1.4 var(--nm-title); }
-        .nm-marketplace-filter { margin:0 0 22px; padding:0; border:0; }
-        .nm-marketplace-filter-title { display:block; margin-bottom:12px; }
-        .nm-marketplace-priced { display:flex; align-items:flex-start; gap:9px; font:400 14px/1.4 var(--nm-title); }
-        .nm-marketplace-priced input { margin:3px 0 0; accent-color:#111; }
-        .nm-marketplace-apply { width:100%; min-height:42px; border:0; border-bottom:1px solid currentColor; color:var(--nm-ink); background:none; font:400 9px/1.4 var(--nm-title); letter-spacing:.13em; text-align:left; text-transform:uppercase; cursor:pointer; }
-        .nm-marketplace-reset { display:inline-block; margin-top:18px; color:var(--primary-600); font:400 12px/1.4 var(--nm-title); text-underline-offset:3px; }
         .nm-marketplace-main { min-width:0; }
-        .nm-marketplace-commitments { display:grid; gap:10px; }
-        .nm-marketplace-commitments h2 { margin:0 0 4px; font:400 10px/1.4 var(--nm-title); letter-spacing:.14em; text-transform:uppercase; }
-        .nm-marketplace-commitment { min-height:150px; padding:18px 16px; border:1px solid var(--border-default, var(--nm-line)); border-radius:var(--radius-md, .375rem); background:var(--surface-panel, #fff); box-shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.04); }
-        .nm-marketplace-commitment-number { margin:0 0 18px; color:#77746e; font:400 9px/1.3 var(--nm-title); letter-spacing:.12em; }
-        .nm-marketplace-commitment h3 { margin:0 0 8px; font:400 11px/1.4 var(--nm-title); letter-spacing:.08em; text-transform:uppercase; }
-        .nm-marketplace-commitment p { margin:0; font:400 13px/1.45 var(--nm-body); }
         .nm-marketplace-results { margin:0 0 15px; color:#77746e; font:400 10px/1.4 var(--nm-title); letter-spacing:.1em; text-transform:uppercase; }
-        .nm-marketplace-grid { padding:0; }
         .nm-marketplace-practice-group { margin:0 0 34px; }
         .nm-marketplace-practice-heading { margin:0 0 14px; padding:0 0 9px; display:flex; align-items:baseline; justify-content:space-between; gap:16px; border-bottom:1px solid var(--border-default, var(--nm-line)); }
         .nm-marketplace-practice-heading h2 { margin:0; font:400 11px/1.4 var(--nm-title); letter-spacing:.13em; text-transform:uppercase; }
@@ -63,46 +38,32 @@
         .nm-marketplace-empty p { margin:0 0 20px; font:400 16px/1.45 var(--nm-body); }
         .nm-marketplace-empty a { width:fit-content; display:inline-flex; align-items:center; gap:5px; color:var(--primary-600); font:400 9px/1.4 var(--nm-title); letter-spacing:.14em; text-transform:uppercase; text-underline-offset:5px; }
         .nm-services-marketplace [hidden] { display:none !important; }
-        .nm-services-notes { margin-top:34px; padding-top:18px; border-top:1px solid var(--border-default, var(--nm-line)); }
-        .nm-welcome-dialog { width:min(92vw,640px); max-height:88vh; padding:0; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); color:var(--nm-ink); background:var(--surface-panel,#fff); box-shadow:0 24px 80px rgba(15,23,42,.24); }
-        .nm-welcome-dialog::backdrop { background:rgba(15,23,42,.48); }
-        .nm-welcome-content { padding:clamp(22px,5vw,40px); }
-        .nm-welcome-content h2 { margin:0 0 10px; font:400 clamp(25px,4vw,36px)/1.12 var(--nm-title); }
-        .nm-welcome-content p { margin:0 0 20px; }
-        .nm-welcome-intents { display:grid; gap:9px; margin:0 0 20px; }
-        .nm-welcome-intents button { min-height:48px; padding:12px 14px; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); color:inherit; background:#fff; text-align:left; cursor:pointer; }
-        .nm-welcome-intents button:focus-visible,.nm-welcome-content select:focus-visible { outline:3px solid #2563eb; outline-offset:2px; }
-        .nm-welcome-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-        .nm-marketplace-pricing-note { margin:0; color:#77746e; font:400 12px/1.55 var(--nm-body); }
-        .nm-marketplace-pricing-note a { color:var(--nm-ink); text-underline-offset:3px; }
-        @media (max-width:900px) {
-            .nm-marketplace-sidebar { padding:20px 15px; }
-            .nm-marketplace-commitments { grid-column:1 / -1; grid-template-columns:repeat(2,minmax(0,1fr)); }
-            .nm-marketplace-commitments h2 { grid-column:1 / -1; }
-            .nm-marketplace-commitment { min-height:0; }
-        }
-        @media (max-width:700px) {
-            .nm-services-marketplace .nm-page-heading { min-height:36vh; padding:95px 0 30px; gap:17px; }
-            .nm-services-kicker { font-size:8px; }
-            .nm-services-intro { font-size:15px; }
-            .nm-marketplace-sidebar { position:static; width:100%; padding:18px; }
-            .nm-marketplace-sidebar h2 { margin-bottom:18px; font-size:9px; }
-            .nm-marketplace-main { width:100%; }
-            .nm-marketplace-commitments { width:100%; grid-template-columns:1fr; }
-            .nm-marketplace-commitments h2 { grid-column:auto; }
-            .nm-marketplace-commitment { padding:18px; }
-            .nm-marketplace-commitment-number { margin-bottom:12px; }
-            .nm-marketplace-results { font-size:8px; }
-            .nm-marketplace-empty { padding:50px 15px; }
-            .nm-marketplace-empty h2 { font-size:11px; }
-            .nm-marketplace-empty p { font-size:14px; }
-        }
+        @media (max-width:700px) { .nm-marketplace-results { font-size:8px; } .nm-marketplace-empty { padding:50px 15px; } .nm-marketplace-empty h2 { font-size:11px; } .nm-marketplace-empty p { font-size:14px; } }
     </style>
 
     <main class="nm-page nm-services-marketplace">
         @include('studio::partials.offerings.catalogue.introduction', ['mandate_count' => $mandateCount])
 
-        @include('studio::partials.offerings.catalogue.three-engines', ['grid' => $threeColumnGrid])
+        <style>.nm-three-engines { margin-bottom:2rem; }</style>
+        <div class="nm-three-engines">
+            <div {{ $threeColumnGrid }}>
+                <x-webkernel-platform::card compact>
+                    <x-webkernel-platform::badge color="gray" size="sm">01 · Flagship assets</x-webkernel-platform::badge>
+                    <h3>For established groups and institutions</h3>
+                    <p>Search-engineered platforms, proprietary software and institutional brand doctrine. Mandates from 150,000 MAD.</p>
+                </x-webkernel-platform::card>
+                <x-webkernel-platform::card compact>
+                    <x-webkernel-platform::badge color="gray" size="sm">02 · Revenue force</x-webkernel-platform::badge>
+                    <h3>For owner-led businesses that need to sell</h3>
+                    <p>We recruit the salesperson, install the CRM and supervise the rhythm. The owner keeps control; we supply the method.</p>
+                </x-webkernel-platform::card>
+                <x-webkernel-platform::card compact>
+                    <x-webkernel-platform::badge color="gray" size="sm">03 · Vertical software</x-webkernel-platform::badge>
+                    <h3>For sectors still run on paper and spreadsheets</h3>
+                    <p>One software engine deployed sector by sector: driving schools, private schools, bookshops. Monthly subscription.</p>
+                </x-webkernel-platform::card>
+            </div>
+        </div>
 
         @include('studio::partials.offerings.catalogue.selector', ['industries' => $industryOptions, 'business_needs' => $businessNeedOptions])
 
@@ -124,10 +85,35 @@
                     <p>Try a broader term or describe the outcome you need.</p>
                     <a href="{{ simple_site('studio', 'contact') }}">Discuss a tailored brief <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
                 </div>
-                @include('studio::partials.offerings.catalogue.pricing-policy', ['currency' => $displayCurrency, 'rateMetadata' => $rateMetadata])
+                <style>
+                .nm-services-notes { margin-top:34px; padding-top:18px; border-top:1px solid var(--border-default,var(--nm-line)); }
+                .nm-marketplace-pricing-note { margin:0; color:#77746e; font:400 12px/1.55 var(--nm-body); }
+                .nm-marketplace-pricing-note a { color:var(--nm-ink); text-underline-offset:3px; }
+                </style>
+                <section class="nm-services-notes" aria-label="Service notes">
+                    <p class="nm-marketplace-pricing-note">
+                        @if ($displayCurrency === 'MAD')
+                            MAD is the catalogue reference currency. Starting prices reflect senior-led architecture and execution; final scope, timelines, and multi-mandate terms are confirmed in a written proposal prior to commencement.
+                        @else
+                            {{ $displayCurrency }} prices are indicative conversions, buffered and rounded for readability. Reference rate date: {{ $rateMetadata['rate_date'] !== '' ? $rateMetadata['rate_date'] : 'not available' }}@if ($rateMetadata['checked_at'] !== '') (checked {{ $rateMetadata['checked_at'] }} UTC)@endif. Final currency and fee are confirmed in a written proposal.
+                        @endif
+                        <a href="{{ simple_site('studio', 'pricing-policy') }}">Pricing &amp; engagement policy</a>.
+                    </p>
+                </section>
             </section>
 
         </div>
+        <style>
+            .nm-welcome-dialog { width:min(92vw,640px); max-height:88vh; padding:0; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); color:var(--nm-ink); background:var(--surface-panel,#fff); box-shadow:0 24px 80px rgba(15,23,42,.24); }
+            .nm-welcome-dialog::backdrop { background:rgba(15,23,42,.48); }
+            .nm-welcome-content { padding:clamp(22px,5vw,40px); }
+            .nm-welcome-content h2 { margin:0 0 10px; font:400 clamp(25px,4vw,36px)/1.12 var(--nm-title); }
+            .nm-welcome-content p { margin:0 0 20px; }
+            .nm-welcome-intents { display:grid; gap:9px; margin:0 0 20px; }
+            .nm-welcome-intents button { min-height:48px; padding:12px 14px; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); color:inherit; background:#fff; text-align:left; cursor:pointer; }
+            .nm-welcome-intents button:focus-visible,.nm-welcome-content select:focus-visible { outline:3px solid #2563eb; outline-offset:2px; }
+            .nm-welcome-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        </style>
         <dialog class="nm-welcome-dialog" id="nm-welcome-dialog" aria-labelledby="nm-welcome-title" aria-describedby="nm-welcome-description">
             <div class="nm-welcome-content">
                 <p class="nm-services-kicker">Numerimondes · commissioned work</p>

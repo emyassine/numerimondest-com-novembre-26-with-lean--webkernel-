@@ -1,3 +1,6 @@
+<style>
+.nm-offerings-detail-section { margin-top:2rem; }
+</style>
 <x-webkernel-platform::section id="revenue-force" heading="Revenue Force · Owner-led businesses">
     <h2>Hire the salesperson. Install the system. Manage the rhythm.</h2>
     <p>You carry the salary. We recruit, equip and supervise, so the sales function runs without becoming a second job for the owner.</p>
@@ -26,7 +29,7 @@
     @endif
 </x-webkernel-platform::section>
 
-<x-webkernel-platform::section id="modules" heading="Vertical Software · Early Access" style="margin-top:2rem">
+<x-webkernel-platform::section id="modules" heading="Vertical Software · Early Access" class="nm-offerings-detail-section">
     <h2>One software engine, deployed sector by sector.</h2>
     <p>Per-establishment monthly subscription, plus onboarding and data import. Join the waitlist: we prioritise the sectors that respond first.</p>
     <div {{ $grid }}>
@@ -43,7 +46,7 @@
     </div>
 </x-webkernel-platform::section>
 
-<x-webkernel-platform::section id="playbooks" heading="Capability Transfer · Executive Playbooks" style="margin-top:2rem">
+<x-webkernel-platform::section id="playbooks" heading="Capability Transfer · Executive Playbooks" class="nm-offerings-detail-section">
     <h2>Keep control of the method. Delegate execution when you choose.</h2>
     <p>Each Playbook transfers a complete operating architecture (processes, decision grids, selection criteria, scripts and technical structure) with a working session with a partner. If you commission full execution within 30 days, the Playbook fee is credited in full.</p>
     <div {{ $grid }}>

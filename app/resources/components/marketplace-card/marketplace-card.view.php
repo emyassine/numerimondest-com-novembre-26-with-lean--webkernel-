@@ -18,25 +18,23 @@
     $industries = implode(',', $service['industries'] ?? []);
     $business_needs = implode(',', $service['business_needs'] ?? []);
 @endphp
+
+@once
 <style>
-.nm-marketplace-card.is-removing { opacity: 0; transform: translateY(5px); }
-.nm-marketplace-card:hover { transform: translateY(-2px); }
-.nm-marketplace-card-link:hover .nm-marketplace-card-image { transform: scale(1.018); }
-.nm-marketplace-card-modal-content > a:hover { text-decoration: underline; text-underline-offset: .2em; }
-
-@media (max-width: 700px) {
-  .nm-marketplace-card-image-wrap { aspect-ratio:1.8 !important; }
-  .nm-marketplace-card-content { padding:16px !important; }
-  .nm-marketplace-card-status { font-size:8px !important; }
-  .nm-marketplace-card-heading h3 { font-size:18px !important; }
-  .nm-marketplace-card-footer { padding:0 16px 16px !important; }
+.nm-marketplace-card.is-removing { opacity:0; transform:translateY(5px); }
+.nm-marketplace-card:hover { transform:translateY(-2px); }
+.nm-marketplace-card-link:hover .nm-marketplace-card-image { transform:scale(1.018); }
+.nm-marketplace-card-modal-content > a:hover { text-decoration:underline; text-underline-offset:.2em; }
+@media (max-width:700px) {
+    .nm-marketplace-card-image-wrap { aspect-ratio:1.8 !important; }
+    .nm-marketplace-card-content { padding:16px !important; }
+    .nm-marketplace-card-status { font-size:8px !important; }
+    .nm-marketplace-card-heading h3 { font-size:18px !important; }
+    .nm-marketplace-card-footer { padding:0 16px 16px !important; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .nm-marketplace-card,
-  .nm-marketplace-card-image { transition: none; }
-}
+@media (prefers-reduced-motion:reduce) { .nm-marketplace-card, .nm-marketplace-card-image { transition:none; } }
 </style>
+@endonce
 <x-webkernel-platform::section
     :class="$card_classes"
     style="min-width:0;overflow:hidden;border-radius:var(--radius-md,.375rem)"
