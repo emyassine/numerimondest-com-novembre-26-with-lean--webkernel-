@@ -24,7 +24,6 @@
 @endphp
 
 <x-studio::page
-    class="bleed-page"
     :title="$project['name'].' — Numerimondes'"
     :description="$project['introduction']"
 >
@@ -53,7 +52,7 @@
             </div>
         </header>
 
-        <figure class="nm-project-detail-cover">
+        <figure class="nm-project-detail-cover bleed-page">
             <img
                 src="{{ $coverSource }}"
                 alt="{{ $project['cover_alt'] }}"

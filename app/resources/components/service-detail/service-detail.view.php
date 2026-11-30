@@ -14,7 +14,6 @@
 @endphp
 
 <x-studio::page
-    class="bleed-page"
     :title="__t($service['name'] ?? '').' — Numerimondes'"
     :description="$service['summary'] ?? $service['description'] ?? $service['introduction'] ?? ''"
 >
@@ -34,7 +33,7 @@
             </div>
         </header>
 
-        <figure class="nm-service-detail-image">
+        <figure class="nm-service-detail-image bleed-page">
             <img
                 src="{{ $imageSource }}"
                 alt="{{ $service['image_alt'] ?? __t($service['name'] ?? '') }}"

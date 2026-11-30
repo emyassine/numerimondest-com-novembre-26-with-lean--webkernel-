@@ -653,6 +653,18 @@ class Color
         return static::generatePalette($color);
     }
 
+    /** @return array<int, string> */
+    public static function fromCssColor(string $color): array
+    {
+        $color = match (strtolower(trim($color))) {
+            'white' => '#ffffff',
+            'black' => '#000000',
+            default => trim($color),
+        };
+
+        return static::generatePalette($color);
+    }
+
     /**
      * @return array<int, string>
      */

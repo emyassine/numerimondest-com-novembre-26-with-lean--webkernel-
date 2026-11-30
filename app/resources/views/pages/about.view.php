@@ -105,13 +105,14 @@
 @endphp
 
 <x-studio::page
-    class="bleed-page"
+    :page-width="['desktop' => '1200px']"
     title="About — Numerimondes"
     description="Founder-led consulting and solutions delivered by small specialist teams in Casablanca, Morocco."
 >
     <style>
         .nm-about-intro {
-            height: 100vh;
+            height:82vh;
+            height:min(82svh,900px);
             min-height: 600px;
             padding:0;
             display: flex;
@@ -124,7 +125,7 @@
             position:relative;
             overflow:hidden;
         }
-        .nm-about-intro .nm-imagen__content { display:flex; width:100%; height:100%; padding:90px max(7vw,50px) 60px; flex-direction:column; justify-content:center; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 48%,rgba(0,0,0,.05)); }
+        .nm-about-intro .nm-imagen__content { display:flex; width:100%; height:100%; padding:90px max(var(--studio-page-gutter,50px),calc((100vw - var(--studio-page-width-desktop,1200px))/2)) 60px; flex-direction:column; justify-content:center; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 48%,rgba(0,0,0,.05)); }
         .nm-about-intro > .nm-imagen.nm-about-hero { position:absolute; inset:0; height:100%; }
         .nm-about-hero .nm-imagen__image { object-position:center 28%; }
         .nm-about-intro h1 {
@@ -139,15 +140,15 @@
             margin: 30px 0 0;
         }
         @media (max-width: 700px) {
-            .nm-about-intro { min-height: 500px; padding:0; align-items:center; text-align:center; }
-            .nm-about-intro .nm-imagen__content { padding:85px 20px 45px; align-items:center; background:rgba(0,0,0,.6); }
-            .nm-about-intro p { margin:30px auto 0; }
+            .nm-about-intro { height:76vh; height:76svh; min-height:500px; padding:0; align-items:flex-start; text-align:left; }
+            .nm-about-intro .nm-imagen__content { padding:85px var(--studio-page-gutter,20px) 45px; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.4)); }
+            .nm-about-intro p { margin:30px 0 0; }
             .nm-about-intro h1 { max-width: 12.49rem; font-size: 12px; }
         }
     </style>
     <main class="nm-page nm-about-page">
-        <section class="nm-about-intro" data-srs-header-tone="light">
-            <x-studio::imagen :images="$about['team'][0]['images']" storage-key="about-hero" interval="5000" :decorative="true" :priority="true" class="nm-about-hero">
+        <section class="nm-about-intro bleed-page" data-srs-header-tone="light">
+            <x-studio::imagen :images="[$about['team'][0]['images'][0]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
                 <h1>Independent by design.<br>Curious by nature.</h1>
                 <p class="bigger">{{ $about['intro'] }}</p>
             </x-studio::imagen>
@@ -207,7 +208,7 @@
         </section>
 
         <style>
-            .nm-about-page .nm-team { padding:0 50px 70px; }
+            .nm-about-page .nm-team { padding:0 0 70px; }
             .nm-founder-profile { min-width:0; }
             .nm-founder-profile h2 { margin:0 0 2rem; }
             .nm-founder-portrait { width:100%; aspect-ratio:1; background:#f1f5f9; }
@@ -238,7 +239,7 @@
                 @foreach ($about['team'] as $person)
                     <article class="nm-founder-profile">
                         <h2>Founder</h2>
-                        <x-studio::imagen :images="$person['images']" storage-key="about-founder" interval="5000" class="nm-founder-portrait" />
+                        <x-studio::imagen :images="[$person['images'][1]]" storage-key="about-founder" class="nm-founder-portrait" />
                         <h3>{{ $person['name'] }}</h3>
                          <p class="bigger secondary-text uppercase">{{ $person['role'] }}</p>
                          <p class="bigger mt-4">{{ $person['bio'] }}</p>

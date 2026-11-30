@@ -47,4 +47,18 @@ class ButtonComponent implements HasColor, HasDefaultGrayColor
             ->darkBackground(bg: 600, hover: 500, alternateHover: 700)
             ->get();
     }
+
+    /** @param array<int, string> $color @return array<string, int> */
+    public function getColorMapForAlias(array $color, ?string $alias): array
+    {
+        if ($alias !== 'primary' || $this->isOutlined) {
+            return $this->getColorMap($color);
+        }
+
+        return ButtonComponentColorMap::make($color)
+            ->minContrastRatio(Color::WCAG_AA_TEXT)
+            ->lightBackground(bg: 400, hover: 300, alternateHover: 500)
+            ->darkBackground(bg: 600, hover: 500, alternateHover: 700)
+            ->get();
+    }
 }

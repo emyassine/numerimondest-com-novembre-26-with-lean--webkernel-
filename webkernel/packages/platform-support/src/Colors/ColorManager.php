@@ -136,7 +136,9 @@ class ColorManager
             return $this->componentClasses[$componentKey][$color] = $classes;
         }
 
-        $map = $component->getColorMap($resolvedColor);
+        $map = method_exists($component, 'getColorMapForAlias')
+            ? $component->getColorMapForAlias($resolvedColor, $color)
+            : $component->getColorMap($resolvedColor);
 
         return $this->componentClasses[$componentKey][$color] = [
             ...$classes,

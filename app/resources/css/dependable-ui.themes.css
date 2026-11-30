@@ -10,17 +10,10 @@
   --primary-800: var(--blue-800);
   --primary-900: var(--blue-900);
   --primary-950: var(--blue-950);
+  --primary-400: oklch(54.6% 0.245 262.881);
   --nm-paper: var(--nm-studio-background, #f1f5f9);
   --surface-canvas: var(--nm-paper);
   --surface-panel: #ffffff;
-  --action-primary-bg: var(--primary-400);
-  --action-primary-fg: var(--primary-950);
-  --action-primary-hover: var(--primary-300);
-  --action-primary-hover-fg: var(--primary-950);
-  --action-primary-dark-bg: var(--primary-600);
-  --action-primary-dark-fg: var(--primary-50);
-  --action-primary-dark-hover: var(--primary-500);
-  --action-primary-dark-hover-fg: var(--primary-50);
   --text-primary: #111111;
   --text-secondary: rgba(17, 17, 17, 0.56);
   --border-default: rgba(17, 17, 17, 0.2);

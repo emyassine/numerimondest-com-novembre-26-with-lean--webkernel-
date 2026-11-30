@@ -4,7 +4,7 @@
   width: min(100%, 1080px);
   min-height: 64vh;
   margin: 0 auto;
-  padding: 150px 50px 65px;
+  padding: 150px 0 65px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -65,7 +65,7 @@
 .nm-service-detail-sections {
   width: min(100%, 1120px);
   margin: 0 auto;
-  padding: 80px 50px 30px;
+  padding: 80px 0 30px;
 }
 
 .nm-service-detail-section {
@@ -98,13 +98,13 @@
 .nm-service-detail-close {
   width: min(100%, 1120px);
   margin: 0 auto;
-  padding: 65px 50px 10px;
+  padding: 65px 0 10px;
 }
 
 .nm-service-detail-related {
   width: min(100%, 1120px);
   margin: 0 auto;
-  padding: 70px 50px 10px;
+  padding: 70px 0 10px;
 }
 
 .nm-service-detail-related > h2 {
@@ -120,7 +120,7 @@
 
 @media (max-width: 700px) {
   .nm-service-detail { padding-bottom: 40px; }
-  .nm-service-detail-intro { min-height: 58vh; padding: 125px 20px 45px; }
+  .nm-service-detail-intro { min-height: 58vh; padding: 125px 0 45px; }
   .nm-service-detail-category,
   .nm-service-detail-cta,
   .nm-service-detail-close a { font-size: 8px; }
@@ -128,14 +128,14 @@
   .nm-service-detail-lead { font-size: 15px; }
   .nm-service-detail-price { font-size: 17px; }
   .nm-service-detail-price span { font-size: 8px; }
-  .nm-service-detail-sections { padding: 45px 20px 15px; }
+  .nm-service-detail-sections { padding: 45px 0 15px; }
   .nm-service-detail-section { grid-template-columns: 1fr; gap: 20px; padding: 30px 0; }
   .nm-service-detail-section h2,
   .nm-service-detail-close h2 { font-size: 12px; }
   .nm-service-detail-section p,
   .nm-service-detail-section li,
   .nm-service-detail-close p { font-size: 15px; }
-  .nm-service-detail-close { padding: 40px 20px 0; }
-  .nm-service-detail-related { padding: 45px 20px 0; }
+  .nm-service-detail-close { padding: 40px 0 0; }
+  .nm-service-detail-related { padding: 45px 0 0; }
   .nm-service-detail-related > h2 { font-size: 10px; }
 }

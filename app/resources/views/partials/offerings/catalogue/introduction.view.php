@@ -1,5 +1,7 @@
 <style>
-.nm-services-marketplace .nm-page-heading { min-height:38vh; padding:110px 0 40px; display:flex; flex-direction:column; justify-content:center; gap:22px; }
+.nm-services-marketplace .nm-page-heading {
+	min-height:53vh; padding:110px 0 40px; display:flex; flex-direction:column; justify-content:center; gap:22px;
+}
 .nm-services-kicker { margin:0; color:#77746e; font:400 10px/1.35 var(--nm-title); letter-spacing:.15em; text-transform:uppercase; }
 .nm-services-marketplace .nm-page-heading h1 { margin:0; }
 .nm-services-intro { max-width:730px; margin:0; font:400 18px/1.4 var(--nm-body); }

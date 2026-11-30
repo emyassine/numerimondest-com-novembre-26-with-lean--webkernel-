@@ -80,10 +80,10 @@
         {{ $subheader }}
     </x-slot>
     <style>
-        .studio-page-frame { box-sizing:border-box; width:100%; margin-inline:auto; padding-inline:50px; }
+        .studio-page-frame { --studio-page-gutter:50px; box-sizing:border-box; width:100%; margin-inline:auto; padding-inline:var(--studio-page-gutter); }
         .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-desktop) + 100px); }
         .studio-page-frame--unbounded { max-width:none; }
-        .studio-page-frame.bleed-page { width:100%; max-width:none; margin:0; padding-inline:0; }
+        .bleed-page { box-sizing:border-box; width:100vw; max-width:none; margin-inline:calc(50% - 50vw); padding-inline:0; }
         .nm-page { width: 100%; margin: 0; padding: 0; }
         .nm-page [x-cloak] { display: none !important; }
         .nm-page h1,
@@ -114,9 +114,8 @@
             text-transform: none;
         }
         @media (max-width: 700px) {
-            .studio-page-frame { width:100%; padding-inline:20px; }
+            .studio-page-frame { --studio-page-gutter:20px; width:100%; }
             .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-mobile) + 40px); }
-            .studio-page-frame.bleed-page { padding-inline:0; }
             .nm-page-heading { min-height: 55vh; }
         }
         @media (min-width:701px) and (max-width:900px) {
