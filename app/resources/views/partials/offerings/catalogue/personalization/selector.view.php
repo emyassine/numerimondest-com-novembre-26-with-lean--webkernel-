@@ -106,7 +106,7 @@
 .nm-fit__summary-select .fi-select-input { display: inline-block; width: auto !important; min-width: 7rem; max-width: min(100%, 21rem); padding-block: .15rem; font-size: .9em; vertical-align: baseline; }
 .nm-color-select { position: relative; display: inline-block; min-width: 0; max-width: 100%; vertical-align: middle; --nm-color-select-accent: #64748b; }
 .nm-color-select__native { min-width: 0; max-width: 100%; }
-.nm-fit.is-enhanced .nm-color-select__native { display: none !important; }
+.nm-color-select.is-enhanced .nm-color-select__native { display: none !important; }
 .nm-color-select__trigger[hidden], .nm-color-select__menu[hidden] { display: none !important; }
 .nm-color-select__trigger:not([hidden]) { display: inline-flex; width: auto; max-width: 100%; min-height: 2rem; align-items: center; gap: .45rem; padding: .2rem .55rem; border: 1px solid color-mix(in srgb, var(--nm-color-select-accent) 42%, white); border-radius: .55rem; color: var(--nm-color-select-accent); background: color-mix(in srgb, var(--nm-color-select-accent) 8%, white); font: inherit; line-height: 1.25; text-align: left; cursor: pointer; vertical-align: middle; }
 .nm-color-select__current-label { min-width: 0; overflow-wrap: anywhere; }
@@ -370,6 +370,7 @@
             var menu = wrapper.querySelector('[data-nm-color-menu]');
             if (!select || !trigger || !menu || wrapper.dataset.enhanced === 'true') return;
             wrapper.dataset.enhanced = 'true';
+            wrapper.classList.add('is-enhanced');
             trigger.hidden = false;
             trigger.setAttribute('aria-controls', (select.id || 'nm-select') + '-options');
             menu.id = (select.id || 'nm-select') + '-options';
