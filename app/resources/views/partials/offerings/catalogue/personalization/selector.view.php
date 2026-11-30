@@ -129,6 +129,7 @@
 .nm-fit__option:hover { border-color: #c41218; }
 .nm-fit__option:has(input:checked) { border-color: #c41218; color: #fff; background: #c41218; box-shadow: 0 0 0 1px #c41218; }
 .nm-fit__option:has(input:focus-visible) { outline: 2px solid #c41218; outline-offset: 3px; }
+.nm-fit__choice-actions { display: flex; align-items: center; gap: .35rem 1rem; flex-wrap: wrap; margin-top: .55rem; }
 .nm-fit__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .65rem; }
 .nm-fit__field { display: grid; gap: .25rem; font-size: .78rem; }
 .nm-fit__step + .nm-fit__step { margin-top: 1.75rem; }
@@ -137,10 +138,11 @@
 
 /* Actions and result. */
 .nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.nm-fit__result { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--nm-fit-line); outline: none; }
+.nm-fit__result { width: 100%; margin-top: 1.5rem; padding: 1rem 0 0; border-top: 1px solid var(--nm-fit-line); outline: none; }
 .nm-fit__result p { margin: 0 0 .75rem; }
-.nm-fit__result h3 { margin: 0 0 .75rem; }
+.nm-page .nm-fit__result h3 { margin: 0 0 .5rem; font: 500 .9rem/1.4 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__result ul { margin: 0; padding-left: 1.25rem; }
+.nm-fit__result-note { color: var(--nm-fit-muted); font-size: .84rem; }
 .nm-fit__result > p:last-child { margin: .75rem 0 0; }
 .nm-fit__all-view { position: relative; min-height: 360px; padding: .25rem 2.25rem .5rem 0; background: var(--surface-panel, #fff); }
 .nm-fit__all-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .5rem; }
@@ -154,7 +156,7 @@
     .nm-fit-section { margin-bottom: 2rem; }
     .nm-fit-layout { grid-template-columns: 1fr; gap: 1.5rem; }
     .nm-fit__visual { aspect-ratio: 16 / 10; }
-    .nm-fit__heading { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+    .nm-fit__heading { font-size: clamp(1.4rem, 6vw, 1.8rem); }
     .nm-fit__intro { margin-bottom: 1rem; font-size: .9rem; }
     .nm-fit__progress { gap: .35rem; }
     .nm-fit__crumb { font-size: .7rem; }
@@ -181,7 +183,7 @@
             <x-studio::imagen :images="[$image]" :alt="$imageAlt" />
         </div>
         <div class="nm-fit__content">
-            <div class="nm-fit" id="{{ $id }}" data-nm-fit data-async="{{ $async ? 'true' : 'false' }}" data-has-initial-answers="{{ $initialAnswers !== [] ? 'true' : 'false' }}" data-server-qualified="{{ $qualified ? 'true' : 'false' }}" data-state-cookie="nm_service_fit_state">
+            <div class="nm-fit" id="{{ $id }}" data-nm-fit data-async="{{ $async ? 'true' : 'false' }}" data-has-initial-answers="{{ $initialAnswers !== [] ? 'true' : 'false' }}" data-server-qualified="{{ $qualified ? 'true' : 'false' }}" data-state-cookie="nm_service_fit_state" data-csrf-token="{{ \Webkernel\Csrf::token('form') }}">
         <ol class="nm-fit__progress" aria-label="Progress">
             @foreach ($steps as $i => $step)
                 <li class="nm-fit__crumb" data-nm-crumb>
@@ -213,19 +215,25 @@
                             @endforeach
                         </div>
 
-                        @if ($step['more'] !== [])
-                            <x-webkernel-platform::link tag="button" type="button" color="primary" size="sm" :data-nm-show-all="$step['key']">{{ $step['more_label'] }}</x-webkernel-platform::link>
-                        @endif
+                        <div class="nm-fit__choice-actions">
+                            @if ($step['more'] !== [])
+                                <x-webkernel-platform::link tag="button" type="button" color="primary" size="sm" :data-nm-show-all="$step['key']">{{ $step['more_label'] }}</x-webkernel-platform::link>
+                            @endif
+                            @if ($i < count($steps) - 1)
+                                <x-webkernel-platform::link tag="button" type="button" color="gray" size="sm" data-nm-skip-question>Skip for now</x-webkernel-platform::link>
+                            @endif
+                        </div>
                     @elseif ($step['type'] === 'fields')
                         <div class="nm-fit__fields">
                             @foreach ($step['fields'] as $field)
+                                @php $fieldId = $id . '-' . $field['name']; @endphp
                                 <label class="nm-fit__field">
                                     <span>{{ $field['label'] }}</span>
-                                    <select name="{{ $field['name'] }}">
+                                    <x-webkernel-platform::input.select :id="$fieldId" :name="$field['name']">
                                         @foreach ($field['options'] as $value => $text)
                                             <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? '') === $value)>{{ $text }}</option>
                                         @endforeach
-                                    </select>
+                                    </x-webkernel-platform::input.select>
                                 </label>
                             @endforeach
                         </div>
@@ -245,14 +253,14 @@
             <p class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Answer at least {{ $minCategories }} areas to see tailored service offers.</p>
         </form>
 
-        <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
-            <p data-nm-summary></p>
-            <h3>Recommended for you</h3>
-            <ul data-nm-recommendations></ul>
-            <p>Your answers unlock the full catalogue below, with a tailored starting point for your brief.</p>
-        </div>
     </div>
         </div>
+    </div>
+    <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
+        <p data-nm-summary></p>
+        <h3>Recommended for you</h3>
+        <ul data-nm-recommendations></ul>
+        <p class="nm-fit__result-note" data-nm-result-note></p>
     </div>
     </div>
     <div class="nm-fit__all-view" data-nm-fit-all-view hidden aria-live="polite">
@@ -296,11 +304,11 @@
         var btnBack = root.querySelector('[data-nm-back]');
         var btnSubmit = root.querySelector('[data-nm-submit]');
         var btnReset = root.querySelector('[data-nm-reset]');
-        var result = root.querySelector('[data-nm-result]');
+        var result = component.querySelector('[data-nm-result]');
         var minError = root.querySelector('[data-nm-min-error]');
         var minCategories = Number(form.getAttribute('data-min-categories') || 1);
-        var summary = root.querySelector('[data-nm-summary]');
-        var list = root.querySelector('[data-nm-recommendations]');
+        var summary = component.querySelector('[data-nm-summary]');
+        var list = component.querySelector('[data-nm-recommendations]');
         var isAsync = root.getAttribute('data-async') === 'true';
         var cookieName = root.getAttribute('data-state-cookie');
         var current = 0;
@@ -408,6 +416,13 @@
 
         component.querySelectorAll('[data-nm-close-all]').forEach(function (button) {
             button.addEventListener('click', closeAllOptions);
+        });
+
+        component.querySelectorAll('[data-nm-skip-question]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var questionIndex = steps.indexOf(button.closest('[data-nm-step]'));
+                if (questionIndex === current && questionIndex < steps.length - 1) show(questionIndex + 1, true);
+            });
         });
 
         component.querySelectorAll('[data-nm-select-id]').forEach(function (button) {

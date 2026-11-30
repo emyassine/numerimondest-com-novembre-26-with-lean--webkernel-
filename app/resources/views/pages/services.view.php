@@ -143,9 +143,11 @@
             const owner = form.querySelector('[name="owner"]');
             const fitForm = document.getElementById('nm-service-fit-form');
             const fitRoot = fitForm?.closest('[data-nm-fit]');
-            const fitResult = fitRoot?.querySelector('[data-nm-result]');
-            const fitSummary = fitRoot?.querySelector('[data-nm-summary]');
-            const fitRecommendations = fitRoot?.querySelector('[data-nm-recommendations]');
+            const fitComponent = fitRoot?.closest('[data-nm-fit-component]');
+            const fitResult = fitComponent?.querySelector('[data-nm-result]');
+            const fitSummary = fitComponent?.querySelector('[data-nm-summary]');
+            const fitRecommendations = fitComponent?.querySelector('[data-nm-recommendations]');
+            const fitResultNote = fitComponent?.querySelector('[data-nm-result-note]');
             const fitMinimumError = fitRoot?.querySelector('[data-nm-min-error]');
             const catalogue = document.getElementById('nm-services-catalogue');
             if (fitRoot?.dataset.completed === 'true') catalogue.hidden = false;
@@ -177,7 +179,7 @@
             const recordEvent = (event) => {
                 const eventData = fitForm ? new FormData(fitForm) : new FormData();
                 eventData.set('event', event);
-                fetch('/services/recommendations', { method:'POST', credentials:'same-origin', keepalive:true, headers:{Accept:'application/json'}, body:eventData }).catch(() => {});
+                fetch('/services/recommendations', { method:'POST', credentials:'same-origin', keepalive:true, headers:{Accept:'application/json','X-CSRF-Token':fitRoot?.dataset.csrfToken || ''}, body:eventData }).catch(() => {});
             };
             document.addEventListener('click', (event) => {
                 if (event.target instanceof Element && event.target.closest('[name="currency"]')) recordEvent('currency_change');
@@ -247,11 +249,14 @@
                 const industryLabel = industry?.closest('label')?.querySelector('span')?.textContent.trim();
                 const needLabel = businessNeed?.closest('label')?.querySelector('span')?.textContent.trim();
                 fitSummary.textContent = [industryLabel && `You selected ${industryLabel} as your industry`, needLabel && `your business need is ${needLabel}`, Object.keys(journey).length && 'Your optional business profile refines the ranking'].filter(Boolean).join(' and ')+'.';
+                fitResultNote.textContent = Object.keys(journey).length
+                    ? 'Your answers unlock the full catalogue below, with a tailored starting point for your brief. Explore related offers and opportunities.'
+                    : 'Your answers unlock the full catalogue below. Add details about your company’s size, revenue or ownership to get more specific recommendations and discover relevant opportunities.';
                 try {
-                    const response = await fetch(fitForm.action, {
+                    const response = await fetch('/services/recommendations', {
                         method: 'POST',
                         body: new FormData(fitForm),
-                        headers: { Accept: 'application/json' },
+                        headers: { Accept: 'application/json', 'X-CSRF-Token': fitRoot.dataset.csrfToken },
                         credentials: 'same-origin',
                     });
                     if (!response.ok) throw new Error('Recommendation request failed.');
