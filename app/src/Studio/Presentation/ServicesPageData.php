@@ -158,6 +158,7 @@ final class ServicesPageData
         $fitCategoryCount = (isset($initialAnswers['industry']) ? 1 : 0)
             + (isset($initialAnswers['business_need']) ? 1 : 0)
             + ($hasJourneyAnswer ? 1 : 0);
+        $fitAttempted = array_intersect(array_keys($query), array_merge(['industry', 'business_need'], array_keys($journeyOptions))) !== [];
         $servicesByPractice = [];
         foreach ($all as $service) $servicesByPractice[$slugify((string) $service['practice_name'])][] = $service;
 
@@ -166,7 +167,7 @@ final class ServicesPageData
             'catalogData' => $catalog, 'revenueForce' => $revenueForce,
             'industryOptions' => Industry::options(), 'businessNeedOptions' => BusinessNeed::options(),
             'initialAnswers' => $initialAnswers, 'fitCategoryCount' => $fitCategoryCount,
-            'fitQualified' => $fitCategoryCount >= 2,
+            'fitQualified' => $fitCategoryCount >= 2, 'fitAttempted' => $fitAttempted,
             'currencyOptions' => $currencyOptions,
             'displayCurrency' => $selectedCurrency, 'rateMetadata' => CurrencyRates::displayMetadata($selectedCurrency),
             'searchQuery' => is_string($query['q'] ?? null) ? trim($query['q']) : '',

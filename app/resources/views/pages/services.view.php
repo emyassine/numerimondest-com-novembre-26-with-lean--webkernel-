@@ -19,6 +19,7 @@
     $selectedEngagement = $pageData['selectedEngagement'];
     $initialAnswers = $pageData['initialAnswers'];
     $fitQualified = $pageData['fitQualified'];
+    $fitAttempted = $pageData['fitAttempted'];
     $threeColumnGrid = $pageData['threeColumnGrid'];
     $fourColumnGrid = $pageData['fourColumnGrid'];
 @endphp
@@ -55,6 +56,7 @@
             'method' => 'get',
             'minCategories' => 2,
             'initialAnswers' => $initialAnswers,
+            'showMinError' => $fitAttempted && ! $fitQualified,
         ])
 
         <div class="nm-marketplace-layout" id="nm-services-catalogue" @unless ($fitQualified) hidden @endunless>

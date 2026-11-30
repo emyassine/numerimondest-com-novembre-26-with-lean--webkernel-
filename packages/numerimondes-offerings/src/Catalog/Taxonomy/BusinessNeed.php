@@ -30,7 +30,7 @@ enum BusinessNeed: string
             self::Operations => 'Operations',
             self::Organization => 'Organization',
             self::RevenueGrowth => 'Revenue Growth',
-            self::SalesMarketing => 'Sales & Marketing',
+            self::SalesMarketing => 'Sales and Marketing',
             self::Transformation => 'Transformation',
         };
     }
