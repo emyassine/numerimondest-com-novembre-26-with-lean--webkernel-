@@ -54,7 +54,10 @@
                 'name' => 'Yassine El Moumen',
                 'role' => 'Founder & Managing Director',
                 'bio' => 'His experience brings together operational management, project delivery, training, consulting and software engineering. Research into technology, markets and how organizations work informs a practical approach grounded in business realities.',
-                'image' => 'about/founder.jpeg',
+                'images' => [
+                    ['src' => 'about/yassine-el-moumen-founder-portrait-casablanca.jpg', 'alt' => 'Portrait of Yassine El Moumen, founder of Numerimondes, wearing a black shirt', 'width' => 4928, 'height' => 3264],
+                    ['src' => 'about/yassine-el-moumen-founder-portrait-grey-jacket.jpg', 'alt' => 'Portrait of Yassine El Moumen, founder of Numerimondes, wearing a grey jacket', 'width' => 4928, 'height' => 3264],
+                ],
             ],
         ],
         'profile' => [
@@ -110,19 +113,20 @@
         .nm-about-intro {
             height: 100vh;
             min-height: 600px;
-            padding: 90px 50px 60px;
+            padding:0;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             color: #fffcf3;
-            text-align: center;
+            text-align: left;
             background-color: #222;
-            background-image: var(--nm-about-hero-image);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+            position:relative;
+            overflow:hidden;
         }
+        .nm-about-intro .nm-imagen__content { display:flex; width:100%; height:100%; padding:90px max(7vw,50px) 60px; flex-direction:column; justify-content:center; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 48%,rgba(0,0,0,.05)); }
+        .nm-about-intro > .nm-imagen.nm-about-hero { position:absolute; inset:0; height:100%; }
+        .nm-about-hero .nm-imagen__image { object-position:center 28%; }
         .nm-about-intro h1 {
             max-width: 550px;
             margin: 0;
@@ -132,21 +136,21 @@
         }
         .nm-about-intro p {
             max-width: 550px;
-            margin: 30px auto 0;
+            margin: 30px 0 0;
         }
         @media (max-width: 700px) {
-            .nm-about-intro { min-height: 500px; padding: 85px 20px 45px; }
+            .nm-about-intro { min-height: 500px; padding:0; align-items:center; text-align:center; }
+            .nm-about-intro .nm-imagen__content { padding:85px 20px 45px; align-items:center; background:rgba(0,0,0,.6); }
+            .nm-about-intro p { margin:30px auto 0; }
             .nm-about-intro h1 { max-width: 12.49rem; font-size: 12px; }
         }
     </style>
     <main class="nm-page nm-about-page">
-        <section
-            class="nm-about-intro"
-            style="--nm-about-hero-image:url('{{ simple_site('studio', 'about/hero.jpg') }}')"
-            data-srs-header-tone="light"
-        >
-            <h1>Independent by design.<br>Curious by nature.</h1>
-            <p class="bigger">{{ $about['intro'] }}</p>
+        <section class="nm-about-intro" data-srs-header-tone="light">
+            <x-studio::imagen :images="$about['team'][0]['images']" storage-key="about-hero" interval="5000" :decorative="true" :priority="true" class="nm-about-hero">
+                <h1>Independent by design.<br>Curious by nature.</h1>
+                <p class="bigger">{{ $about['intro'] }}</p>
+            </x-studio::imagen>
         </section>
 
         <section class="nm-about-section">
@@ -206,7 +210,8 @@
             .nm-about-page .nm-team { padding:0 50px 70px; }
             .nm-founder-profile { min-width:0; }
             .nm-founder-profile h2 { margin:0 0 2rem; }
-            .nm-founder-profile img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; object-position:center 35%; }
+            .nm-founder-portrait { width:100%; aspect-ratio:1; background:#f1f5f9; }
+            .nm-founder-portrait .nm-imagen__image { object-position:center 35%; }
             .nm-founder-profile h3 { margin:20px 0 7px; font:400 26px/1.2 Romie, Georgia, serif; letter-spacing:normal; text-transform:none; }
             .nm-founder-details { min-width:0; display:grid; gap:14px; }
             .nm-founder-section.fi-collapsed > .fi-section-content-ctn { display:none; }
@@ -233,7 +238,7 @@
                 @foreach ($about['team'] as $person)
                     <article class="nm-founder-profile">
                         <h2>Founder</h2>
-                        <img src="{{ $person['image'] }}" alt="{{ $person['name'] }}" width="2163" height="2163" fetchpriority="high">
+                        <x-studio::imagen :images="$person['images']" storage-key="about-founder" interval="5000" class="nm-founder-portrait" />
                         <h3>{{ $person['name'] }}</h3>
                          <p class="bigger secondary-text uppercase">{{ $person['role'] }}</p>
                          <p class="bigger mt-4">{{ $person['bio'] }}</p>

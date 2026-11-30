@@ -3,10 +3,16 @@
 ])
 
 @php
+    $coverSource = simple_site('studio', $project['cover']);
+    \App\Studio\Presentation\ImagenPreloads::register($coverSource);
     $coverPath = base_path('app/resources/views/pages/'.$project['cover']);
     $coverDimensions = is_file($coverPath) ? @getimagesize($coverPath) : false;
     $coverDimensions = $coverDimensions ?: [1200, 800];
     $logoPath = base_path('app/resources/views/pages/'.($project['logo'] ?? ''));
+    $logoSource = ! empty($project['logo']) ? simple_site('studio', $project['logo']) : null;
+    if (is_string($logoSource)) {
+        \App\Studio\Presentation\ImagenPreloads::register($logoSource);
+    }
     $logoDimensions = ! empty($project['logo']) && is_file($logoPath) ? @getimagesize($logoPath) : false;
     if (! $logoDimensions && ! empty($project['logo']) && is_file($logoPath) && strtolower(pathinfo($logoPath, PATHINFO_EXTENSION)) === 'svg') {
         $logoContents = @file_get_contents($logoPath);
@@ -28,7 +34,7 @@
                 @if (! empty($project['logo']))
                     <img
                         class="nm-project-detail-logo"
-                        src="{{ simple_site('studio', $project['logo']) }}"
+                        src="{{ $logoSource }}"
                         alt="{{ $project['logo_alt'] ?? $project['name'] }}"
                         width="{{ $logoDimensions[0] }}"
                         height="{{ $logoDimensions[1] }}"
@@ -49,7 +55,7 @@
 
         <figure class="nm-project-detail-cover">
             <img
-                src="{{ simple_site('studio', $project['cover']) }}"
+                src="{{ $coverSource }}"
                 alt="{{ $project['cover_alt'] }}"
                 width="{{ $coverDimensions[0] }}"
                 height="{{ $coverDimensions[1] }}"

@@ -25,6 +25,8 @@
     $locale = \Webkernel\I18n\I18nContext::get_locale();
     $locale = $locale !== '' ? $locale : (string) ($site['fallback_locale'] ?? 'en');
     $siteUi = is_array($site['ui'] ?? null) ? $site['ui'] : [];
+    $pageContent = (string) $slot;
+    $preloadImages = \App\Studio\Presentation\ImagenPreloads::consume();
 
     $isUnboundedWidth = $page_width === null;
     $pageWidthStyle = '';
@@ -72,6 +74,7 @@
     :canonical="$canonical"
     :locale="$locale"
     :site-ui="$siteUi"
+    :preload-images="$preloadImages"
     :site-prefix="$sitePrefix">
     <x-slot name="subheader">
         {{ $subheader }}
@@ -124,5 +127,5 @@
         'studio-page-frame',
         'studio-page-frame--custom-width' => ! $isUnboundedWidth,
         'studio-page-frame--unbounded' => $isUnboundedWidth,
-    ])->merge(['style' => $pageWidthStyle]) }}>{{ $slot }}</div>
+    ])->merge(['style' => $pageWidthStyle]) }}>{!! $pageContent !!}</div>
 </x-studio::website>

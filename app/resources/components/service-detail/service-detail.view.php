@@ -4,6 +4,10 @@
 ])
 
 @php
+    $imageSource = $service['image'] ?? '';
+    if (is_string($imageSource) && $imageSource !== '') {
+        \App\Studio\Presentation\ImagenPreloads::register($imageSource);
+    }
     $imagePath = base_path('app/resources/views/pages/'.($service['image_source'] ?? ''));
     $imageDimensions = is_file($imagePath) ? @getimagesize($imagePath) : false;
     $imageDimensions = $imageDimensions ?: [1200, 800];
@@ -32,7 +36,7 @@
 
         <figure class="nm-service-detail-image">
             <img
-                src="{{ $service['image'] }}"
+                src="{{ $imageSource }}"
                 alt="{{ $service['image_alt'] ?? __t($service['name'] ?? '') }}"
                 width="{{ $imageDimensions[0] }}"
                 height="{{ $imageDimensions[1] }}"
