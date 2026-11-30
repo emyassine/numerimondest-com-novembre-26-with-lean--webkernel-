@@ -8,9 +8,9 @@ final class ServiceFitFlow
     public static function businessStructures(): array
     {
         return [
-            'established-groups-institutions' => 'We’re an established group or institution.',
-            'owner-led-businesses' => 'We’re an owner-led business looking to grow sales.',
-            'small-business-paper' => 'We’re a small business still relying on paper or spreadsheets.',
+            'established-groups-institutions' => 'We’re an established group or institution',
+            'owner-led-businesses' => 'We’re an owner-led business looking to grow sales',
+            'small-business-paper' => 'We’re a small business still relying on paper or spreadsheets',
         ];
     }
 
@@ -18,11 +18,11 @@ final class ServiceFitFlow
     public static function journeyFields(): array
     {
         return [
-            ['name' => 'team_size', 'label' => 'Full-time team size', 'options' => ['' => 'Any', 'solo' => 'Solo', '2-10' => '2–10', '11-50' => '11–50', '51+' => '51+']],
-            ['name' => 'annual_revenue', 'label' => 'Annual revenue', 'options' => ['' => 'Prefer not to say', 'under-1m' => 'Under 1M MAD', '1m-10m' => '1–10M MAD', '10m-50m' => '10–50M MAD', '50m+' => '50M+ MAD']],
-            ['name' => 'profit_margin', 'label' => 'Net profit margin', 'options' => ['' => 'Prefer not to say', 'negative' => 'Below 0%', '0-10' => '0–10%', '11-25' => '11–25%', '26+' => '26%+']],
-            ['name' => 'ownership', 'label' => 'Ownership', 'options' => ['' => 'Any', 'solo' => 'Solo owner', 'partners' => 'With partners']],
-            ['name' => 'discovery', 'label' => 'When did you discover Numerimondes?', 'options' => ['' => 'Prefer not to say', 'recent' => 'Recently', 'months' => 'A few months ago', 'year+' => 'Over a year ago']],
+            ['name' => 'team_size', 'label' => 'team size', 'options' => ['' => 'not specified', 'solo' => 'one person', '2-10' => '2–10 people', '11-50' => '11–50 people', '51+' => 'more than 50 people']],
+            ['name' => 'annual_revenue', 'label' => 'annual revenue', 'options' => ['' => 'not disclosed', 'under-1m' => 'under 1M MAD', '1m-10m' => '1–10M MAD', '10m-50m' => '10–50M MAD', '50m+' => 'over 50M MAD']],
+            ['name' => 'profit_margin', 'label' => 'net profit margin', 'options' => ['' => 'not disclosed', 'negative' => 'below 0%', '0-10' => '0–10%', '11-25' => '11–25%', '26+' => 'over 25%']],
+            ['name' => 'ownership', 'label' => 'ownership', 'options' => ['' => 'not specified', 'solo' => 'held by a sole owner', 'partners' => 'shared with partners']],
+            ['name' => 'discovery', 'label' => 'discovery', 'options' => ['' => 'at an unspecified time', 'recent' => 'recently', 'months' => 'a few months ago', 'year+' => 'over a year ago']],
         ];
     }
 
@@ -88,21 +88,29 @@ final class ServiceFitFlow
         ];
 
         $summaryFields = [
-            ['name' => 'business_structure', 'label' => 'Business profile', 'options' => self::businessStructures(), 'placeholder' => 'Choose a profile'],
-            ['name' => 'industry', 'label' => 'Industry', 'options' => $industryOptions, 'placeholder' => 'Choose an industry'],
-            ['name' => 'business_need', 'label' => 'Business need', 'options' => $needOptions, 'placeholder' => 'Choose a business need'],
+            ['name' => 'business_structure', 'label' => 'Business profile', 'options' => self::businessStructures(), 'placeholder' => 'Choose a profile', 'before' => 'Your brief: ', 'after' => '.'],
+            ['name' => 'industry', 'label' => 'Industry', 'options' => $industryOptions, 'placeholder' => 'Choose an industry', 'before' => ' We operate in ', 'after' => ''],
+            ['name' => 'business_need', 'label' => 'Business need', 'options' => $needOptions, 'placeholder' => 'Choose a business need', 'before' => ' and are focused on ', 'after' => '.'],
+        ];
+        $journeySummaryCopy = [
+            'team_size' => ['before' => ' Our team size is ', 'after' => ''],
+            'annual_revenue' => ['before' => ', annual revenue is ', 'after' => ''],
+            'profit_margin' => ['before' => ', net profit margin is ', 'after' => ''],
+            'ownership' => ['before' => ', ownership is ', 'after' => ''],
+            'discovery' => ['before' => ', and we first heard of Numerimondes ', 'after' => '.'],
         ];
         foreach ($journeyFields as $field) {
             $summaryFields[] = [
                 'name' => $field['name'],
                 'label' => match ($field['name']) {
-                    'team_size' => 'Team size',
-                    'profit_margin' => 'Net profit margin',
-                    'discovery' => 'How you found us',
+                    'team_size' => 'team size',
+                    'profit_margin' => 'net profit margin',
+                    'discovery' => 'discovery',
                     default => $field['label'],
                 },
                 'options' => $field['options'],
                 'placeholder' => $field['options'][''] ?? 'Choose an option',
+                ...($journeySummaryCopy[$field['name']] ?? ['before' => ', ' . strtolower($field['label']) . ' is ', 'after' => '']),
             ];
         }
 

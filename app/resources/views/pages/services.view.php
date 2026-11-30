@@ -20,8 +20,7 @@
 
 <x-studio::page
     title="Services — Numerimondes"
-    description="Digital assets, systems and teams, built to compound. Fixed-scope, partner-led mandates from Numerimondes."
->
+    description="Digital assets, systems and teams, built to compound. Fixed-scope, partner-led mandates from Numerimondes.">
     <style>
         .nm-marketplace-layout { max-width:1600px; margin:0 auto; }
         .nm-marketplace-main { min-width:0; }

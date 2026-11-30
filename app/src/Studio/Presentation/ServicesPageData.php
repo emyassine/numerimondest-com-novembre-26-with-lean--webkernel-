@@ -139,28 +139,18 @@ final class ServicesPageData
         $industryAnswer = is_string($query['industry'] ?? null) ? $query['industry'] : '';
         $needAnswer = is_string($query['business_need'] ?? null) ? $query['business_need'] : '';
         $businessStructureAnswer = is_string($query['business_structure'] ?? null) ? $query['business_structure'] : '';
-        $businessStructures = ['established-groups-institutions', 'owner-led-businesses', 'small-business-paper'];
-        $journeyOptions = [
-            'team_size' => ['solo', '2-10', '11-50', '51+'],
-            'annual_revenue' => ['under-1m', '1m-10m', '10m-50m', '50m+'],
-            'profit_margin' => ['negative', '0-10', '11-25', '26+'],
-            'ownership' => ['solo', 'partners'],
-            'discovery' => ['recent', 'months', 'year+'],
-        ];
+        $businessStructures = array_keys(ServiceFitFlow::businessStructures());
+        $journeyOptions = ServiceFitFlow::journeyAnswerOptions();
         $initialAnswers = [];
         if (Industry::tryFrom($industryAnswer) !== null) $initialAnswers['industry'] = $industryAnswer;
         if (BusinessNeed::tryFrom($needAnswer) !== null) $initialAnswers['business_need'] = $needAnswer;
         if (in_array($businessStructureAnswer, $businessStructures, true)) $initialAnswers['business_structure'] = $businessStructureAnswer;
-        $hasJourneyAnswer = isset($initialAnswers['business_structure']);
         foreach ($journeyOptions as $field => $allowedAnswers) {
             $answer = $query[$field] ?? '';
             if (!is_string($answer) || !in_array($answer, $allowedAnswers, true)) continue;
             $initialAnswers[$field] = $answer;
-            $hasJourneyAnswer = true;
         }
-        $fitCategoryCount = (isset($initialAnswers['industry']) ? 1 : 0)
-            + (isset($initialAnswers['business_need']) ? 1 : 0)
-            + ($hasJourneyAnswer ? 1 : 0);
+        $fitCategoryCount = ServiceFitFlow::categoryCount($initialAnswers);
         $fitAttempted = array_intersect(array_keys($query), array_merge(['industry', 'business_need', 'business_structure'], array_keys($journeyOptions))) !== [];
         $servicesByPractice = [];
         foreach ($all as $service) $servicesByPractice[$slugify((string) $service['practice_name'])][] = $service;

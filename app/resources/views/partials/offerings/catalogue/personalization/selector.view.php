@@ -99,8 +99,9 @@
 /* Actions and result. */
 .nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .nm-fit__result { width: 100%; margin-top: 1.5rem; outline: none; }
-.nm-fit__summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem .6rem; margin: 0 0 1rem; font-size: .95rem; font-weight: 500; line-height: 1.5; }
-.nm-fit__summary-label { color: var(--nm-fit-muted); font-size: .8rem; font-weight: 400; }
+.nm-fit__summary { display: block; margin: 0 0 1rem; font-size: .9rem; font-weight: 400; line-height: 1.8; }
+.nm-fit__summary-primary, .nm-fit__summary-details { margin: 0; }
+.nm-fit__summary-details { margin-top: .35rem; color: var(--nm-fit-muted); font-size: .8rem; }
 .nm-fit__summary-select { display: inline-flex; width: fit-content; max-width: 100%; vertical-align: middle; }
 .nm-fit__summary-select .fi-select-input { display: inline-block; width: auto; min-width: 8rem; max-width: min(100%, 19rem); }
 .nm-fit__result-note { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font-size: .9rem; line-height: 1.5; }
@@ -235,20 +236,21 @@
     </div>
     <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
         <div class="nm-fit__summary" data-nm-summary>
-            <strong>Your brief</strong>
-            @foreach ($summaryFields as $field)
-                <span class="nm-fit__summary-label">{{ $field['label'] }}</span>
-                <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
-                    <x-webkernel-platform::input.select :id="$id . '-summary-' . $field['name']" :data-nm-summary-answer="$field['name']">
-                        @if (! array_key_exists('', $field['options']))
-                            <option value="" disabled @selected(! isset($initialAnswers[$field['name']]))>{{ $field['placeholder'] }}</option>
-                        @endif
-                        @foreach ($field['options'] as $value => $label)
-                            <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? null) === (string) $value)>{{ $label }}</option>
-                        @endforeach
-                    </x-webkernel-platform::input.select>
-                </x-webkernel-platform::input.wrapper>
-            @endforeach
+            <p class="nm-fit__summary-primary">
+                @foreach ($summaryFields as $field)
+                    {{ $field['before'] }}
+                    <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
+                        <x-webkernel-platform::input.select :id="$id . '-summary-' . $field['name']" :data-nm-summary-answer="$field['name']">
+                            @if (! array_key_exists('', $field['options']))
+                                <option value="" disabled @selected(! isset($initialAnswers[$field['name']]))>{{ $field['placeholder'] }}</option>
+                            @endif
+                            @foreach ($field['options'] as $value => $label)
+                                <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? '') === (string) $value)>{{ $label }}</option>
+                            @endforeach
+                        </x-webkernel-platform::input.select>
+                    </x-webkernel-platform::input.wrapper>{{ $field['after'] }}
+                @endforeach
+            </p>
         </div>
         <h3 class="nm-fit__result-title">Mandates for your brief</h3>
         <p class="nm-fit__result-note" data-nm-result-note></p>
@@ -281,7 +283,7 @@
                             <div class="nm-fit__all-column">
                                 @foreach ($column as $slug => $label)
                                     @php $allOptionId = $id . '-' . $step['key'] . '-' . $slug; @endphp
-                                    <x-webkernel-platform::link tag="button" type="button" color="primary" class="nm-fit__all-option" :data-nm-select-id="$allOptionId">{{ $label }}</x-webkernel-platform::link>
+                                    <x-webkernel-platform::link tag="button" type="button" class="nm-fit__all-option" :data-nm-select-id="$allOptionId">{{ $label }}</x-webkernel-platform::link>
                                 @endforeach
                             </div>
                         @endforeach

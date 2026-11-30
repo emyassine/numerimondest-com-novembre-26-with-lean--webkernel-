@@ -4,6 +4,7 @@ namespace App\Studio\Http;
 
 use App\Studio\Analytics\MarketFitAnalytics;
 use App\Studio\Catalog\MarketFitRecommender;
+use App\Studio\Presentation\ServiceFitFlow;
 use Numerimondes\Offerings\Catalog\Taxonomy\BusinessNeed;
 use Numerimondes\Offerings\Catalog\Taxonomy\Industry;
 use Webkernel\HttpFoundation\JsonResponse;
@@ -20,16 +21,10 @@ final class MarketFitController
         $industryValue = is_string($values['industry'] ?? null) ? $values['industry'] : '';
         $needValue = is_string($values['business_need'] ?? null) ? $values['business_need'] : '';
         $businessStructure = is_string($values['business_structure'] ?? null) ? $values['business_structure'] : '';
-        $allowedStructures = ['established-groups-institutions', 'owner-led-businesses', 'small-business-paper'];
+        $allowedStructures = array_keys(ServiceFitFlow::businessStructures());
         $industry = Industry::tryFrom($industryValue);
         $need = BusinessNeed::tryFrom($needValue);
-        $journeyOptions = [
-            'team_size' => ['solo', '2-10', '11-50', '51+'],
-            'annual_revenue' => ['under-1m', '1m-10m', '10m-50m', '50m+'],
-            'profit_margin' => ['negative', '0-10', '11-25', '26+'],
-            'ownership' => ['solo', 'partners'],
-            'discovery' => ['recent', 'months', 'year+'],
-        ];
+        $journeyOptions = ServiceFitFlow::journeyAnswerOptions();
         $journey = [];
         foreach ($journeyOptions as $field => $allowed) {
             $answer = $values[$field] ?? null;
@@ -42,7 +37,8 @@ final class MarketFitController
         }
         if ($businessStructure !== '') $journey['business_structure'] = $businessStructure;
 
-        $answeredCategories = ($industry !== null ? 1 : 0) + ($need !== null ? 1 : 0) + ($journey !== [] ? 1 : 0);
+        $answers = array_merge($journey, ['industry' => $industryValue, 'business_need' => $needValue]);
+        $answeredCategories = ServiceFitFlow::categoryCount($answers);
         if (($industryValue !== '' && $industry === null) || ($needValue !== '' && $need === null) || $answeredCategories < 2) {
             return new JsonResponse(['success' => false], 422);
         }
