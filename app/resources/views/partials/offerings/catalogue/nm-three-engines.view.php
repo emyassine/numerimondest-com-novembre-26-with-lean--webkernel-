@@ -178,7 +178,7 @@ $var = (bool) true;
     position: absolute;
     right: .9rem;
     bottom: -.4rem;
-    font: 700 4rem/1 ui-serif, Georgia, "Times New Roman", serif;
+    font: 700 4rem/1;
     color: currentColor;
     opacity: .07;
     background: none !important;
