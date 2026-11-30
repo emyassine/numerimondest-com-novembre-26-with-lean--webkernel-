@@ -14,7 +14,7 @@ final class MarketFitRecommender
         foreach (OfferingCatalog::all() as $offering) {
             if (($offering['active'] ?? false) !== true || ($offering['visibility'] ?? 'catalog') !== 'catalog') continue;
             $type = (string) ($offering['type'] ?? '');
-            if (!in_array($type, ['mandate', 'software', 'playbook', 'service'], true)) continue;
+            if ($type !== 'mandate') continue;
 
             $needs = is_array($offering['business_needs'] ?? null) ? $offering['business_needs'] : [];
             $industries = is_array($offering['industries'] ?? null) ? $offering['industries'] : [];

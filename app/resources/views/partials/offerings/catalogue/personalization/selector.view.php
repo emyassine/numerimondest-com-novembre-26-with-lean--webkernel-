@@ -36,6 +36,14 @@
     'imageAlt' => 'A team collaborating around a table',
     'stepImages' => [],
     'stepImageAlts' => [],
+    'services' => [],
+    'practiceMap' => [],
+    'servicesByPractice' => [],
+    'engagementMap' => [],
+    'searchQuery' => '',
+    'selectedPractice' => '',
+    'selectedEngagement' => '',
+    'ownerOnly' => false,
 ])
 
 @php
@@ -142,11 +150,12 @@
 
 /* Actions and result. */
 .nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.nm-fit__result { width: 100%; margin-top: 1.5rem; padding: 1rem 0 0; border-top: 1px solid var(--nm-fit-line); outline: none; }
-.nm-fit__result p { margin: 0 0 .75rem; }
-.nm-page .nm-fit__result h3 { margin: 0 0 .5rem; font: 500 .9rem/1.4 var(--nm-body); letter-spacing: 0; text-transform: none; }
-.nm-fit__result ul { margin: 0; padding-left: 1.25rem; }
-.nm-fit__result-note { color: var(--nm-fit-muted); font-size: .84rem; }
+.nm-fit__result { width: 100%; margin-top: 1.5rem; outline: none; }
+.nm-fit__summary { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; font-size: 1rem; font-weight: 500; line-height: 1.5; }
+.nm-fit__summary-select { display: inline-flex; width: fit-content; max-width: 100%; vertical-align: middle; }
+.nm-fit__summary-select .fi-select-input { display: inline-block; width: auto; min-width: 11rem; max-width: min(100%, 22rem); }
+.nm-fit__result-note { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font-size: .9rem; line-height: 1.5; }
+.nm-page .nm-fit__result-title { margin: 1.25rem 0 .65rem; font: 500 1.1rem/1.35 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__result > p:last-child { margin: .75rem 0 0; }
 .nm-fit__all-view { position: relative; min-height: 360px; padding: .25rem 2.25rem .5rem 0; }
 .nm-fit__all-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .5rem; }
@@ -222,6 +231,14 @@
                                 </label>
                             @endforeach
                         </div>
+                        @if ($step['more'] !== [])
+                            <div hidden aria-hidden="true">
+                                @foreach ($step['more'] as $slug => $label)
+                                    @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
+                                    <x-webkernel-platform::input.radio :id="$oid" :name="$step['name']" :value="$slug" :checked="($initialAnswers[$step['name']] ?? '') === $slug"></x-webkernel-platform::input.radio>
+                                @endforeach
+                            </div>
+                        @endif
 
                         <div class="nm-fit__choice-actions">
                             @if ($step['more'] !== [])
@@ -237,11 +254,13 @@
                                 @php $fieldId = $id . '-' . $field['name']; @endphp
                                 <label class="nm-fit__field">
                                     <span>{{ $field['label'] }}</span>
-                                    <x-webkernel-platform::input.select :id="$fieldId" :name="$field['name']">
-                                        @foreach ($field['options'] as $value => $text)
-                                            <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? '') === $value)>{{ $text }}</option>
-                                        @endforeach
-                                    </x-webkernel-platform::input.select>
+                                    <x-webkernel-platform::input.wrapper>
+                                        <x-webkernel-platform::input.select :id="$fieldId" :name="$field['name']">
+                                            @foreach ($field['options'] as $value => $text)
+                                                <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? '') === $value)>{{ $text }}</option>
+                                            @endforeach
+                                        </x-webkernel-platform::input.select>
+                                    </x-webkernel-platform::input.wrapper>
                                 </label>
                             @endforeach
                         </div>
@@ -265,10 +284,37 @@
         </div>
     </div>
     <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
-        <p data-nm-summary></p>
-        <h3>Recommended for you</h3>
-        <ul data-nm-recommendations></ul>
+        <div class="nm-fit__summary" data-nm-summary>
+            Your brief focuses on
+            <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
+                <x-webkernel-platform::input.select :id="$id . '-summary-industry'" data-nm-summary-answer="industry">
+                    @foreach ($industryOptions as $value => $label)
+                        <option value="{{ $value }}" @selected(($initialAnswers['industry'] ?? '') === $value)>{{ $label }}</option>
+                    @endforeach
+                </x-webkernel-platform::input.select>
+            </x-webkernel-platform::input.wrapper>
+            and
+            <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
+                <x-webkernel-platform::input.select :id="$id . '-summary-need'" data-nm-summary-answer="business_need">
+                    @foreach ($businessNeedOptions as $value => $label)
+                        <option value="{{ $value }}" @selected(($initialAnswers['business_need'] ?? '') === $value)>{{ $label }}</option>
+                    @endforeach
+                </x-webkernel-platform::input.select>
+            </x-webkernel-platform::input.wrapper>.
+        </div>
+        <h3 class="nm-fit__result-title">Mandates for your brief</h3>
         <p class="nm-fit__result-note" data-nm-result-note></p>
+        <div class="nm-marketplace-layout" id="nm-services-catalogue" hidden>
+            <section class="nm-marketplace-main" aria-label="Recommended mandates">
+                @include('studio::partials.offerings.catalogue.filters', ['practiceMap' => $practiceMap, 'engagementMap' => $engagementMap, 'searchQuery' => $searchQuery, 'selectedPractice' => $selectedPractice, 'selectedEngagement' => $selectedEngagement, 'ownerOnly' => $ownerOnly])
+                <p class="nm-marketplace-results" id="services-results" role="status" aria-live="polite"></p>
+                @include('studio::partials.offerings.catalogue.catalogue-grid', ['services' => $services, 'practiceMap' => $practiceMap, 'servicesByPractice' => $servicesByPractice])
+                <div class="nm-marketplace-empty" id="services-empty" hidden>
+                    <h2>No matching mandate was found.</h2>
+                    <p>Adjust the filters or add more details to your answers.</p>
+                </div>
+            </section>
+        </div>
         <x-webkernel-platform::button type="button" color="gray" outlined size="sm" data-nm-reset-result>Start over</x-webkernel-platform::button>
     </div>
     </div>
@@ -320,7 +366,9 @@
         var minError = root.querySelector('[data-nm-min-error]');
         var minCategories = Number(form.getAttribute('data-min-categories') || 1);
         var summary = component.querySelector('[data-nm-summary]');
+        var summaryControls = Array.prototype.slice.call(component.querySelectorAll('[data-nm-summary-answer]'));
         var list = component.querySelector('[data-nm-recommendations]');
+        var recommendationIds = [];
         var isAsync = root.getAttribute('data-async') === 'true';
         var cookieName = root.getAttribute('data-state-cookie');
         var current = 0;
@@ -337,7 +385,7 @@
         }
 
         function saveState() {
-            var state = encodeURIComponent(JSON.stringify({ question: current, answers: values(), completed: completed }));
+            var state = encodeURIComponent(JSON.stringify({ question: current, answers: values(), completed: completed, recommendationIds: recommendationIds }));
             document.cookie = cookieName + '=' + state + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
         }
 
@@ -361,6 +409,9 @@
                 if (typeof answers[select.name] === 'string' && Array.prototype.some.call(select.options, function (option) { return option.value === answers[select.name]; })) {
                     select.value = answers[select.name];
                 }
+            });
+            summaryControls.forEach(function (select) {
+                if (typeof answers[select.dataset.nmSummaryAnswer] === 'string') select.value = answers[select.dataset.nmSummaryAnswer];
             });
         }
 
@@ -413,9 +464,11 @@
             mainView.hidden = false;
         }
 
-        root.addEventListener('nm-fit:complete', function () {
+        root.addEventListener('nm-fit:complete', function (event) {
             completed = true;
+            if (Array.isArray(event.detail?.recommendationIds)) recommendationIds = event.detail.recommendationIds.filter(function (id) { return typeof id === 'string'; });
             root.setAttribute('data-completed', 'true');
+            root.setAttribute('data-recommendation-ids', JSON.stringify(recommendationIds));
             saveState();
         });
 
@@ -461,9 +514,10 @@
 
         function render(payload) {
             payload = payload || {};
-            summary.textContent = payload.summary || summaryText();
-            list.textContent = '';
+            if (!summaryControls.length) summary.textContent = payload.summary || summaryText();
+            if (list) list.textContent = '';
             (payload.recommendations || []).forEach(function (item) {
+                if (!list) return;
                 var li = document.createElement('li');
                 var title = item.title || '';
                 if (item.url && /^(\/|https?:\/\/)/.test(item.url)) {
@@ -498,7 +552,9 @@
             closeAllOptions();
             clearState();
             completed = false;
+            recommendationIds = [];
             root.setAttribute('data-completed', 'false');
+            root.setAttribute('data-recommendation-ids', '[]');
             show(0, true, false);
             syncReset();
             form.dispatchEvent(new Event('reset', { bubbles: true }));
@@ -518,12 +574,30 @@
 
         form.addEventListener('change', function (e) {
             var step = e.target.closest('[data-nm-step]');
+            if (e.target.type === 'radio') {
+                summaryControls.forEach(function (select) {
+                    if (select.dataset.nmSummaryAnswer === e.target.name) select.value = e.target.value;
+                });
+            }
             if (step) setError(step, false);
             if (minError && steps.filter(hasValue).length >= minCategories) minError.hidden = true;
             syncReset();
             root.dispatchEvent(new CustomEvent('nm-fit:change', { bubbles: true, detail: { values: values() } }));
             saveState();
             if (e.target.type === 'radio') advanceFromChoice(e.target);
+        });
+
+        summaryControls.forEach(function (select) {
+            select.addEventListener('change', function () {
+                var input = form.querySelector('input[type="radio"][name="' + select.dataset.nmSummaryAnswer + '"][value="' + CSS.escape(select.value) + '"]');
+                if (!input) return;
+                completed = false;
+                recommendationIds = [];
+                root.setAttribute('data-completed', 'false');
+                root.setAttribute('data-recommendation-ids', '[]');
+                input.checked = true;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
         });
 
         form.addEventListener('submit', function (e) {
@@ -557,8 +631,10 @@
         if (!hasServerAnswers && state) {
             restoreAnswers(state.answers);
             completed = completed || state.completed === true;
+            recommendationIds = Array.isArray(state.recommendationIds) ? state.recommendationIds.filter(function (id) { return typeof id === 'string'; }) : [];
         }
         root.setAttribute('data-completed', completed ? 'true' : 'false');
+        root.setAttribute('data-recommendation-ids', JSON.stringify(recommendationIds));
         var firstUnanswered = steps.findIndex(function (step) { return !hasValue(step); });
         var question = hasServerAnswers
             ? (firstUnanswered < 0 ? steps.length - 1 : firstUnanswered)

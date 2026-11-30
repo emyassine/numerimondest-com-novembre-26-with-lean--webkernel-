@@ -44,6 +44,7 @@
     :data-search="$search_text"
     :data-industries="$industries"
     :data-business-needs="$business_needs"
+    :data-offering-id="$service['id']"
 >
     <a class="nm-marketplace-card-link" href="{{ $service['href'] }}" style="position:relative;height:100%;display:flex;flex-direction:column;color:var(--nm-ink);text-decoration:none">
         <div class="nm-marketplace-card-image-wrap" style="position:relative;min-height:125px;aspect-ratio:2.15;overflow:hidden;background:linear-gradient(135deg,#e2e8f0,#f8fafc)">

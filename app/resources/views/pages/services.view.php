@@ -1,16 +1,12 @@
 @php
     $pageData = \App\Studio\Presentation\ServicesPageData::build($_GET, $_COOKIE);
-    $allServices = $pageData['allServices'];
     $mandateCount = $pageData['mandateCount'];
     $services = $pageData['services'];
     $servicesByPractice = $pageData['servicesByPractice'];
-    $catalogData = $pageData['catalogData'];
-    $revenueForce = $pageData['revenueForce'];
     $industryOptions = $pageData['industryOptions'];
     $businessNeedOptions = $pageData['businessNeedOptions'];
     $currencyOptions = $pageData['currencyOptions'];
     $displayCurrency = $pageData['displayCurrency'];
-    $rateMetadata = $pageData['rateMetadata'];
     $searchQuery = $pageData['searchQuery'];
     $ownerOnly = $pageData['ownerOnly'];
     $practiceMap = $pageData['practiceMap'];
@@ -20,8 +16,6 @@
     $initialAnswers = $pageData['initialAnswers'];
     $fitQualified = $pageData['fitQualified'];
     $fitAttempted = $pageData['fitAttempted'];
-    $threeColumnGrid = $pageData['threeColumnGrid'];
-    $fourColumnGrid = $pageData['fourColumnGrid'];
 @endphp
 
 <x-studio::page
@@ -69,44 +63,15 @@
             'initialAnswers' => $initialAnswers,
             'showMinError' => $fitAttempted && ! $fitQualified,
             'qualified' => $fitQualified,
+            'services' => $services,
+            'practiceMap' => $practiceMap,
+            'servicesByPractice' => $servicesByPractice,
+            'engagementMap' => $engagementMap,
+            'searchQuery' => $searchQuery,
+            'selectedPractice' => $selectedPractice,
+            'selectedEngagement' => $selectedEngagement,
+            'ownerOnly' => $ownerOnly,
         ])
-
-        <div class="nm-marketplace-layout" id="nm-services-catalogue" @unless ($fitQualified) hidden @endunless>
-
-            <section class="nm-marketplace-main" aria-label="Service offers">
-                @include('studio::partials.offerings.catalogue.filters', ['practiceMap' => $practiceMap, 'engagementMap' => $engagementMap, 'searchQuery' => $searchQuery, 'selectedPractice' => $selectedPractice, 'selectedEngagement' => $selectedEngagement, 'ownerOnly' => $ownerOnly])
-
-                <p class="nm-marketplace-results" id="services-results" role="status" aria-live="polite"></p>
-
-                @include('studio::partials.offerings.catalogue.catalogue-grid', ['services' => $services, 'practiceMap' => $practiceMap, 'servicesByPractice' => $servicesByPractice])
-
-                @include('studio::partials.offerings.catalogue.offerings-details', ['grid' => $threeColumnGrid, 'revenueForce' => $revenueForce, 'modules' => $catalogData['modules'], 'playbooks' => $catalogData['playbooks']])
-
-                @include('studio::partials.offerings.catalogue.commitments', ['grid' => $fourColumnGrid])
-
-                <div class="nm-marketplace-empty" id="services-empty" hidden>
-                    <h2>No offer matches this search.</h2>
-                    <p>Try a broader term or describe the outcome you need.</p>
-                    <a href="{{ simple_site('studio', 'contact') }}">Discuss a tailored brief <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
-                </div>
-                <style>
-                .nm-services-notes { margin-top:34px; padding-top:18px; border-top:1px solid var(--border-default,var(--nm-line)); }
-                .nm-marketplace-pricing-note { margin:0; color:#77746e; font:400 12px/1.55 var(--nm-body); }
-                .nm-marketplace-pricing-note a { color:var(--nm-ink); text-underline-offset:3px; }
-                </style>
-                <section class="nm-services-notes" aria-label="Service notes">
-                    <p class="nm-marketplace-pricing-note">
-                        @if ($displayCurrency === 'MAD')
-                            MAD is the catalogue reference currency. Starting prices reflect senior-led architecture and execution; final scope, timelines, and multi-mandate terms are confirmed in a written proposal prior to commencement.
-                        @else
-                            {{ $displayCurrency }} prices are indicative conversions, buffered and rounded for readability. Reference rate date: {{ $rateMetadata['rate_date'] !== '' ? $rateMetadata['rate_date'] : 'not available' }}@if ($rateMetadata['checked_at'] !== '') (checked {{ $rateMetadata['checked_at'] }} UTC)@endif. Final currency and fee are confirmed in a written proposal.
-                        @endif
-                        <a href="{{ simple_site('studio', 'pricing-policy') }}">Pricing &amp; engagement policy</a>.
-                    </p>
-                </section>
-            </section>
-
-        </div>
         <style>
             .nm-welcome-dialog { width:min(92vw,640px); max-height:88vh; padding:0; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); color:var(--nm-ink); background:var(--surface-panel,#fff); box-shadow:0 24px 80px rgba(15,23,42,.24); }
             .nm-welcome-dialog::backdrop { background:rgba(15,23,42,.48); }
@@ -122,7 +87,7 @@
             <div class="nm-welcome-content">
                 <p class="nm-services-kicker">Numerimondes · commissioned work</p>
                 <h2 id="nm-welcome-title">A considered starting point.</h2>
-                <p id="nm-welcome-description">Choose a direction and display currency. You can explore the full catalogue at any time.</p>
+                <p id="nm-welcome-description">Choose a direction and display currency, then find mandates suited to your business.</p>
                 <h3>What would you like to shape?</h3>
                 <div class="nm-welcome-intents">
                     <button type="button" data-intent="revenue">Grow sales and revenue</button>
@@ -138,7 +103,7 @@
                             @endforeach
                         </select>
                     </label>
-                    <button type="button" class="nm-welcome-continue" data-intent="catalogue">Explore the catalogue</button>
+                    <button type="button" class="nm-welcome-continue" data-intent="catalogue">Find relevant mandates</button>
                 </div>
             </div>
         </dialog>
@@ -158,12 +123,9 @@
             const recommendationsAction = fitRoot?.dataset.recommendationsAction;
             const fitLayout = fitComponent?.querySelector('[data-nm-fit-layout]');
             const fitResult = fitComponent?.querySelector('[data-nm-result]');
-            const fitSummary = fitComponent?.querySelector('[data-nm-summary]');
-            const fitRecommendations = fitComponent?.querySelector('[data-nm-recommendations]');
             const fitResultNote = fitComponent?.querySelector('[data-nm-result-note]');
             const fitMinimumError = fitRoot?.querySelector('[data-nm-min-error]');
             const catalogue = document.getElementById('nm-services-catalogue');
-            if (fitRoot?.dataset.completed === 'true') catalogue.hidden = false;
             const cards = [...document.querySelectorAll('.nm-services-marketplace .nm-marketplace-card')];
             const groups = [...document.querySelectorAll('.nm-services-marketplace .nm-marketplace-practice-group')];
             const result = document.getElementById('services-results');
@@ -208,13 +170,8 @@
                 if (chosen !== current) recordEvent('currency_change');
                 welcome.close();
                 if (chosen !== current) { location.reload(); return; }
-                if (intent === 'revenue') document.getElementById('revenue-force')?.scrollIntoView({behavior:'smooth',block:'start'});
                 if (intent === 'catalogue') (catalogue.hidden ? fitForm : document.getElementById('services-filters'))?.scrollIntoView({behavior:'smooth',block:'start'});
-                if (intent === 'digital' || intent === 'brand' || intent === 'talent') {
-                    practice.value = ({digital:'digital',brand:'brand',talent:'talent'})[intent];
-                    practice.dispatchEvent(new Event('change', {bubbles:true}));
-                    document.querySelector('.nm-marketplace-practice-group:not([hidden])')?.scrollIntoView({behavior:'smooth',block:'start'});
-                }
+                if (intent !== 'catalogue') fitRoot?.closest('[data-nm-fit-component]')?.scrollIntoView({behavior:'smooth',block:'start'});
             };
             welcome?.querySelectorAll('[data-intent]').forEach((button) => button.addEventListener('click', () => finishWelcome(button.dataset.intent)));
             welcome?.addEventListener('cancel', () => { rememberVisit(); recordEvent('welcome_complete'); });
@@ -225,7 +182,8 @@
 
                 cards.forEach((card) => {
                     const group = card.closest('.nm-marketplace-practice-group');
-                    const matches = (!practice.value || group?.dataset.practice === practice.value)
+                    const matches = card.dataset.fitMatch !== 'false'
+                        && (!practice.value || group?.dataset.practice === practice.value)
                         && (!engagement.value || card.dataset.engagement === engagement.value)
                         && (!owner.checked || (Number(card.dataset.price) > 0 && Number(card.dataset.price) < 50000))
                         && (!term || card.dataset.search.includes(term));
@@ -248,6 +206,9 @@
             form.addEventListener('change', update);
             form.addEventListener('reset', () => window.setTimeout(update, 0));
             form.addEventListener('submit', (event) => event.preventDefault());
+            fitComponent?.querySelectorAll('[data-nm-summary-answer]').forEach((select) => {
+                select.addEventListener('change', () => fitForm.requestSubmit());
+            });
             fitForm?.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 const industry = fitForm.querySelector('[name="industry"]:checked');
@@ -260,12 +221,11 @@
                     return;
                 }
                 if (fitMinimumError) fitMinimumError.hidden = true;
-                const industryLabel = industry?.closest('label')?.querySelector('span')?.textContent.trim();
-                const needLabel = businessNeed?.closest('label')?.querySelector('span')?.textContent.trim();
-                fitSummary.textContent = [industryLabel && `You selected ${industryLabel} as your industry`, needLabel && `your business need is ${needLabel}`, Object.keys(journey).length && 'Your optional business profile refines the ranking'].filter(Boolean).join(' and ')+'.';
                 fitResultNote.textContent = Object.keys(journey).length
-                    ? 'Your answers unlock the full catalogue below, with a tailored starting point for your brief. Explore related offers and opportunities.'
-                    : 'Your answers unlock the full catalogue below. Add details about your company’s size, revenue or ownership to get more specific recommendations and discover relevant opportunities.';
+                    ? 'These mandates match your industry and business priorities. Your company profile helped refine the selection.'
+                    : 'These mandates match your industry and business need. Add your company size, revenue or ownership to refine the selection.';
+                let mandateIds = [];
+                let recommendationsLoaded = false;
                 try {
                     const response = await fetch(recommendationsAction, {
                         method: 'POST',
@@ -275,38 +235,21 @@
                     });
                     if (!response.ok) throw new Error('Recommendation request failed.');
                     const payload = await response.json();
-                    fitRecommendations.replaceChildren();
-                    (payload.recommendations || []).forEach((recommendation) => {
-                        const item = document.createElement('li');
-                        const link = document.createElement('a');
-                        link.href = recommendation.href;
-                        const language = (document.documentElement.lang || 'en').split('-')[0];
-                        const names = recommendation.name || {};
-                        link.textContent = names[language] || names.en || Object.values(names)[0] || recommendation.id;
-                        item.append(link);
-                        if (recommendation.type) {
-                            const type = document.createElement('span');
-                            type.textContent = ` · ${recommendation.type}`;
-                            item.append(type);
-                        }
-                        fitRecommendations.append(item);
-                    });
-                    if (!fitRecommendations.childElementCount) {
-                        const item = document.createElement('li');
-                        item.textContent = 'Explore the full catalogue below for a tailored fit.';
-                        fitRecommendations.append(item);
-                    }
+                    mandateIds = (payload.recommendations || [])
+                        .filter((recommendation) => recommendation.type === 'mandate')
+                        .map((recommendation) => recommendation.id);
+                    const selectedMandates = new Set(mandateIds);
+                    cards.forEach((card) => { card.dataset.fitMatch = selectedMandates.has(card.dataset.offeringId) ? 'true' : 'false'; });
+                    recommendationsLoaded = true;
                 } catch {
-                    fitRecommendations.replaceChildren();
-                    const item = document.createElement('li');
-                    item.textContent = 'Explore the full catalogue below for a tailored fit.';
-                    fitRecommendations.append(item);
+                    cards.forEach((card) => { card.dataset.fitMatch = 'false'; });
+                    fitResultNote.textContent = 'The mandate matches could not be loaded. Please try again.';
                 }
                 fitResult.hidden = false;
                 fitLayout.hidden = true;
                 fitForm.querySelector('[data-nm-reset]').hidden = false;
                 catalogue.hidden = false;
-                fitRoot?.dispatchEvent(new CustomEvent('nm-fit:complete', { bubbles: true }));
+                if (recommendationsLoaded) fitRoot?.dispatchEvent(new CustomEvent('nm-fit:complete', { bubbles: true, detail: { recommendationIds: mandateIds } }));
                 update();
 
                 fitResult.scrollIntoView({
@@ -317,11 +260,29 @@
             fitForm?.addEventListener('reset', () => window.setTimeout(() => {
                 fitResult.hidden = true;
                 fitLayout.hidden = false;
+                cards.forEach((card) => { delete card.dataset.fitMatch; });
                 fitForm.querySelector('[data-nm-reset]').hidden = true;
                 catalogue.hidden = true;
                 if (fitMinimumError) fitMinimumError.hidden = true;
                 update();
             }, 0));
+
+            if (fitRoot?.dataset.completed === 'true') {
+                let restoredMandateIds = [];
+                try { restoredMandateIds = JSON.parse(fitRoot.dataset.recommendationIds || '[]'); } catch {}
+                const selectedMandates = new Set(restoredMandateIds);
+                cards.forEach((card) => { card.dataset.fitMatch = selectedMandates.has(card.dataset.offeringId) ? 'true' : 'false'; });
+                if (selectedMandates.size > 0) {
+                    const hasJourney = [...fitForm.querySelectorAll('select[name]')].some((select) => select.value !== '');
+                    fitResultNote.textContent = hasJourney
+                        ? 'These mandates match your industry and business priorities. Your company profile helped refine the selection.'
+                        : 'These mandates match your industry and business need. Add your company size, revenue or ownership to refine the selection.';
+                    fitResult.hidden = false;
+                    fitLayout.hidden = true;
+                    catalogue.hidden = false;
+                    fitForm.querySelector('[data-nm-reset]').hidden = false;
+                }
+            }
             update();
         })();
     </script>
