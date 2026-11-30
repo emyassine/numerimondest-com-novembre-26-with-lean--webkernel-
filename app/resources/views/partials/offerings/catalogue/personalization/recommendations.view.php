@@ -1,3 +1,14 @@
+@props([
+    'practiceMap',
+    'engagementMap',
+    'searchQuery',
+    'selectedPractice',
+    'selectedEngagement',
+    'ownerOnly',
+    'services',
+    'servicesByPractice',
+])
+
 <h3 class="nm-fit__result-title">Mandates for your brief</h3>
 <p class="nm-fit__result-note" data-nm-result-note></p>
 <div class="nm-marketplace-layout" id="nm-services-catalogue" hidden>
