@@ -4,10 +4,8 @@
 ])
 
 @php
-    $featuredIndustrySlugs = [
-        'retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas',
-        'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services',
-    ];
+  use Webkernel\Platform\Support\View\ComponentAttributeBag;
+    $featuredIndustrySlugs = [ 'retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas', 'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services'];
     $featuredIndustries = [];
     foreach ($featuredIndustrySlugs as $slug) {
         if (isset($industries[$slug])) {
@@ -17,12 +15,12 @@
     $otherIndustries = array_diff_key($industries, $featuredIndustries);
     $featuredNeeds = array_slice($business_needs, 0, 10, true);
     $otherNeeds = array_slice($business_needs, 10, null, true);
-    $industryGrid = (new \Webkernel\Platform\Support\View\ComponentAttributeBag())->grid([
+    $industryGrid = (new ComponentAttributeBag())->grid([
         'default' => 1,
         'sm' => 2,
         'lg' => 3,
     ])->class('nm-fit-grid');
-    $expandedGrid = (new \Webkernel\Platform\Support\View\ComponentAttributeBag())->grid([
+    $expandedGrid = (new ComponentAttributeBag())->grid([
         'default' => 1,
         'sm' => 2,
         'lg' => 3,

@@ -1,3 +1,7 @@
+@php
+    use Webkernel\Platform\Support\View\ComponentAttributeBag;
+@endphp
+
 @props([
     'practiceMap',
     'engagementMap',
@@ -14,10 +18,10 @@
 <x-webkernel-platform::section class="nm-services-filter-section">
     <form id="services-filters" aria-label="Filter services">
         @php
-            $filterGrid = (new \Webkernel\Platform\Support\View\ComponentAttributeBag())->grid([
+            $filterGrid = (new ComponentAttributeBag())->grid([
                 'default' => 1, 'md' => 2, 'lg' => 5,
             ])->class('items-end nm-services-filter-grid');
-            $searchInputColumn = (new \Webkernel\Platform\Support\View\ComponentAttributeBag())->gridColumn([
+            $searchInputColumn = (new ComponentAttributeBag())->gridColumn([
                 'md' => 2, 'lg' => 2,
             ])->class('min-w-0');
         @endphp
