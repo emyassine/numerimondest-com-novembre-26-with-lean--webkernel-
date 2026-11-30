@@ -123,15 +123,16 @@
 .nm-fit__result-note { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font-size: .9rem; line-height: 1.5; }
 .nm-page .nm-fit__result-title { margin: 1.25rem 0 .65rem; font: 500 1.1rem/1.35 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__result > p:last-child { margin: .75rem 0 0; }
-.nm-fit__all-view { position: relative; min-height: 360px; padding: .25rem 2.25rem .5rem 0; background: #fff; }
+.nm-fit__all-view { position: relative; min-height: 360px; padding: .25rem 2.25rem .5rem 0; }
 .nm-fit__all-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .5rem; }
 .nm-page .nm-fit__all-title { margin: 0; font: 500 1rem/1.3 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__all-close { position: absolute; top: 0; right: 0; }
 .nm-fit__all-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(18px, 3.5vw, 48px); }
 .nm-fit__all-column { display: grid; align-content: start; }
 .nm-fit__all-column { min-width: 0; }
-.nm-fit-section .nm-fit__all-option { display: flex; width: 100%; align-items: center; gap: .55rem; justify-content: flex-start; min-height: 44px; padding: .65rem 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--nm-option-accent) 24%, #d6d6d6); border-radius: 0; color: var(--nm-option-accent); background: transparent; font-size: .86rem; font-weight: 500; text-align: left; }
-.nm-fit__all-option:hover { color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 5%, transparent); }
+.nm-fit-section .fi-link.nm-fit__all-option { display: flex; width: 100%; align-items: center; justify-content: flex-start; min-height: 44px; padding: .65rem 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--nm-option-accent) 24%, #d6d6d6); border-radius: 0; color: var(--nm-option-accent); background: transparent !important; background-image: none !important; box-shadow: none !important; font-size: .86rem; font-weight: 500; text-align: left; }
+.nm-fit-section .nm-fit__all-option .fi-link-label { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: .55rem; width: 100%; color: inherit; text-align: left; }
+.nm-fit-section .fi-link.nm-fit__all-option:hover { color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 5%, transparent) !important; }
 
 @media (max-width: 760px) {
     .nm-fit-section { margin-top: 1.75rem; margin-bottom: 2rem; }
@@ -308,8 +309,8 @@
                             <div class="nm-fit__all-column">
                                 @foreach ($column as $slug => $label)
                                     @php $allOptionId = $id . '-' . $step['key'] . '-' . $slug; @endphp
-                                    @php $optionStyle = $step['optionStyles'][$slug] ?? $step['moreStyles'][$slug] ?? ['color' => '#64748b', 'icon' => 'circle-help']; $optionIcon = $optionStyle['icon']; $optionColor = $optionStyle['color']; @endphp
-                                    <x-webkernel-platform::link tag="button" type="button" class="nm-fit__all-option" :data-nm-select-id="$allOptionId" style="--nm-option-accent:{{ $optionColor }}">
+                                    @php $optionStyle = $step['optionStyles'][$slug] ?? $step['moreStyles'][$slug] ?? ['color' => '#64748b', 'icon' => 'circle-help']; $optionIcon = $optionStyle['icon']; $optionStyleCss = '--nm-option-accent:' . $optionStyle['color']; @endphp
+                                    <x-webkernel-platform::link tag="button" type="button" class="nm-fit__all-option" :data-nm-select-id="$allOptionId" :style="$optionStyleCss">
                                         {!! icon($optionIcon, '', '', 'lucide', 17, 17, ['aria_hidden' => true]) !!}
                                         {{ $label }}
                                     </x-webkernel-platform::link>
