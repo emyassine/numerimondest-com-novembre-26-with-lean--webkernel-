@@ -53,6 +53,17 @@
             'industries' => $industryOptions,
             'business_needs' => $businessNeedOptions,
             'action' => simple_site('studio', 'services'),
+            'recommendationsAction' => simple_site('studio', 'services/recommendations'),
+            'stepImages' => [
+                'industry' => 'market-fit/operations-team.jpg',
+                'need' => 'market-fit/business-need-planning.jpg',
+                'journey' => 'market-fit/business-journey-workshop.jpg',
+            ],
+            'stepImageAlts' => [
+                'industry' => 'A team working together around a table',
+                'need' => 'A business planning its next steps on a strategy board',
+                'journey' => 'A team discussing ideas in a workshop',
+            ],
             'method' => 'get',
             'minCategories' => 2,
             'initialAnswers' => $initialAnswers,
@@ -144,6 +155,8 @@
             const fitForm = document.getElementById('nm-service-fit-form');
             const fitRoot = fitForm?.closest('[data-nm-fit]');
             const fitComponent = fitRoot?.closest('[data-nm-fit-component]');
+            const recommendationsAction = fitRoot?.dataset.recommendationsAction;
+            const fitLayout = fitComponent?.querySelector('[data-nm-fit-layout]');
             const fitResult = fitComponent?.querySelector('[data-nm-result]');
             const fitSummary = fitComponent?.querySelector('[data-nm-summary]');
             const fitRecommendations = fitComponent?.querySelector('[data-nm-recommendations]');
@@ -179,7 +192,8 @@
             const recordEvent = (event) => {
                 const eventData = fitForm ? new FormData(fitForm) : new FormData();
                 eventData.set('event', event);
-                fetch('/services/recommendations', { method:'POST', credentials:'same-origin', keepalive:true, headers:{Accept:'application/json','X-CSRF-Token':fitRoot?.dataset.csrfToken || ''}, body:eventData }).catch(() => {});
+                if (!recommendationsAction) return;
+                fetch(recommendationsAction, { method:'POST', credentials:'same-origin', keepalive:true, headers:{Accept:'application/json','X-CSRF-Token':fitRoot?.dataset.csrfToken || ''}, body:eventData }).catch(() => {});
             };
             document.addEventListener('click', (event) => {
                 if (event.target instanceof Element && event.target.closest('[name="currency"]')) recordEvent('currency_change');
@@ -253,7 +267,7 @@
                     ? 'Your answers unlock the full catalogue below, with a tailored starting point for your brief. Explore related offers and opportunities.'
                     : 'Your answers unlock the full catalogue below. Add details about your company’s size, revenue or ownership to get more specific recommendations and discover relevant opportunities.';
                 try {
-                    const response = await fetch('/services/recommendations', {
+                    const response = await fetch(recommendationsAction, {
                         method: 'POST',
                         body: new FormData(fitForm),
                         headers: { Accept: 'application/json', 'X-CSRF-Token': fitRoot.dataset.csrfToken },
@@ -289,18 +303,20 @@
                     fitRecommendations.append(item);
                 }
                 fitResult.hidden = false;
+                fitLayout.hidden = true;
                 fitForm.querySelector('[data-nm-reset]').hidden = false;
                 catalogue.hidden = false;
                 fitRoot?.dispatchEvent(new CustomEvent('nm-fit:complete', { bubbles: true }));
                 update();
 
-                document.getElementById('services-results')?.scrollIntoView({
+                fitResult.scrollIntoView({
                     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                     block: 'start',
                 });
             });
             fitForm?.addEventListener('reset', () => window.setTimeout(() => {
                 fitResult.hidden = true;
+                fitLayout.hidden = false;
                 fitForm.querySelector('[data-nm-reset]').hidden = true;
                 catalogue.hidden = true;
                 if (fitMinimumError) fitMinimumError.hidden = true;
