@@ -96,6 +96,14 @@ final class ServiceFitFlow
                 'fields' => $journeyFields,
             ],
         ];
+        foreach ($steps as &$step) {
+            if ($step['type'] !== 'choice') {
+                continue;
+            }
+            $step['optionStyles'] = self::stylesFor($step['name'], $step['options']);
+            $step['moreStyles'] = self::stylesFor($step['name'], $step['more']);
+        }
+        unset($step);
 
         $summaryFields = [
             ['name' => 'business_structure', 'label' => 'Business profile', 'group' => 'profile', 'options' => self::businessStructures(), 'placeholder' => 'Choose a profile', 'before' => 'Business profile: ', 'after' => '. '],
@@ -148,6 +156,19 @@ final class ServiceFitFlow
         return $taxonomy === null
             ? ['color' => '#64748b', 'icon' => 'circle-help']
             : ['color' => $taxonomy->color(), 'icon' => $taxonomy->icon()];
+    }
+
+    /** @param array<string, string> $options
+     *  @return array<string, array{color:string,icon:string}>
+     */
+    private static function stylesFor(string $field, array $options): array
+    {
+        $styles = [];
+        foreach (array_keys($options) as $value) {
+            $styles[$value] = self::optionStyle($field, (string) $value);
+        }
+
+        return $styles;
     }
 
     /** @param array<string, mixed> $answers */

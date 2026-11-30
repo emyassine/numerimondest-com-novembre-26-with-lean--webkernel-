@@ -85,11 +85,12 @@
 .nm-fit__meta { margin-left: .4rem; font-size: .72rem; font-weight: 400; color: var(--nm-fit-muted); }
 .nm-fit__grid { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .65rem; }
 .nm-fit__grid--more { margin-top: .65rem; }
-.nm-fit__option { position: relative; display: flex; width: fit-content; max-width: 100%; align-items: center; justify-content: center; min-height: 42px; padding: .5rem .75rem; border: 1px solid var(--nm-fit-line); border-radius: 999px; color: var(--text-primary, var(--nm-ink)); background: transparent; font-size: .84rem; font-weight: 500; text-align: center; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease; }
+.nm-fit__option { --nm-option-accent: #64748b; position: relative; display: inline-flex; width: fit-content; max-width: 100%; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding: .5rem .85rem; border: 1px solid color-mix(in srgb, var(--nm-option-accent) 38%, white); border-radius: 999px; color: var(--text-primary, var(--nm-ink)); background: color-mix(in srgb, var(--nm-option-accent) 5%, white); font-size: .84rem; font-weight: 500; text-align: center; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease; }
 .nm-fit__option input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
-.nm-fit__option:hover { border-color: var(--nm-fit-accent); }
-.nm-fit__option:has(input:checked) { border-color: var(--nm-fit-accent); color: #fff; background: var(--nm-fit-accent); box-shadow: 0 0 0 1px var(--nm-fit-accent); }
-.nm-fit__option:has(input:focus-visible) { outline: 2px solid var(--nm-fit-accent); outline-offset: 3px; }
+.nm-fit__option:hover { border-color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 10%, white); }
+.nm-fit__option:has(input:checked) { border-color: var(--nm-option-accent); color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 12%, white); box-shadow: 0 0 0 1px color-mix(in srgb, var(--nm-option-accent) 30%, transparent); }
+.nm-fit__option:has(input:focus-visible) { outline: 2px solid var(--nm-option-accent); outline-offset: 3px; }
+.nm-fit__option-icon { display: inline-flex; flex: 0 0 auto; color: var(--nm-option-accent); }
 .nm-fit__choice-actions { display: flex; align-items: center; gap: .35rem 1rem; flex-wrap: wrap; margin-top: .55rem; }
 .nm-fit__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .65rem; }
 .nm-fit__field { display: grid; gap: .25rem; font-size: .78rem; }
@@ -129,7 +130,8 @@
 .nm-fit__all-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(18px, 3.5vw, 48px); }
 .nm-fit__all-column { display: grid; align-content: start; }
 .nm-fit__all-column { min-width: 0; }
-.nm-fit-section .nm-fit__all-option { display: flex; width: 100%; justify-content: flex-start; min-height: 44px; padding: .65rem 0; border: 0; border-bottom: 1px solid #d6d6d6; border-radius: 0; color: #c41218; background: transparent; font-size: .86rem; font-weight: 500; text-align: left; }
+.nm-fit-section .nm-fit__all-option { display: flex; width: 100%; align-items: center; gap: .55rem; justify-content: flex-start; min-height: 44px; padding: .65rem 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--nm-option-accent) 24%, #d6d6d6); border-radius: 0; color: var(--nm-option-accent); background: transparent; font-size: .86rem; font-weight: 500; text-align: left; }
+.nm-fit__all-option:hover { color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 5%, transparent); }
 
 @media (max-width: 760px) {
     .nm-fit-section { margin-top: 1.75rem; margin-bottom: 2rem; }
@@ -201,8 +203,10 @@
                         <div class="nm-fit__grid">
                             @foreach ($step['options'] as $slug => $label)
                                 @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
-                                <label for="{{ $oid }}" class="nm-fit__option">
+                                @php $optionStyle = $step['optionStyles'][$slug]; $optionIcon = $optionStyle['icon']; $optionColor = $optionStyle['color']; @endphp
+                                <label for="{{ $oid }}" class="nm-fit__option" style="--nm-option-accent:{{ $optionColor }}">
                                     <x-webkernel-platform::input.radio :id="$oid" :name="$step['name']" :value="$slug" :required="$step['required']" :checked="($initialAnswers[$step['name']] ?? '') === $slug"></x-webkernel-platform::input.radio>
+                                    <span class="nm-fit__option-icon" aria-hidden="true">{!! icon($optionIcon, '', '', 'lucide', 17, 17, ['aria_hidden' => true]) !!}</span>
                                     <span data-nm-text>{{ $label }}</span>
                                 </label>
                             @endforeach
@@ -304,7 +308,11 @@
                             <div class="nm-fit__all-column">
                                 @foreach ($column as $slug => $label)
                                     @php $allOptionId = $id . '-' . $step['key'] . '-' . $slug; @endphp
-                                    <x-webkernel-platform::link tag="button" type="button" class="nm-fit__all-option" :data-nm-select-id="$allOptionId">{{ $label }}</x-webkernel-platform::link>
+                                    @php $optionStyle = $step['optionStyles'][$slug] ?? $step['moreStyles'][$slug] ?? ['color' => '#64748b', 'icon' => 'circle-help']; $optionIcon = $optionStyle['icon']; $optionColor = $optionStyle['color']; @endphp
+                                    <x-webkernel-platform::link tag="button" type="button" class="nm-fit__all-option" :data-nm-select-id="$allOptionId" style="--nm-option-accent:{{ $optionColor }}">
+                                        {!! icon($optionIcon, '', '', 'lucide', 17, 17, ['aria_hidden' => true]) !!}
+                                        {{ $label }}
+                                    </x-webkernel-platform::link>
                                 @endforeach
                             </div>
                         @endforeach
