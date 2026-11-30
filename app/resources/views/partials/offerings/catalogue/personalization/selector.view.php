@@ -464,7 +464,10 @@
                 }
             });
             summaryControls.forEach(function (select) {
-                if (typeof answers[select.dataset.nmSummaryAnswer] === 'string') select.value = answers[select.dataset.nmSummaryAnswer];
+                if (typeof answers[select.dataset.nmSummaryAnswer] === 'string') {
+                    select.value = answers[select.dataset.nmSummaryAnswer];
+                    syncStyledSelect(select);
+                }
             });
         }
 
