@@ -205,9 +205,6 @@
             form.addEventListener('change', update);
             form.addEventListener('reset', () => window.setTimeout(update, 0));
             form.addEventListener('submit', (event) => event.preventDefault());
-            fitComponent?.querySelectorAll('[data-nm-summary-answer]').forEach((select) => {
-                select.addEventListener('change', () => fitForm.requestSubmit());
-            });
             fitForm?.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 const industry = fitForm.querySelector('[name="industry"]:checked');
@@ -226,9 +223,12 @@
                 let mandateIds = [];
                 let recommendationsLoaded = false;
                 try {
+                    const recommendationData = new FormData(fitForm);
+                    recommendationData.set('_token', fitRoot.dataset.csrfToken || '');
+                    recommendationData.set('_csrf_id', 'form');
                     const response = await fetch(recommendationsAction, {
                         method: 'POST',
-                        body: new FormData(fitForm),
+                        body: recommendationData,
                         headers: { Accept: 'application/json', 'X-CSRF-Token': fitRoot.dataset.csrfToken },
                         credentials: 'same-origin',
                     });

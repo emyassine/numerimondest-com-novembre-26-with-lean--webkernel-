@@ -99,11 +99,11 @@
 /* Actions and result. */
 .nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .nm-fit__result { width: 100%; margin-top: 1.5rem; outline: none; }
-.nm-fit__summary { display: block; margin: 0 0 1rem; font-size: .9rem; font-weight: 400; line-height: 1.8; }
-.nm-fit__summary-primary, .nm-fit__summary-details { margin: 0; }
-.nm-fit__summary-details { margin-top: .35rem; color: var(--nm-fit-muted); font-size: .8rem; }
-.nm-fit__summary-select { display: inline-flex; width: fit-content; max-width: 100%; vertical-align: middle; }
-.nm-fit__summary-select .fi-select-input { display: inline-block; width: auto; min-width: 8rem; max-width: min(100%, 19rem); }
+.nm-fit__summary { width: 100%; margin: 0 0 1.25rem; }
+.nm-page .nm-fit__summary-title { margin: 0; font: 500 clamp(1rem, 1.5vw, 1.2rem)/1.8 var(--nm-body); letter-spacing: 0; text-transform: none; }
+.nm-fit__summary-select { display: inline-flex !important; width: auto !important; min-width: 0; max-width: min(100%, 21rem); margin: 0 .08em; vertical-align: baseline; }
+.nm-fit__summary-select .fi-input-wrp-content-ctn { display: inline-flex; width: auto; min-width: 0; }
+.nm-fit__summary-select .fi-select-input { display: inline-block; width: auto !important; min-width: 7rem; max-width: min(100%, 21rem); padding-block: .15rem; font-size: .9em; vertical-align: baseline; }
 .nm-fit__result-note { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font-size: .9rem; line-height: 1.5; }
 .nm-page .nm-fit__result-title { margin: 1.25rem 0 .65rem; font: 500 1.1rem/1.35 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__result > p:last-child { margin: .75rem 0 0; }
@@ -122,6 +122,9 @@
     .nm-fit__visual { aspect-ratio: 16 / 10; }
     .nm-fit__heading { font-size: clamp(1.4rem, 6vw, 1.8rem); }
     .nm-fit__intro { margin-bottom: 1rem; font-size: .9rem; }
+    .nm-page .nm-fit__summary-title { font-size: .98rem; line-height: 2; }
+    .nm-fit__summary-select { max-width: 100%; }
+    .nm-fit__summary-select .fi-select-input { min-width: 0; max-width: calc(100vw - 3rem); font-size: .84rem; }
     .nm-fit__progress { gap: .35rem; }
     .nm-fit__crumb { font-size: .7rem; }
     .nm-fit__option { min-height: 40px; padding: .5rem .6rem; font-size: .8rem; }
@@ -129,7 +132,9 @@
     .nm-fit__all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
 }
 
-@media (max-width: 480px) { .nm-fit__all-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+    .nm-fit__all-grid { grid-template-columns: 1fr; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .nm-fit__option { transition: none; }
@@ -236,7 +241,7 @@
     </div>
     <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
         <div class="nm-fit__summary" data-nm-summary>
-            <p class="nm-fit__summary-primary">
+            <h2 class="nm-fit__summary-title">
                 @foreach ($summaryFields as $field)
                     {{ $field['before'] }}
                     <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
@@ -250,7 +255,7 @@
                         </x-webkernel-platform::input.select>
                     </x-webkernel-platform::input.wrapper>{{ $field['after'] }}
                 @endforeach
-            </p>
+            </h2>
         </div>
         <h3 class="nm-fit__result-title">Mandates for your brief</h3>
         <p class="nm-fit__result-note" data-nm-result-note></p>
@@ -562,6 +567,7 @@
 
         summaryControls.forEach(function (select) {
             select.addEventListener('change', function () {
+                var refreshOffers = completed || !result.hidden;
                 var field = select.dataset.nmSummaryAnswer;
                 var controls = Array.prototype.slice.call(form.querySelectorAll('[name]'));
                 var control = controls.find(function (item) {
@@ -575,6 +581,7 @@
                 if (control.type === 'radio') control.checked = true;
                 else control.value = select.value;
                 control.dispatchEvent(new Event('change', { bubbles: true }));
+                if (refreshOffers) form.requestSubmit();
             });
         });
 

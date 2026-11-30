@@ -88,15 +88,15 @@ final class ServiceFitFlow
         ];
 
         $summaryFields = [
-            ['name' => 'business_structure', 'label' => 'Business profile', 'options' => self::businessStructures(), 'placeholder' => 'Choose a profile', 'before' => 'Your brief: ', 'after' => '.'],
-            ['name' => 'industry', 'label' => 'Industry', 'options' => $industryOptions, 'placeholder' => 'Choose an industry', 'before' => ' We operate in ', 'after' => ''],
-            ['name' => 'business_need', 'label' => 'Business need', 'options' => $needOptions, 'placeholder' => 'Choose a business need', 'before' => ' and are focused on ', 'after' => '.'],
+            ['name' => 'business_structure', 'label' => 'Business profile', 'options' => self::businessStructures(), 'placeholder' => 'Choose a profile', 'before' => 'Your brief: ', 'after' => ''],
+            ['name' => 'industry', 'label' => 'Industry', 'options' => $industryOptions, 'placeholder' => 'Choose an industry', 'before' => ' operating in ', 'after' => ''],
+            ['name' => 'business_need', 'label' => 'Business need', 'options' => $needOptions, 'placeholder' => 'Choose a business need', 'before' => ', focused on ', 'after' => '.'],
         ];
         $journeySummaryCopy = [
-            'team_size' => ['before' => ' Our team size is ', 'after' => ''],
+            'team_size' => ['before' => '; team size is ', 'after' => ''],
             'annual_revenue' => ['before' => ', annual revenue is ', 'after' => ''],
-            'profit_margin' => ['before' => ', net profit margin is ', 'after' => ''],
-            'ownership' => ['before' => ', ownership is ', 'after' => ''],
+            'profit_margin' => ['before' => ', and net profit margin is ', 'after' => ''],
+            'ownership' => ['before' => '; ownership is ', 'after' => ''],
             'discovery' => ['before' => ', and we first heard of Numerimondes ', 'after' => '.'],
         ];
         foreach ($journeyFields as $field) {
