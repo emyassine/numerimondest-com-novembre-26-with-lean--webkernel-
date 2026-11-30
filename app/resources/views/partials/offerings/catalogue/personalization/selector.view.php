@@ -1,5 +1,5 @@
 {{--
-    Service fit selector (multi-step).
+    Service fit selector for tailored catalogue recommendations.
 
     Usage:
         <x-...service-fit-selector :industries="$industries" :business-needs="$business_needs" />
@@ -18,7 +18,8 @@
 @props([
     'industries' => [],
     'business_needs' => [],
-    'heading' => 'Answer two questions and put our thinking to work on your challenges.',
+    'heading' => 'We champion the bold to achieve the extraordinary.',
+    'intro' => 'Answer any two of these questions and put our thinking to work on your challenges.',
     'action' => '/services/recommendations',
     'id' => 'nm-service-fit',
     'featuredIndustries' => ['retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas', 'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services'],
@@ -29,11 +30,11 @@
     'method' => 'post',
     'minCategories' => 1,
     'initialAnswers' => [],
+    'image' => 'market-fit/operations-team.jpg',
+    'imageAlt' => 'A team collaborating around a table',
 ])
 
 @php
-    use Webkernel\Platform\Support\View\ComponentAttributeBag;
-
     $defaultJourney = [
         ['name' => 'team_size', 'label' => 'Full-time team size', 'options' => ['' => 'Any', 'solo' => 'Solo', '2-10' => '2–10', '11-50' => '11–50', '51+' => '51+']],
         ['name' => 'annual_revenue', 'label' => 'Annual revenue', 'options' => ['' => 'Prefer not to say', 'under-1m' => 'Under 1M MAD', '1m-10m' => '1–10M MAD', '10m-50m' => '10–50M MAD', '50m+' => '50M+ MAD']],
@@ -90,72 +91,71 @@
         $steps,
         static fn (array $s): bool => $s['type'] !== 'choice' || $s['options'] !== [] || $s['more'] !== []
     ));
-    $total = count($steps);
-
-    $makeGrid = static fn (string $class) => (new ComponentAttributeBag())->grid([
-        'default' => 1,
-        'sm' => 2,
-        'lg' => 3,
-    ])->class($class);
 @endphp
 
 <style>
 .nm-fit { --nm-fit-accent: rgb(var(--primary-600, 37 99 235)); --nm-fit-line: var(--border-default, #cbd5e1); --nm-fit-muted: var(--text-secondary, #64748b); }
 .nm-fit [hidden] { display: none !important; }
-.nm-fit-section { margin-bottom: 2rem; }
+.nm-fit-section { margin: 0 0 3rem; }
+.nm-fit-section.bleed-page { padding-inline: clamp(20px, 2.7vw, 42px); }
+.nm-fit-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.12fr); align-items: center; gap: clamp(32px, 4vw, 64px); width: 100%; max-width: 1500px; margin-inline: auto; }
+.nm-fit__visual { min-width: 0; aspect-ratio: 1 / 1; overflow: hidden; background: #eee; }
+.nm-fit__visual .nm-imagen { width: 100%; height: 100%; }
+.nm-fit__content { min-width: 0; }
+.nm-page .nm-fit__heading { max-width: 650px; margin: 0 0 1.15rem; font: 500 clamp(2rem, 3.1vw, 2.9rem)/1.1 var(--nm-body); letter-spacing: -.025em; text-transform: none; }
+.nm-fit__intro { max-width: 660px; margin: 0 0 1.6rem; color: var(--nm-fit-muted); font: 400 1.2rem/1.6 var(--nm-body); }
 
 /* Progress (only shown when JavaScript is active). */
-.nm-fit__progress { display: none; gap: .5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
-.nm-fit.is-enhanced .nm-fit__progress { display: flex; }
-.nm-fit__crumb { flex: 1; display: flex; align-items: baseline; gap: .5rem; padding-top: .5rem; border-top: 3px solid var(--nm-fit-line); font-size: .8125rem; color: var(--nm-fit-muted); transition: border-color .2s ease; }
-.nm-fit__crumb.is-done { border-top-color: var(--nm-fit-accent); }
-.nm-fit__crumb.is-active { border-top-color: var(--nm-fit-accent); color: inherit; font-weight: 600; }
-.nm-fit__crumb-num { font-variant-numeric: tabular-nums; }
-@media (max-width: 575px) { .nm-fit__crumb:not(.is-active) .nm-fit__crumb-label { display: none; } }
-
 /* Steps. */
 .nm-fit__step { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
 .nm-fit__legend { margin: 0 0 1rem; padding: 0; font: 500 1rem/1.4 var(--nm-body, inherit); outline: none; }
 .nm-fit__meta { margin-left: .5rem; font-size: .875rem; font-weight: 400; color: var(--nm-fit-muted); }
-.nm-fit__grid { display: grid; gap: .75rem; }
-.nm-fit__grid--more { margin-top: .75rem; }
-.nm-fit__option { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .7rem .8rem; border: 1px solid var(--nm-fit-line); border-radius: var(--radius-md, .375rem); background: var(--surface-panel, #fff); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
-.nm-fit__option:hover { border-color: var(--nm-fit-accent); }
-.nm-fit__option:has(input:checked) { border-color: var(--nm-fit-accent); box-shadow: 0 0 0 1px var(--nm-fit-accent); }
-.nm-fit__option:has(input:focus-visible) { outline: 2px solid var(--nm-fit-accent); outline-offset: 2px; }
+.nm-fit__grid { display: flex; flex-wrap: wrap; gap: .65rem; }
+.nm-fit__grid--more { margin-top: .65rem; }
+.nm-fit__option { position: relative; display: inline-flex; align-items: center; min-height: 50px; padding: .65rem 1.2rem; border: 1px solid #ededed; border-radius: 999px; color: #c41218; background: var(--surface-panel, #fff); font-size: 1.08rem; font-weight: 500; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease; }
+.nm-fit__option input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.nm-fit__option:hover { border-color: #c41218; }
+.nm-fit__option:has(input:checked) { border-color: #c41218; color: #fff; background: #c41218; box-shadow: 0 0 0 1px #c41218; }
+.nm-fit__option:has(input:focus-visible) { outline: 2px solid #c41218; outline-offset: 3px; }
 .nm-fit__more { margin-top: .75rem; }
 .nm-fit__more summary { cursor: pointer; }
 .nm-fit__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; }
 .nm-fit__field { display: grid; gap: .25rem; font-size: .875rem; }
+.nm-fit__step + .nm-fit__step { margin-top: 1.75rem; }
+.nm-fit__step:first-of-type { margin-top: 0; }
 .nm-fit__error { margin: .75rem 0 0; font-size: .875rem; color: rgb(var(--danger-600, 220 38 38)); }
 
 /* Actions and result. */
 .nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.nm-fit__guidance { margin: 0 0 1rem; color: var(--nm-fit-muted); font-size: .9rem; }
 .nm-fit__result { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--nm-fit-line); outline: none; }
 .nm-fit__result p { margin: 0 0 .75rem; }
 .nm-fit__result h3 { margin: 0 0 .75rem; }
 .nm-fit__result ul { margin: 0; padding-left: 1.25rem; }
 .nm-fit__result > p:last-child { margin: .75rem 0 0; }
 
+@media (max-width: 760px) {
+    .nm-fit-section { margin-bottom: 2rem; }
+    .nm-fit-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+    .nm-fit__visual { aspect-ratio: 16 / 10; }
+    .nm-fit__heading { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+    .nm-fit__intro { margin-bottom: 1.25rem; font-size: 1rem; }
+    .nm-fit__option { min-height: 44px; padding: .55rem .9rem; font-size: .9rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .nm-fit__crumb, .nm-fit__option { transition: none; }
+    .nm-fit__option { transition: none; }
 }
 </style>
 
-<x-webkernel-platform::section :heading="$heading" class="nm-fit-section">
-    <div class="nm-fit" id="{{ $id }}" data-nm-fit data-async="{{ $async ? 'true' : 'false' }}" data-auto-advance="{{ $autoAdvance ? 'true' : 'false' }}">
-
-        <ol class="nm-fit__progress" aria-label="Progress">
-            @foreach ($steps as $i => $step)
-                <li class="nm-fit__crumb" data-nm-crumb>
-                    <span class="nm-fit__crumb-num">{{ $i + 1 }}</span>
-                    <span class="nm-fit__crumb-label">{{ $step['label'] }}</span>
-                </li>
-            @endforeach
-        </ol>
-
-        <p class="nm-fit__guidance">Choose at least {{ $minCategories }} areas to unlock tailored service offers.</p>
+<section class="nm-fit-section" aria-labelledby="{{ $id }}-heading">
+    <div class="nm-fit-layout">
+        <div class="nm-fit__visual">
+            <x-studio::imagen :images="[$image]" :alt="$imageAlt" />
+        </div>
+        <div class="nm-fit__content">
+            <div class="nm-fit" id="{{ $id }}" data-nm-fit data-async="{{ $async ? 'true' : 'false' }}" data-auto-advance="{{ $autoAdvance ? 'true' : 'false' }}">
+        <h2 class="nm-fit__heading" id="{{ $id }}-heading">{{ $heading }}</h2>
+        <p class="nm-fit__intro">{{ $intro }}</p>
         <form id="{{ $id }}-form" action="{{ $action }}" method="{{ strtolower($method) }}" data-nm-form data-min-categories="{{ $minCategories }}">
             @if (strtolower($method) === 'post')
                 @csrf
@@ -165,15 +165,15 @@
                 <fieldset class="nm-fit__step" data-nm-step data-label="{{ $step['label'] }}" data-required="{{ $step['required'] ? 'true' : 'false' }}">
                     <legend class="nm-fit__legend" tabindex="-1">
                         {{ $i + 1 }}. {{ $step['title'] }}
-                        <span class="nm-fit__meta">{{ $step['required'] ? 'Step ' . ($i + 1) . ' of ' . $total : 'Optional' }}</span>
+                        <span class="nm-fit__meta">{{ $step['type'] === 'fields' ? 'Optional · counts as one area' : 'Choose one' }}</span>
                     </legend>
 
                     @if ($step['type'] === 'choice')
-                        <div {{ $makeGrid('nm-fit__grid') }}>
+                        <div class="nm-fit__grid">
                             @foreach ($step['options'] as $slug => $label)
                                 @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
                                 <label for="{{ $oid }}" class="nm-fit__option">
-                                <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']" @checked(($initialAnswers[$step['name']] ?? '') === $slug)></x-webkernel-platform::input.radio>
+                                    <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']" @checked(($initialAnswers[$step['name']] ?? '') === $slug)></x-webkernel-platform::input.radio>
                                     <span data-nm-text>{{ $label }}</span>
                                 </label>
                             @endforeach
@@ -182,7 +182,7 @@
                         @if ($step['more'] !== [])
                             <details class="nm-fit__more">
                                 <summary>{{ $step['more_label'] }}</summary>
-                                <div {{ $makeGrid('nm-fit__grid nm-fit__grid--more') }}>
+                                <div class="nm-fit__grid nm-fit__grid--more">
                                     @foreach ($step['more'] as $slug => $label)
                                         @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
                                         <label for="{{ $oid }}" class="nm-fit__option">
@@ -215,9 +215,7 @@
             @endforeach
 
             <div class="nm-fit__actions">
-                <x-webkernel-platform::button type="button" color="gray" outlined data-nm-back hidden>Back</x-webkernel-platform::button>
-                <x-webkernel-platform::button type="button" color="primary" data-nm-next hidden>Next</x-webkernel-platform::button>
-                <x-webkernel-platform::button type="submit" color="primary" data-nm-submit>See recommendations</x-webkernel-platform::button>
+                <x-webkernel-platform::button type="submit" color="primary" data-nm-submit>Show tailored offers</x-webkernel-platform::button>
                 <x-webkernel-platform::button type="button" color="gray" outlined data-nm-reset hidden>Reset</x-webkernel-platform::button>
             </div>
             <p class="nm-fit__error" role="alert" data-nm-min-error hidden>Answer at least {{ $minCategories }} areas to see tailored service offers.</p>
@@ -227,21 +225,20 @@
             <p data-nm-summary></p>
             <h3>Recommended for you</h3>
             <ul data-nm-recommendations></ul>
-            <p>Explore all offerings below. Select an industry or business need to refine your recommendations.</p>
+            <p>Your answers unlock the full catalogue below, with a tailored starting point for your brief.</p>
         </div>
     </div>
-</x-webkernel-platform::section>
+        </div>
+    </div>
+</section>
 
 <script>
 (function () {
     function init(root) {
         var form = root.querySelector('[data-nm-form]');
         var steps = Array.prototype.slice.call(root.querySelectorAll('[data-nm-step]'));
-        var crumbs = Array.prototype.slice.call(root.querySelectorAll('[data-nm-crumb]'));
         if (!form || !steps.length) return;
 
-        var btnBack = root.querySelector('[data-nm-back]');
-        var btnNext = root.querySelector('[data-nm-next]');
         var btnSubmit = root.querySelector('[data-nm-submit]');
         var btnReset = root.querySelector('[data-nm-reset]');
         var result = root.querySelector('[data-nm-result]');
@@ -250,11 +247,7 @@
         var summary = root.querySelector('[data-nm-summary]');
         var list = root.querySelector('[data-nm-recommendations]');
         var isAsync = root.getAttribute('data-async') === 'true';
-        var autoAdvance = root.getAttribute('data-auto-advance') === 'true';
-        var current = 0;
-
         root.classList.add('is-enhanced');
-        // Hidden steps contain required radios; native validation would block submit silently.
         form.noValidate = true;
 
         function hasValue(step) {
@@ -266,8 +259,6 @@
             }
             return false;
         }
-
-        function isRequired(step) { return step.getAttribute('data-required') === 'true'; }
 
         function setError(step, visible) {
             var el = step.querySelector('[data-nm-error]');
@@ -283,32 +274,6 @@
         function syncReset() {
             var any = Object.keys(values()).length > 0 || !result.hidden;
             if (btnReset) btnReset.hidden = !any;
-        }
-
-        function show(index, focus) {
-            current = Math.max(0, Math.min(index, steps.length - 1));
-            var last = current === steps.length - 1;
-            steps.forEach(function (step, i) { step.hidden = i !== current; });
-            crumbs.forEach(function (crumb, i) {
-                crumb.classList.toggle('is-active', i === current);
-                crumb.classList.toggle('is-done', i < current);
-                if (i === current) crumb.setAttribute('aria-current', 'step'); else crumb.removeAttribute('aria-current');
-            });
-            if (btnBack) btnBack.hidden = current === 0;
-            if (btnNext) btnNext.hidden = last;
-            if (btnSubmit) btnSubmit.hidden = !last;
-            if (focus) {
-                var legend = steps[current].querySelector('legend');
-                if (legend) legend.focus({ preventScroll: false });
-            }
-        }
-
-        // Returns the index of the first invalid required step, or -1.
-        function firstInvalid() {
-            for (var i = 0; i < steps.length; i++) {
-                if (isRequired(steps[i]) && !hasValue(steps[i])) return i;
-            }
-            return -1;
         }
 
         function summaryText() {
@@ -350,25 +315,10 @@
             root.dispatchEvent(new CustomEvent('nm-fit:result', { bubbles: true, detail: { values: values(), payload: payload } }));
         }
 
-        if (btnNext) btnNext.addEventListener('click', function () {
-            var step = steps[current];
-            if (isRequired(step) && !hasValue(step)) {
-                setError(step, true);
-                var first = step.querySelector('input, select');
-                if (first) first.focus();
-                return;
-            }
-            setError(step, false);
-            show(current + 1, true);
-        });
-
-        if (btnBack) btnBack.addEventListener('click', function () { show(current - 1, true); });
-
         if (btnReset) btnReset.addEventListener('click', function () {
             form.reset();
             result.hidden = true;
             steps.forEach(function (step) { setError(step, false); });
-            show(0, true);
             syncReset();
             root.dispatchEvent(new CustomEvent('nm-fit:change', { bubbles: true, detail: { values: {} } }));
         });
@@ -376,21 +326,12 @@
         form.addEventListener('change', function (e) {
             var step = e.target.closest('[data-nm-step]');
             if (step) setError(step, false);
+            if (minError) minError.hidden = true;
             syncReset();
             root.dispatchEvent(new CustomEvent('nm-fit:change', { bubbles: true, detail: { values: values() } }));
-            if (autoAdvance && step && e.target.type === 'radio' && current < steps.length - 1) {
-                window.setTimeout(function () { show(current + 1, true); }, 220);
-            }
         });
 
         form.addEventListener('submit', function (e) {
-            var bad = firstInvalid();
-            if (bad !== -1) {
-                e.preventDefault();
-                show(bad, true);
-                setError(steps[bad], true);
-                return;
-            }
             var answeredCategories = steps.filter(hasValue).length;
             if (answeredCategories < minCategories) {
                 e.preventDefault();
@@ -414,7 +355,6 @@
                 .then(function () { if (btnSubmit) btnSubmit.disabled = false; });
         });
 
-        show(0, false);
         syncReset();
     }
 
