@@ -57,6 +57,7 @@
             'minCategories' => 2,
             'initialAnswers' => $initialAnswers,
             'showMinError' => $fitAttempted && ! $fitQualified,
+            'qualified' => $fitQualified,
         ])
 
         <div class="nm-marketplace-layout" id="nm-services-catalogue" @unless ($fitQualified) hidden @endunless>
@@ -147,6 +148,7 @@
             const fitRecommendations = fitRoot?.querySelector('[data-nm-recommendations]');
             const fitMinimumError = fitRoot?.querySelector('[data-nm-min-error]');
             const catalogue = document.getElementById('nm-services-catalogue');
+            if (fitRoot?.dataset.completed === 'true') catalogue.hidden = false;
             const cards = [...document.querySelectorAll('.nm-services-marketplace .nm-marketplace-card')];
             const groups = [...document.querySelectorAll('.nm-services-marketplace .nm-marketplace-practice-group')];
             const result = document.getElementById('services-results');
@@ -284,6 +286,7 @@
                 fitResult.hidden = false;
                 fitForm.querySelector('[data-nm-reset]').hidden = false;
                 catalogue.hidden = false;
+                fitRoot?.dispatchEvent(new CustomEvent('nm-fit:complete', { bubbles: true }));
                 update();
 
                 document.getElementById('services-results')?.scrollIntoView({
@@ -298,7 +301,6 @@
                 if (fitMinimumError) fitMinimumError.hidden = true;
                 update();
             }, 0));
-            fitForm?.querySelector('[data-nm-reset]')?.addEventListener('click', () => fitForm.reset());
             update();
         })();
     </script>
