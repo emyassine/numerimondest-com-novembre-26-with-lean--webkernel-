@@ -165,8 +165,13 @@
     <div class="nm-fit-layout" data-nm-fit-layout>
         <div class="nm-fit__visuals">
             @foreach ($steps as $i => $step)
+                @php $stepKey = $step['key']; @endphp
                 <div class="nm-fit__visual" data-nm-step-visual data-step-image="{{ $i }}" @if ($i !== 0) hidden @endif>
-                    <x-studio::imagen :images="[$stepImages[$step['key']] ?? $image]" :alt="$stepImageAlts[$step['key']] ?? $imageAlt" :storage_key="$id . '-image-' . $step['key']" />
+                    @include('studio::partials.offerings.catalogue.personalization.step-visual', [
+                        'image' => $stepImages[$stepKey] ?? ($stepKey === 'need' ? ($stepImages['business-need'] ?? $image) : $image),
+                        'alt' => $stepImageAlts[$stepKey] ?? ($stepKey === 'need' ? ($stepImageAlts['business-need'] ?? $imageAlt) : $imageAlt),
+                        'storageKey' => $id . '-image-' . $stepKey,
+                    ])
                 </div>
             @endforeach
         </div>
