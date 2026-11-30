@@ -1,3 +1,5 @@
+COMPETITORS:
+
 1. ELITE TECH & TALENT PROCUREMENT
 - A.Team: https://www.a.team/
 - Gerson Lehrman Group (GLG): https://glginsights.com/
