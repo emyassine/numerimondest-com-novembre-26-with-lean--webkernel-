@@ -41,19 +41,19 @@
     <main class="nm-page nm-services-marketplace">
       @include('studio::partials.offerings.catalogue.introduction', ['mandate_count' => $mandateCount])
 
-      @include('studio::partials.offerings.catalogue.nm-three-engines', ['mandate_count' => $mandateCount])
-
       @include('studio::partials.offerings.catalogue.personalization.selector', [
             'industries' => $industryOptions,
             'business_needs' => $businessNeedOptions,
             'action' => simple_site('studio', 'services'),
             'recommendationsAction' => simple_site('studio', 'services/recommendations'),
             'stepImages' => [
+                'business-structure' => 'market-fit/business-structure-workspace.jpg',
                 'industry' => 'market-fit/operations-team.jpg',
                 'need' => 'market-fit/business-need-planning.jpg',
                 'journey' => 'market-fit/business-journey-workshop.jpg',
             ],
             'stepImageAlts' => [
+                'business-structure' => 'A shared business workspace with people working at laptops',
                 'industry' => 'A team working together around a table',
                 'need' => 'A business planning its next steps on a strategy board',
                 'journey' => 'A team discussing ideas in a workshop',
@@ -213,8 +213,8 @@
                 event.preventDefault();
                 const industry = fitForm.querySelector('[name="industry"]:checked');
                 const businessNeed = fitForm.querySelector('[name="business_need"]:checked');
-                const journey = Object.fromEntries([...fitForm.querySelectorAll('select[name]')]
-                    .map((select) => [select.name, select.value]).filter(([, value]) => value !== ''));
+                const journey = Object.fromEntries([...new FormData(fitForm).entries()]
+                    .filter(([name, value]) => !['_token', '_csrf_id', 'industry', 'business_need'].includes(name) && value !== ''));
                 const answeredCategories = Number(Boolean(industry)) + Number(Boolean(businessNeed)) + Number(Object.keys(journey).length > 0);
                 if (answeredCategories < 2) {
                     if (fitMinimumError) fitMinimumError.hidden = false;
@@ -273,7 +273,7 @@
                 const selectedMandates = new Set(restoredMandateIds);
                 cards.forEach((card) => { card.dataset.fitMatch = selectedMandates.has(card.dataset.offeringId) ? 'true' : 'false'; });
                 if (selectedMandates.size > 0) {
-                    const hasJourney = [...fitForm.querySelectorAll('select[name]')].some((select) => select.value !== '');
+                    const hasJourney = [...new FormData(fitForm).entries()].some(([name, value]) => !['_token', '_csrf_id', 'industry', 'business_need'].includes(name) && value !== '');
                     fitResultNote.textContent = hasJourney
                         ? 'These mandates match your industry and business priorities. Your company profile helped refine the selection.'
                         : 'These mandates match your industry and business need. Add your company size, revenue or ownership to refine the selection.';

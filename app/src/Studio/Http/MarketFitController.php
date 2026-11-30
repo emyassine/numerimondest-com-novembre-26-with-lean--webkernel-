@@ -19,6 +19,8 @@ final class MarketFitController
         }
         $industryValue = is_string($values['industry'] ?? null) ? $values['industry'] : '';
         $needValue = is_string($values['business_need'] ?? null) ? $values['business_need'] : '';
+        $businessStructure = is_string($values['business_structure'] ?? null) ? $values['business_structure'] : '';
+        $allowedStructures = ['established-groups-institutions', 'owner-led-businesses', 'small-business-paper'];
         $industry = Industry::tryFrom($industryValue);
         $need = BusinessNeed::tryFrom($needValue);
         $journeyOptions = [
@@ -35,6 +37,10 @@ final class MarketFitController
             if (!is_string($answer) || !in_array($answer, $allowed, true)) return new JsonResponse(['success' => false], 422);
             $journey[$field] = $answer;
         }
+        if ($businessStructure !== '' && !in_array($businessStructure, $allowedStructures, true)) {
+            return new JsonResponse(['success' => false], 422);
+        }
+        if ($businessStructure !== '') $journey['business_structure'] = $businessStructure;
 
         $answeredCategories = ($industry !== null ? 1 : 0) + ($need !== null ? 1 : 0) + ($journey !== [] ? 1 : 0);
         if (($industryValue !== '' && $industry === null) || ($needValue !== '' && $need === null) || $answeredCategories < 2) {

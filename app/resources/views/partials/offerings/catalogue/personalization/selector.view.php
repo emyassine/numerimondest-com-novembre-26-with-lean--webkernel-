@@ -19,13 +19,18 @@
     'industries' => [],
     'business_needs' => [],
     'heading' => 'We champion the bold to achieve the extraordinary.',
-    'intro' => 'Answer any two of these questions and put our thinking to work on your challenges.',
+    'intro' => 'Start with the description that fits your business, then choose your industry or business need. Optional details refine the mandate recommendations.',
     'action' => '/services/recommendations',
     'recommendationsAction' => null,
     'id' => 'nm-service-fit',
     'featuredIndustries' => ['retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas', 'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services'],
     'featuredNeedsLimit' => 10,
     'journey' => null,
+    'businessStructures' => [
+        'established-groups-institutions' => 'We’re an established group or institution.',
+        'owner-led-businesses' => 'We’re an owner-led business looking to grow sales.',
+        'small-business-paper' => 'We’re a small business still relying on paper or spreadsheets.',
+    ],
     'async' => false,
     'method' => 'post',
     'minCategories' => 1,
@@ -83,23 +88,30 @@
      */
     $steps = [
         [
+            'key' => 'business-structure', 'type' => 'choice', 'name' => 'business_structure',
+            'label' => 'Business structure', 'title' => 'Which best describes your business?',
+            'category' => 'journey', 'required' => true, 'error' => 'Choose which description best fits your business.',
+            'options' => $businessStructures, 'more' => [], 'all_options' => $businessStructures, 'more_label' => '',
+            'all_columns' => [],
+        ],
+        [
             'key' => 'industry', 'type' => 'choice', 'name' => 'industry',
             'label' => 'Industry', 'title' => 'What is your industry?',
-            'required' => false, 'error' => '',
+            'category' => 'industry', 'required' => false, 'error' => '',
             'options' => $industryMain, 'more' => $industryRest, 'all_options' => $industryOptions, 'more_label' => 'View all industries',
             'all_columns' => array_chunk($industryOptions, max(1, (int) ceil(count($industryOptions) / 3)), true),
         ],
         [
             'key' => 'need', 'type' => 'choice', 'name' => 'business_need',
             'label' => 'Business need', 'title' => 'What is your business need?',
-            'required' => false, 'error' => '',
+            'category' => 'business_need', 'required' => false, 'error' => '',
             'options' => $needMain, 'more' => $needRest, 'all_options' => $businessNeedOptions, 'more_label' => 'View all business needs',
             'all_columns' => array_chunk($businessNeedOptions, max(1, (int) ceil(count($businessNeedOptions) / 3)), true),
         ],
         [
             'key' => 'journey', 'type' => 'fields',
             'label' => 'Your journey', 'title' => 'Where are you in your business journey?',
-            'required' => false, 'error' => '',
+            'category' => 'journey', 'required' => false, 'error' => '',
             'fields' => $journeyFields,
         ],
     ];
@@ -215,10 +227,10 @@
             @endif
 
             @foreach ($steps as $i => $step)
-                <fieldset class="nm-fit__step" data-nm-step data-label="{{ $step['label'] }}" data-required="{{ $step['required'] ? 'true' : 'false' }}">
+                <fieldset class="nm-fit__step" data-nm-step data-category="{{ $step['category'] }}" data-label="{{ $step['label'] }}" data-required="{{ $step['required'] ? 'true' : 'false' }}">
                     <legend class="nm-fit__legend" tabindex="-1">
                         {{ $i + 1 }}. {{ $step['title'] }}
-                        <span class="nm-fit__meta">{{ $step['type'] === 'fields' ? 'Optional · counts as one area' : 'Choose one' }}</span>
+                        <span class="nm-fit__meta">{{ $step['key'] === 'business-structure' ? 'Choose one' : ($step['type'] === 'fields' ? 'Optional · Your journey' : 'Choose one') }}</span>
                     </legend>
 
                     @if ($step['type'] === 'choice')
@@ -244,7 +256,7 @@
                             @if ($step['more'] !== [])
                                 <x-webkernel-platform::link tag="button" type="button" color="primary" size="sm" :data-nm-show-all="$step['key']">{{ $step['more_label'] }}</x-webkernel-platform::link>
                             @endif
-                            @if ($i < count($steps) - 1)
+                            @if ($i < count($steps) - 1 && $step['key'] !== 'business-structure')
                                 <x-webkernel-platform::link tag="button" type="button" color="gray" size="sm" data-nm-skip-question>Skip for now</x-webkernel-platform::link>
                             @endif
                         </div>
@@ -277,7 +289,7 @@
                 <x-webkernel-platform::button type="submit" color="primary" data-nm-submit>Show tailored offers</x-webkernel-platform::button>
                 <x-webkernel-platform::button type="button" color="gray" outlined data-nm-reset hidden>Reset</x-webkernel-platform::button>
             </div>
-            <p class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Answer at least {{ $minCategories }} areas to see tailored service offers.</p>
+            <p class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Choose a business profile and at least one industry or business need.</p>
         </form>
 
     </div>
@@ -288,6 +300,7 @@
             Your brief focuses on
             <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
                 <x-webkernel-platform::input.select :id="$id . '-summary-industry'" data-nm-summary-answer="industry">
+                    <option value="" disabled @selected(! isset($initialAnswers['industry']))>Choose an industry</option>
                     @foreach ($industryOptions as $value => $label)
                         <option value="{{ $value }}" @selected(($initialAnswers['industry'] ?? '') === $value)>{{ $label }}</option>
                     @endforeach
@@ -296,6 +309,7 @@
             and
             <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
                 <x-webkernel-platform::input.select :id="$id . '-summary-need'" data-nm-summary-answer="business_need">
+                    <option value="" disabled @selected(! isset($initialAnswers['business_need']))>Choose a business need</option>
                     @foreach ($businessNeedOptions as $value => $label)
                         <option value="{{ $value }}" @selected(($initialAnswers['business_need'] ?? '') === $value)>{{ $label }}</option>
                     @endforeach
@@ -449,6 +463,25 @@
             return false;
         }
 
+        function answeredCategories() {
+            var categories = new Set();
+            steps.forEach(function (step) {
+                if (hasValue(step)) categories.add(step.getAttribute('data-category'));
+            });
+            return categories.size;
+        }
+
+        function canSkipQuestion(questionIndex) {
+            var possibleCategories = new Set();
+            steps.forEach(function (step, index) {
+                if (index !== questionIndex && hasValue(step)) possibleCategories.add(step.getAttribute('data-category'));
+            });
+            steps.slice(questionIndex + 1).forEach(function (step) {
+                possibleCategories.add(step.getAttribute('data-category'));
+            });
+            return possibleCategories.size >= minCategories;
+        }
+
         function setError(step, visible) {
             var el = step.querySelector('[data-nm-error]');
             if (el) el.hidden = !visible;
@@ -487,7 +520,13 @@
         component.querySelectorAll('[data-nm-skip-question]').forEach(function (button) {
             button.addEventListener('click', function () {
                 var questionIndex = steps.indexOf(button.closest('[data-nm-step]'));
-                if (questionIndex === current && questionIndex < steps.length - 1) show(questionIndex + 1, true);
+                if (questionIndex !== current || questionIndex >= steps.length - 1) return;
+                if (!canSkipQuestion(questionIndex)) {
+                    if (minError) minError.hidden = false;
+                    return;
+                }
+                if (minError) minError.hidden = true;
+                show(questionIndex + 1, true);
             });
         });
 
@@ -580,7 +619,7 @@
                 });
             }
             if (step) setError(step, false);
-            if (minError && steps.filter(hasValue).length >= minCategories) minError.hidden = true;
+            if (minError && answeredCategories() >= minCategories) minError.hidden = true;
             syncReset();
             root.dispatchEvent(new CustomEvent('nm-fit:change', { bubbles: true, detail: { values: values() } }));
             saveState();
@@ -601,8 +640,14 @@
         });
 
         form.addEventListener('submit', function (e) {
-            var answeredCategories = steps.filter(hasValue).length;
-            if (answeredCategories < minCategories) {
+            var firstRequired = steps.findIndex(function (step) { return step.getAttribute('data-required') === 'true' && !hasValue(step); });
+            if (firstRequired >= 0) {
+                e.preventDefault();
+                setError(steps[firstRequired], true);
+                show(firstRequired, true);
+                return;
+            }
+            if (answeredCategories() < minCategories) {
                 e.preventDefault();
                 if (minError) minError.hidden = false;
                 var firstUnanswered = steps.findIndex(function (step) { return !hasValue(step); });

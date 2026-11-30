@@ -21,12 +21,17 @@ final class MarketFitRecommender
             $score = 0;
             if ($industry !== '' && in_array($industry, $industries, true)) $score += 2;
             if ($businessNeed !== '' && in_array($businessNeed, $needs, true)) $score += 2;
+            $matchesSelectedCategory = $score > 0;
             $priceMad = self::oneTimePriceMad($offering);
 
             if (($journey['team_size'] ?? '') === 'solo' && self::hasAny($needs, ['sales-marketing', 'revenue-growth'])) $score++;
             if (($journey['team_size'] ?? '') === '2-10' && in_array('operations', $needs, true)) $score++;
             if (($journey['team_size'] ?? '') === '11-50' && self::hasAny($needs, ['organization', 'operations'])) $score++;
             if (($journey['team_size'] ?? '') === '51+' && self::hasAny($needs, ['transformation', 'data-analytics'])) $score++;
+
+            if (($journey['business_structure'] ?? '') === 'established-groups-institutions' && $priceMad !== null && $priceMad >= 150000) $score += 2;
+            if (($journey['business_structure'] ?? '') === 'owner-led-businesses' && self::hasAny($needs, ['revenue-growth', 'sales-marketing'])) $score += 2;
+            if (($journey['business_structure'] ?? '') === 'small-business-paper' && self::hasAny($needs, ['operations', 'data-analytics', 'digital-strategy'])) $score += 2;
 
             if (($journey['annual_revenue'] ?? '') === 'under-1m' && $priceMad !== null && $priceMad <= 50000) $score++;
             if (($journey['annual_revenue'] ?? '') === '1m-10m' && $priceMad !== null && $priceMad <= 150000) $score++;
@@ -39,7 +44,7 @@ final class MarketFitRecommender
             if (($journey['ownership'] ?? '') === 'solo' && in_array('revenue-growth', $needs, true)) $score++;
             if (($journey['ownership'] ?? '') === 'partners' && self::hasAny($needs, ['organization', 'transformation'])) $score++;
 
-            if ($score < 1) continue;
+            if (! $matchesSelectedCategory) continue;
             $id = (string) ($offering['id'] ?? '');
             if ($id === '') continue;
             $nameMap = $offering['name'] ?? null;
