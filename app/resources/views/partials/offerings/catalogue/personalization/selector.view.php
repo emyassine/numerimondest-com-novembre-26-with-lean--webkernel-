@@ -26,11 +26,6 @@
     'featuredIndustries' => ['retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas', 'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services'],
     'featuredNeedsLimit' => 10,
     'journey' => null,
-    'businessStructures' => [
-        'established-groups-institutions' => 'We’re an established group or institution.',
-        'owner-led-businesses' => 'We’re an owner-led business looking to grow sales.',
-        'small-business-paper' => 'We’re a small business still relying on paper or spreadsheets.',
-    ],
     'async' => false,
     'method' => 'post',
     'minCategories' => 1,
@@ -52,75 +47,16 @@
 ])
 
 @php
-    $defaultJourney = [
-        ['name' => 'team_size', 'label' => 'Full-time team size', 'options' => ['' => 'Any', 'solo' => 'Solo', '2-10' => '2–10', '11-50' => '11–50', '51+' => '51+']],
-        ['name' => 'annual_revenue', 'label' => 'Annual revenue', 'options' => ['' => 'Prefer not to say', 'under-1m' => 'Under 1M MAD', '1m-10m' => '1–10M MAD', '10m-50m' => '10–50M MAD', '50m+' => '50M+ MAD']],
-        ['name' => 'profit_margin', 'label' => 'Net profit margin', 'options' => ['' => 'Prefer not to say', 'negative' => 'Below 0%', '0-10' => '0–10%', '11-25' => '11–25%', '26+' => '26%+']],
-        ['name' => 'ownership', 'label' => 'Ownership', 'options' => ['' => 'Any', 'solo' => 'Solo owner', 'partners' => 'With partners']],
-        ['name' => 'discovery', 'label' => 'When did you discover Numerimondes?', 'options' => ['' => 'Prefer not to say', 'recent' => 'Recently', 'months' => 'A few months ago', 'year+' => 'Over a year ago']],
-    ];
-    $journeyFields = $journey ?? $defaultJourney;
-
-    // Split options into [featured, rest]. $featured is a list of slugs or a max count.
-    $split = static function (array $all, array|int $featured): array {
-        if (is_int($featured)) {
-            return [array_slice($all, 0, $featured, true), array_slice($all, $featured, null, true)];
-        }
-        $main = [];
-        foreach ($featured as $slug) {
-            if (isset($all[$slug])) {
-                $main[$slug] = $all[$slug];
-            }
-        }
-        return [$main, array_diff_key($all, $main)];
-    };
-
-    [$industryMain, $industryRest] = $split($industries, $featuredIndustries);
-    [$needMain, $needRest] = $split($business_needs, (int) $featuredNeedsLimit);
-    $industryOptions = $industries;
-    $businessNeedOptions = $business_needs;
-    asort($industryOptions, SORT_NATURAL | SORT_FLAG_CASE);
-    asort($businessNeedOptions, SORT_NATURAL | SORT_FLAG_CASE);
-
-    /*
-     * Single source of truth for the flow. Each step renders, validates and
-     * shows up in the progress bar from this array only.
-     */
-    $steps = [
-        [
-            'key' => 'business-structure', 'type' => 'choice', 'name' => 'business_structure',
-            'label' => 'Business structure', 'title' => 'Which best describes your business?',
-            'category' => 'journey', 'required' => true, 'error' => 'Choose which description best fits your business.',
-            'options' => $businessStructures, 'more' => [], 'all_options' => $businessStructures, 'more_label' => '',
-            'all_columns' => [],
-        ],
-        [
-            'key' => 'industry', 'type' => 'choice', 'name' => 'industry',
-            'label' => 'Industry', 'title' => 'What is your industry?',
-            'category' => 'industry', 'required' => false, 'error' => '',
-            'options' => $industryMain, 'more' => $industryRest, 'all_options' => $industryOptions, 'more_label' => 'View all industries',
-            'all_columns' => array_chunk($industryOptions, max(1, (int) ceil(count($industryOptions) / 3)), true),
-        ],
-        [
-            'key' => 'need', 'type' => 'choice', 'name' => 'business_need',
-            'label' => 'Business need', 'title' => 'What is your business need?',
-            'category' => 'business_need', 'required' => false, 'error' => '',
-            'options' => $needMain, 'more' => $needRest, 'all_options' => $businessNeedOptions, 'more_label' => 'View all business needs',
-            'all_columns' => array_chunk($businessNeedOptions, max(1, (int) ceil(count($businessNeedOptions) / 3)), true),
-        ],
-        [
-            'key' => 'journey', 'type' => 'fields',
-            'label' => 'Your journey', 'title' => 'Where are you in your business journey?',
-            'category' => 'journey', 'required' => false, 'error' => '',
-            'fields' => $journeyFields,
-        ],
-    ];
-
-    // Drop choice steps that have no options at all, then reindex.
-    $steps = array_values(array_filter(
-        $steps,
-        static fn (array $s): bool => $s['type'] !== 'choice' || $s['options'] !== [] || $s['more'] !== []
-    ));
+    $flow = \App\Studio\Presentation\ServiceFitFlow::build(
+        $industries,
+        $business_needs,
+        $journey,
+        $featuredIndustries,
+        (int) $featuredNeedsLimit,
+    );
+    $steps = $flow['steps'];
+    $journeyFields = $flow['journeyFields'];
+    $summaryFields = $flow['summaryFields'];
 @endphp
 
 <style>
@@ -163,19 +99,21 @@
 /* Actions and result. */
 .nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .nm-fit__result { width: 100%; margin-top: 1.5rem; outline: none; }
-.nm-fit__summary { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; font-size: 1rem; font-weight: 500; line-height: 1.5; }
+.nm-fit__summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem .6rem; margin: 0 0 1rem; font-size: .95rem; font-weight: 500; line-height: 1.5; }
+.nm-fit__summary-label { color: var(--nm-fit-muted); font-size: .8rem; font-weight: 400; }
 .nm-fit__summary-select { display: inline-flex; width: fit-content; max-width: 100%; vertical-align: middle; }
-.nm-fit__summary-select .fi-select-input { display: inline-block; width: auto; min-width: 11rem; max-width: min(100%, 22rem); }
+.nm-fit__summary-select .fi-select-input { display: inline-block; width: auto; min-width: 8rem; max-width: min(100%, 19rem); }
 .nm-fit__result-note { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font-size: .9rem; line-height: 1.5; }
 .nm-page .nm-fit__result-title { margin: 1.25rem 0 .65rem; font: 500 1.1rem/1.35 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__result > p:last-child { margin: .75rem 0 0; }
-.nm-fit__all-view { position: relative; min-height: 360px; padding: .25rem 2.25rem .5rem 0; }
+.nm-fit__all-view { position: relative; min-height: 360px; padding: .25rem 2.25rem .5rem 0; background: #fff; }
 .nm-fit__all-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .5rem; }
 .nm-page .nm-fit__all-title { margin: 0; font: 500 1rem/1.3 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__all-close { position: absolute; top: 0; right: 0; }
 .nm-fit__all-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(18px, 3.5vw, 48px); }
 .nm-fit__all-column { display: grid; align-content: start; }
-.nm-fit__all-option { display: flex; width: 100%; justify-content: flex-start; min-height: 44px; padding: .65rem 0; border-bottom: 1px solid var(--nm-fit-line); border-radius: 0; color: var(--nm-fit-accent); font-size: .86rem; text-align: left; }
+.nm-fit__all-column { min-width: 0; }
+.nm-fit-section .nm-fit__all-option { display: flex; width: 100%; justify-content: flex-start; min-height: 44px; padding: .65rem 0; border: 0; border-bottom: 1px solid #d6d6d6; border-radius: 0; color: #c41218; background: transparent; font-size: .86rem; font-weight: 500; text-align: left; }
 
 @media (max-width: 760px) {
     .nm-fit-section { margin-top: 1.75rem; margin-bottom: 2rem; }
@@ -297,24 +235,20 @@
     </div>
     <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
         <div class="nm-fit__summary" data-nm-summary>
-            Your brief focuses on
-            <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
-                <x-webkernel-platform::input.select :id="$id . '-summary-industry'" data-nm-summary-answer="industry">
-                    <option value="" disabled @selected(! isset($initialAnswers['industry']))>Choose an industry</option>
-                    @foreach ($industryOptions as $value => $label)
-                        <option value="{{ $value }}" @selected(($initialAnswers['industry'] ?? '') === $value)>{{ $label }}</option>
-                    @endforeach
-                </x-webkernel-platform::input.select>
-            </x-webkernel-platform::input.wrapper>
-            and
-            <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
-                <x-webkernel-platform::input.select :id="$id . '-summary-need'" data-nm-summary-answer="business_need">
-                    <option value="" disabled @selected(! isset($initialAnswers['business_need']))>Choose a business need</option>
-                    @foreach ($businessNeedOptions as $value => $label)
-                        <option value="{{ $value }}" @selected(($initialAnswers['business_need'] ?? '') === $value)>{{ $label }}</option>
-                    @endforeach
-                </x-webkernel-platform::input.select>
-            </x-webkernel-platform::input.wrapper>.
+            <strong>Your brief</strong>
+            @foreach ($summaryFields as $field)
+                <span class="nm-fit__summary-label">{{ $field['label'] }}</span>
+                <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
+                    <x-webkernel-platform::input.select :id="$id . '-summary-' . $field['name']" :data-nm-summary-answer="$field['name']">
+                        @if (! array_key_exists('', $field['options']))
+                            <option value="" disabled @selected(! isset($initialAnswers[$field['name']]))>{{ $field['placeholder'] }}</option>
+                        @endif
+                        @foreach ($field['options'] as $value => $label)
+                            <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? null) === (string) $value)>{{ $label }}</option>
+                        @endforeach
+                    </x-webkernel-platform::input.select>
+                </x-webkernel-platform::input.wrapper>
+            @endforeach
         </div>
         <h3 class="nm-fit__result-title">Mandates for your brief</h3>
         <p class="nm-fit__result-note" data-nm-result-note></p>
@@ -613,11 +547,9 @@
 
         form.addEventListener('change', function (e) {
             var step = e.target.closest('[data-nm-step]');
-            if (e.target.type === 'radio') {
-                summaryControls.forEach(function (select) {
-                    if (select.dataset.nmSummaryAnswer === e.target.name) select.value = e.target.value;
-                });
-            }
+            if (e.target.name) summaryControls.forEach(function (select) {
+                if (select.dataset.nmSummaryAnswer === e.target.name) select.value = e.target.value;
+            });
             if (step) setError(step, false);
             if (minError && answeredCategories() >= minCategories) minError.hidden = true;
             syncReset();
@@ -628,14 +560,19 @@
 
         summaryControls.forEach(function (select) {
             select.addEventListener('change', function () {
-                var input = form.querySelector('input[type="radio"][name="' + select.dataset.nmSummaryAnswer + '"][value="' + CSS.escape(select.value) + '"]');
-                if (!input) return;
+                var field = select.dataset.nmSummaryAnswer;
+                var controls = Array.prototype.slice.call(form.querySelectorAll('[name]'));
+                var control = controls.find(function (item) {
+                    return item.name === field && (item.type !== 'radio' || item.value === select.value);
+                });
+                if (!control) return;
                 completed = false;
                 recommendationIds = [];
                 root.setAttribute('data-completed', 'false');
                 root.setAttribute('data-recommendation-ids', '[]');
-                input.checked = true;
-                input.dispatchEvent(new Event('change', { bubbles: true }));
+                if (control.type === 'radio') control.checked = true;
+                else control.value = select.value;
+                control.dispatchEvent(new Event('change', { bubbles: true }));
             });
         });
 
