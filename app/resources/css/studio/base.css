@@ -90,19 +90,14 @@ body {
   letter-spacing: .02em;
 }
 
-a { color: var(--primary-600); }
-a:hover { color: inherit; }
-a:focus-visible {
-  outline: 2px solid var(--primary-600);
-  outline-offset: 3px;
-}
-
 /* Keep inline content links visibly distinct from surrounding copy. */
 .nm-page p a {
+  color: var(--primary-600);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: .2em;
 }
+.nm-page p a:hover { color: inherit; }
 
 .nm-icon-arrow {
   display: inline-block;
