@@ -23,7 +23,7 @@ final class ServiceFitFlow
             ['name' => 'annual_revenue', 'label' => 'annual revenue', 'options' => ['' => 'not disclosed', 'under-1m' => 'under 1M MAD', '1m-10m' => '1–10M MAD', '10m-50m' => '10–50M MAD', '50m+' => 'over 50M MAD']],
             ['name' => 'profit_margin', 'label' => 'net profit margin', 'options' => ['' => 'not disclosed', 'negative' => 'below 0%', '0-10' => '0–10%', '11-25' => '11–25%', '26+' => 'over 25%']],
             ['name' => 'ownership', 'label' => 'ownership', 'options' => ['' => 'not specified', 'solo' => 'held by a sole owner', 'partners' => 'shared with partners']],
-            ['name' => 'discovery', 'label' => 'discovery', 'options' => ['' => 'at an unspecified time', 'recent' => 'recently', 'months' => 'a few months ago', 'year+' => 'over a year ago']],
+            ['name' => 'discovery', 'label' => 'when you discovered Numerimondes', 'options' => ['' => 'not specified', 'recent' => 'recently', 'months' => 'a few months ago', 'year+' => 'over a year ago']],
         ];
         foreach ($fields as &$field) {
             $demographic = BusinessDemographic::from($field['name']);
@@ -98,16 +98,16 @@ final class ServiceFitFlow
         ];
 
         $summaryFields = [
-            ['name' => 'business_structure', 'label' => 'Business profile', 'options' => self::businessStructures(), 'placeholder' => 'Choose a profile', 'before' => 'Your brief: ', 'after' => ''],
-            ['name' => 'industry', 'label' => 'Industry', 'options' => $industryOptions, 'placeholder' => 'Choose an industry', 'before' => ' operating in ', 'after' => ''],
-            ['name' => 'business_need', 'label' => 'Business need', 'options' => $needOptions, 'placeholder' => 'Choose a business need', 'before' => ', focused on ', 'after' => '.'],
+            ['name' => 'business_structure', 'label' => 'Business profile', 'group' => 'profile', 'options' => self::businessStructures(), 'placeholder' => 'Choose a profile', 'before' => 'Business profile: ', 'after' => '. '],
+            ['name' => 'industry', 'label' => 'Industry', 'group' => 'profile', 'options' => $industryOptions, 'placeholder' => 'Choose an industry', 'before' => 'Industry: ', 'after' => '. '],
+            ['name' => 'business_need', 'label' => 'Business need', 'group' => 'profile', 'options' => $needOptions, 'placeholder' => 'Choose a business need', 'before' => 'Business need: ', 'after' => '.'],
         ];
         $journeySummaryCopy = [
-            'team_size' => ['before' => '; team size is ', 'after' => ''],
-            'annual_revenue' => ['before' => ', annual revenue is ', 'after' => ''],
-            'profit_margin' => ['before' => ', and net profit margin is ', 'after' => ''],
-            'ownership' => ['before' => '; ownership is ', 'after' => ''],
-            'discovery' => ['before' => ', and we first heard of Numerimondes ', 'after' => '.'],
+            'team_size' => ['before' => 'Team size: ', 'after' => '. ', 'group' => 'details'],
+            'annual_revenue' => ['before' => 'Annual revenue: ', 'after' => '. ', 'group' => 'details'],
+            'profit_margin' => ['before' => 'Net profit margin: ', 'after' => '. ', 'group' => 'details'],
+            'ownership' => ['before' => 'Ownership: ', 'after' => '. ', 'group' => 'details'],
+            'discovery' => ['before' => 'When you discovered Numerimondes: ', 'after' => '.', 'group' => 'discovery'],
         ];
         foreach ($journeyFields as $field) {
             $summaryFields[] = [
@@ -120,7 +120,7 @@ final class ServiceFitFlow
                 },
                 'options' => $field['options'],
                 'placeholder' => $field['options'][''] ?? 'Choose an option',
-                ...($journeySummaryCopy[$field['name']] ?? ['before' => ', ' . strtolower($field['label']) . ' is ', 'after' => '']),
+                ...($journeySummaryCopy[$field['name']] ?? ['before' => strtolower($field['label']) . ' is ', 'after' => '.', 'group' => 'details']),
             ];
         }
         foreach ($summaryFields as &$field) {
@@ -129,8 +129,10 @@ final class ServiceFitFlow
             }
         }
         unset($field);
+        $summaryGroups = ['profile' => [], 'details' => [], 'discovery' => []];
+        foreach ($summaryFields as $field) $summaryGroups[$field['group']][] = $field;
 
-        return ['steps' => $steps, 'journeyFields' => $journeyFields, 'summaryFields' => $summaryFields];
+        return ['steps' => $steps, 'journeyFields' => $journeyFields, 'summaryFields' => $summaryFields, 'summaryGroups' => $summaryGroups];
     }
 
     /** @return array{color:string,icon:string} */

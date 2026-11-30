@@ -57,6 +57,7 @@
     $steps = $flow['steps'];
     $journeyFields = $flow['journeyFields'];
     $summaryFields = $flow['summaryFields'];
+    $summaryGroups = $flow['summaryGroups'];
 @endphp
 
 <style>
@@ -101,6 +102,8 @@
 .nm-fit__result { width: 100%; margin-top: 1.5rem; outline: none; }
 .nm-fit__summary { width: 100%; margin: 0 0 1.25rem; }
 .nm-page .nm-fit__summary-title { margin: 0; font: 500 clamp(1rem, 1.5vw, 1.2rem)/1.8 var(--nm-body); letter-spacing: 0; text-transform: none; }
+.nm-fit__summary-profile { margin: .35rem 0 0; font: 400 .92rem/1.9 var(--nm-body); }
+.nm-fit__summary-details { margin: .3rem 0 0; color: var(--nm-fit-muted); font: 400 .84rem/1.8 var(--nm-body); }
 .nm-fit__summary-select { display: inline-flex !important; width: auto !important; min-width: 0; max-width: min(100%, 21rem); margin: 0 .08em; vertical-align: baseline; }
 .nm-fit__summary-select .fi-input-wrp-content-ctn { display: inline-flex; width: auto; min-width: 0; }
 .nm-fit__summary-select .fi-select-input { display: inline-block; width: auto !important; min-width: 7rem; max-width: min(100%, 21rem); padding-block: .15rem; font-size: .9em; vertical-align: baseline; }
@@ -249,12 +252,25 @@
     </div>
     <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
         <div class="nm-fit__summary" data-nm-summary>
-            <h2 class="nm-fit__summary-title">
-                @foreach ($summaryFields as $field)
+            <h2 class="nm-fit__summary-title">Here are the details shaping your recommendations</h2>
+            <p class="nm-fit__summary-profile">
+                @foreach ($summaryGroups['profile'] as $field)
                     {{ $field['before'] }}
                     @include('studio::styled-select.styled-select', ['id' => $id . '-summary-' . $field['name'], 'ariaLabel' => $field['label'], 'summaryAnswer' => $field['name'], 'className' => 'nm-fit__summary-select', 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? '', 'placeholder' => $field['placeholder']]){{ $field['after'] }}
                 @endforeach
-            </h2>
+            </p>
+            <p class="nm-fit__summary-details">
+                @foreach ($summaryGroups['details'] as $field)
+                    {{ $field['before'] }}
+                    @include('studio::styled-select.styled-select', ['id' => $id . '-summary-' . $field['name'], 'ariaLabel' => $field['label'], 'summaryAnswer' => $field['name'], 'className' => 'nm-fit__summary-select', 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? '', 'placeholder' => $field['placeholder']]){{ $field['after'] }}
+                @endforeach
+            </p>
+            <p class="nm-fit__summary-details">
+                @foreach ($summaryGroups['discovery'] as $field)
+                    {{ $field['before'] }}
+                    @include('studio::styled-select.styled-select', ['id' => $id . '-summary-' . $field['name'], 'ariaLabel' => $field['label'], 'summaryAnswer' => $field['name'], 'className' => 'nm-fit__summary-select', 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? '', 'placeholder' => $field['placeholder']]){{ $field['after'] }}
+                @endforeach
+            </p>
         </div>
         <h3 class="nm-fit__result-title">Mandates for your brief</h3>
         <p class="nm-fit__result-note" data-nm-result-note></p>

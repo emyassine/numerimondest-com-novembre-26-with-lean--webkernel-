@@ -11,9 +11,9 @@ enum BusinessStructure: string
     public function label(): string
     {
         return match ($this) {
-            self::EstablishedGroupsInstitutions => 'We’re an established group or institution',
-            self::OwnerLedBusinesses => 'We’re an owner-led business looking to grow sales',
-            self::SmallBusinessPaper => 'We’re a small business still relying on paper or spreadsheets',
+            self::EstablishedGroupsInstitutions => 'An established group or institution',
+            self::OwnerLedBusinesses => 'An owner-led business looking to grow sales',
+            self::SmallBusinessPaper => 'A small business still relying on paper or spreadsheets',
         };
     }
 
