@@ -26,6 +26,9 @@
     'journey' => null,
     'async' => false,
     'autoAdvance' => false,
+    'method' => 'post',
+    'minCategories' => 1,
+    'initialAnswers' => [],
 ])
 
 @php
@@ -65,13 +68,13 @@
         [
             'key' => 'industry', 'type' => 'choice', 'name' => 'industry',
             'label' => 'Industry', 'title' => 'What is your industry?',
-            'required' => true, 'error' => 'Select your industry to continue.',
+            'required' => false, 'error' => '',
             'options' => $industryMain, 'more' => $industryRest, 'more_label' => 'View all industries',
         ],
         [
             'key' => 'need', 'type' => 'choice', 'name' => 'business_need',
             'label' => 'Business need', 'title' => 'What is your business need?',
-            'required' => true, 'error' => 'Select a business need to continue.',
+            'required' => false, 'error' => '',
             'options' => $needMain, 'more' => $needRest, 'more_label' => 'View all business needs',
         ],
         [
@@ -128,6 +131,7 @@
 
 /* Actions and result. */
 .nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.nm-fit__guidance { margin: 0 0 1rem; color: var(--nm-fit-muted); font-size: .9rem; }
 .nm-fit__result { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--nm-fit-line); outline: none; }
 .nm-fit__result p { margin: 0 0 .75rem; }
 .nm-fit__result h3 { margin: 0 0 .75rem; }
@@ -151,8 +155,11 @@
             @endforeach
         </ol>
 
-        <form id="{{ $id }}-form" action="{{ $action }}" method="post" data-nm-form>
-            @csrf
+        <p class="nm-fit__guidance">Choose at least {{ $minCategories }} areas to unlock tailored service offers.</p>
+        <form id="{{ $id }}-form" action="{{ $action }}" method="{{ strtolower($method) }}" data-nm-form data-min-categories="{{ $minCategories }}">
+            @if (strtolower($method) === 'post')
+                @csrf
+            @endif
 
             @foreach ($steps as $i => $step)
                 <fieldset class="nm-fit__step" data-nm-step data-label="{{ $step['label'] }}" data-required="{{ $step['required'] ? 'true' : 'false' }}">
@@ -166,7 +173,7 @@
                             @foreach ($step['options'] as $slug => $label)
                                 @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
                                 <label for="{{ $oid }}" class="nm-fit__option">
-                                    <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']"></x-webkernel-platform::input.radio>
+                                <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']" @checked(($initialAnswers[$step['name']] ?? '') === $slug)></x-webkernel-platform::input.radio>
                                     <span data-nm-text>{{ $label }}</span>
                                 </label>
                             @endforeach
@@ -179,7 +186,7 @@
                                     @foreach ($step['more'] as $slug => $label)
                                         @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
                                         <label for="{{ $oid }}" class="nm-fit__option">
-                                            <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']"></x-webkernel-platform::input.radio>
+                                            <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']" @checked(($initialAnswers[$step['name']] ?? '') === $slug)></x-webkernel-platform::input.radio>
                                             <span data-nm-text>{{ $label }}</span>
                                         </label>
                                     @endforeach
@@ -193,7 +200,7 @@
                                     <span>{{ $field['label'] }}</span>
                                     <select name="{{ $field['name'] }}">
                                         @foreach ($field['options'] as $value => $text)
-                                            <option value="{{ $value }}">{{ $text }}</option>
+                                            <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? '') === $value)>{{ $text }}</option>
                                         @endforeach
                                     </select>
                                 </label>
@@ -213,6 +220,7 @@
                 <x-webkernel-platform::button type="submit" color="primary" data-nm-submit>See recommendations</x-webkernel-platform::button>
                 <x-webkernel-platform::button type="button" color="gray" outlined data-nm-reset hidden>Reset</x-webkernel-platform::button>
             </div>
+            <p class="nm-fit__error" role="alert" data-nm-min-error hidden>Answer at least {{ $minCategories }} areas to see tailored service offers.</p>
         </form>
 
         <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
@@ -237,6 +245,8 @@
         var btnSubmit = root.querySelector('[data-nm-submit]');
         var btnReset = root.querySelector('[data-nm-reset]');
         var result = root.querySelector('[data-nm-result]');
+        var minError = root.querySelector('[data-nm-min-error]');
+        var minCategories = Number(form.getAttribute('data-min-categories') || 1);
         var summary = root.querySelector('[data-nm-summary]');
         var list = root.querySelector('[data-nm-recommendations]');
         var isAsync = root.getAttribute('data-async') === 'true';
@@ -381,6 +391,13 @@
                 setError(steps[bad], true);
                 return;
             }
+            var answeredCategories = steps.filter(hasValue).length;
+            if (answeredCategories < minCategories) {
+                e.preventDefault();
+                if (minError) minError.hidden = false;
+                return;
+            }
+            if (minError) minError.hidden = true;
             if (!isAsync) return; // Native submit.
 
             e.preventDefault();

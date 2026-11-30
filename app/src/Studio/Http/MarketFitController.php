@@ -36,7 +36,8 @@ final class MarketFitController
             $journey[$field] = $answer;
         }
 
-        if (($industryValue !== '' && $industry === null) || ($needValue !== '' && $need === null) || ($industry === null && $need === null && $journey === [])) {
+        $answeredCategories = ($industry !== null ? 1 : 0) + ($need !== null ? 1 : 0) + ($journey !== [] ? 1 : 0);
+        if (($industryValue !== '' && $industry === null) || ($needValue !== '' && $need === null) || $answeredCategories < 2) {
             return new JsonResponse(['success' => false], 422);
         }
 

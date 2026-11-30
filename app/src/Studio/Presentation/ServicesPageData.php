@@ -136,6 +136,28 @@ final class ServicesPageData
         asort($engagementMap, SORT_NATURAL | SORT_FLAG_CASE);
         $requestedPractice = is_string($query['practice'] ?? null) ? $query['practice'] : '';
         $requestedEngagement = is_string($query['engagement'] ?? null) ? $query['engagement'] : '';
+        $industryAnswer = is_string($query['industry'] ?? null) ? $query['industry'] : '';
+        $needAnswer = is_string($query['business_need'] ?? null) ? $query['business_need'] : '';
+        $journeyOptions = [
+            'team_size' => ['solo', '2-10', '11-50', '51+'],
+            'annual_revenue' => ['under-1m', '1m-10m', '10m-50m', '50m+'],
+            'profit_margin' => ['negative', '0-10', '11-25', '26+'],
+            'ownership' => ['solo', 'partners'],
+            'discovery' => ['recent', 'months', 'year+'],
+        ];
+        $initialAnswers = [];
+        if (Industry::tryFrom($industryAnswer) !== null) $initialAnswers['industry'] = $industryAnswer;
+        if (BusinessNeed::tryFrom($needAnswer) !== null) $initialAnswers['business_need'] = $needAnswer;
+        $hasJourneyAnswer = false;
+        foreach ($journeyOptions as $field => $allowedAnswers) {
+            $answer = $query[$field] ?? '';
+            if (!is_string($answer) || !in_array($answer, $allowedAnswers, true)) continue;
+            $initialAnswers[$field] = $answer;
+            $hasJourneyAnswer = true;
+        }
+        $fitCategoryCount = (isset($initialAnswers['industry']) ? 1 : 0)
+            + (isset($initialAnswers['business_need']) ? 1 : 0)
+            + ($hasJourneyAnswer ? 1 : 0);
         $servicesByPractice = [];
         foreach ($all as $service) $servicesByPractice[$slugify((string) $service['practice_name'])][] = $service;
 
@@ -143,6 +165,8 @@ final class ServicesPageData
             'allServices' => $all, 'mandateCount' => count($all) + ($revenueForce !== [] ? 1 : 0), 'services' => $all, 'servicesByPractice' => $servicesByPractice,
             'catalogData' => $catalog, 'revenueForce' => $revenueForce,
             'industryOptions' => Industry::options(), 'businessNeedOptions' => BusinessNeed::options(),
+            'initialAnswers' => $initialAnswers, 'fitCategoryCount' => $fitCategoryCount,
+            'fitQualified' => $fitCategoryCount >= 2,
             'currencyOptions' => $currencyOptions,
             'displayCurrency' => $selectedCurrency, 'rateMetadata' => CurrencyRates::displayMetadata($selectedCurrency),
             'searchQuery' => is_string($query['q'] ?? null) ? trim($query['q']) : '',

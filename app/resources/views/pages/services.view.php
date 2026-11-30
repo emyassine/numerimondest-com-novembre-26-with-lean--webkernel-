@@ -17,6 +17,8 @@
     $engagementMap = $pageData['engagementMap'];
     $selectedPractice = $pageData['selectedPractice'];
     $selectedEngagement = $pageData['selectedEngagement'];
+    $initialAnswers = $pageData['initialAnswers'];
+    $fitQualified = $pageData['fitQualified'];
     $threeColumnGrid = $pageData['threeColumnGrid'];
     $fourColumnGrid = $pageData['fourColumnGrid'];
 @endphp
@@ -46,12 +48,16 @@
 
       @include('studio::partials.offerings.catalogue.nm-three-engines', ['mandate_count' => $mandateCount])
 
-      @include('studio::partials.offerings.catalogue.selector', [
-	        'industries' => $industryOptions,
-	        'business_needs' => $businessNeedOptions
+      @include('studio::partials.offerings.catalogue.personalization.selector', [
+            'industries' => $industryOptions,
+            'business_needs' => $businessNeedOptions,
+            'action' => simple_site('studio', 'services'),
+            'method' => 'get',
+            'minCategories' => 2,
+            'initialAnswers' => $initialAnswers,
         ])
 
-        <div class="nm-marketplace-layout">
+        <div class="nm-marketplace-layout" id="nm-services-catalogue" @unless ($fitQualified) hidden @endunless>
 
             <section class="nm-marketplace-main" aria-label="Service offers">
                 @include('studio::partials.offerings.catalogue.filters', ['practiceMap' => $practiceMap, 'engagementMap' => $engagementMap, 'searchQuery' => $searchQuery, 'selectedPractice' => $selectedPractice, 'selectedEngagement' => $selectedEngagement, 'ownerOnly' => $ownerOnly])
@@ -132,10 +138,13 @@
             const practice = form.querySelector('[name="practice"]');
             const engagement = form.querySelector('[name="engagement"]');
             const owner = form.querySelector('[name="owner"]');
-            const fitForm = document.getElementById('nm-service-fit-selector');
-            const fitResult = document.getElementById('nm-service-fit-result');
-            const fitSummary = document.getElementById('nm-service-fit-summary');
-            const fitRecommendations = document.getElementById('nm-service-fit-recommendations');
+            const fitForm = document.getElementById('nm-service-fit-form');
+            const fitRoot = fitForm?.closest('[data-nm-fit]');
+            const fitResult = fitRoot?.querySelector('[data-nm-result]');
+            const fitSummary = fitRoot?.querySelector('[data-nm-summary]');
+            const fitRecommendations = fitRoot?.querySelector('[data-nm-recommendations]');
+            const fitMinimumError = fitRoot?.querySelector('[data-nm-min-error]');
+            const catalogue = document.getElementById('nm-services-catalogue');
             const cards = [...document.querySelectorAll('.nm-services-marketplace .nm-marketplace-card')];
             const groups = [...document.querySelectorAll('.nm-services-marketplace .nm-marketplace-practice-group')];
             const result = document.getElementById('services-results');
@@ -180,7 +189,7 @@
                 welcome.close();
                 if (chosen !== current) { location.reload(); return; }
                 if (intent === 'revenue') document.getElementById('revenue-force')?.scrollIntoView({behavior:'smooth',block:'start'});
-                if (intent === 'catalogue') document.getElementById('services-filters')?.scrollIntoView({behavior:'smooth',block:'start'});
+                if (intent === 'catalogue') (catalogue.hidden ? fitForm : document.getElementById('services-filters'))?.scrollIntoView({behavior:'smooth',block:'start'});
                 if (intent === 'digital' || intent === 'brand' || intent === 'talent') {
                     practice.value = ({digital:'digital',brand:'brand',talent:'talent'})[intent];
                     practice.dispatchEvent(new Event('change', {bubbles:true}));
@@ -225,7 +234,12 @@
                 const businessNeed = fitForm.querySelector('[name="business_need"]:checked');
                 const journey = Object.fromEntries([...fitForm.querySelectorAll('select[name]')]
                     .map((select) => [select.name, select.value]).filter(([, value]) => value !== ''));
-                if (!industry && !businessNeed && Object.keys(journey).length === 0) return;
+                const answeredCategories = Number(Boolean(industry)) + Number(Boolean(businessNeed)) + Number(Object.keys(journey).length > 0);
+                if (answeredCategories < 2) {
+                    if (fitMinimumError) fitMinimumError.hidden = false;
+                    return;
+                }
+                if (fitMinimumError) fitMinimumError.hidden = true;
                 const industryLabel = industry?.closest('label')?.querySelector('span')?.textContent.trim();
                 const needLabel = businessNeed?.closest('label')?.querySelector('span')?.textContent.trim();
                 fitSummary.textContent = [industryLabel && `You selected ${industryLabel} as your industry`, needLabel && `your business need is ${needLabel}`, Object.keys(journey).length && 'Your optional business profile refines the ranking'].filter(Boolean).join(' and ')+'.';
@@ -266,7 +280,8 @@
                     fitRecommendations.append(item);
                 }
                 fitResult.hidden = false;
-                fitForm.querySelector('[data-reset-fit]').hidden = false;
+                fitForm.querySelector('[data-nm-reset]').hidden = false;
+                catalogue.hidden = false;
                 update();
 
                 document.getElementById('services-results')?.scrollIntoView({
@@ -276,10 +291,12 @@
             });
             fitForm?.addEventListener('reset', () => window.setTimeout(() => {
                 fitResult.hidden = true;
-                fitForm.querySelector('[data-reset-fit]').hidden = true;
+                fitForm.querySelector('[data-nm-reset]').hidden = true;
+                catalogue.hidden = true;
+                if (fitMinimumError) fitMinimumError.hidden = true;
                 update();
             }, 0));
-            fitForm?.querySelector('[data-reset-fit]')?.addEventListener('click', () => fitForm.reset());
+            fitForm?.querySelector('[data-nm-reset]')?.addEventListener('click', () => fitForm.reset());
             update();
         })();
     </script>
