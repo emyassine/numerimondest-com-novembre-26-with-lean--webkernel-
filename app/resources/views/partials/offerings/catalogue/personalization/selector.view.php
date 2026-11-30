@@ -104,6 +104,18 @@
 .nm-fit__summary-select { display: inline-flex !important; width: auto !important; min-width: 0; max-width: min(100%, 21rem); margin: 0 .08em; vertical-align: baseline; }
 .nm-fit__summary-select .fi-input-wrp-content-ctn { display: inline-flex; width: auto; min-width: 0; }
 .nm-fit__summary-select .fi-select-input { display: inline-block; width: auto !important; min-width: 7rem; max-width: min(100%, 21rem); padding-block: .15rem; font-size: .9em; vertical-align: baseline; }
+.nm-color-select { position: relative; display: inline-block; min-width: 0; max-width: 100%; vertical-align: middle; --nm-color-select-accent: #64748b; }
+.nm-color-select__native { min-width: 0; max-width: 100%; }
+.nm-fit.is-enhanced .nm-color-select__native { display: none !important; }
+.nm-color-select__trigger[hidden], .nm-color-select__menu[hidden] { display: none !important; }
+.nm-color-select__trigger:not([hidden]) { display: inline-flex; width: auto; max-width: 100%; min-height: 2rem; align-items: center; gap: .45rem; padding: .2rem .55rem; border: 1px solid color-mix(in srgb, var(--nm-color-select-accent) 42%, white); border-radius: .55rem; color: var(--nm-color-select-accent); background: color-mix(in srgb, var(--nm-color-select-accent) 8%, white); font: inherit; line-height: 1.25; text-align: left; cursor: pointer; vertical-align: middle; }
+.nm-color-select__current-label { min-width: 0; overflow-wrap: anywhere; }
+.nm-color-select__trigger > svg { flex: 0 0 auto; margin-left: .2rem; }
+.nm-color-select__menu:not([hidden]) { position: absolute; z-index: 30; top: calc(100% + .35rem); left: 0; display: grid; width: max-content; min-width: 100%; max-width: min(22rem, calc(100vw - 2rem)); max-height: min(19rem, 55vh); overflow: auto; padding: .3rem; border: 1px solid var(--nm-fit-line); border-radius: .65rem; background: var(--surface-panel, #fff); box-shadow: 0 12px 32px rgb(15 23 42 / .16); }
+.nm-color-select__option { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 2.4rem; padding: .45rem .6rem; border: 0; border-radius: .4rem; color: var(--text-primary, #1f2937); background: transparent; font: 400 .88rem/1.35 var(--nm-body, sans-serif); text-align: left; cursor: pointer; }
+.nm-color-select__option:hover, .nm-color-select__option:focus-visible, .nm-color-select__option[aria-selected="true"] { color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 10%, white); outline: none; }
+.nm-color-select__option-icon, .nm-color-select__current-icon { display: inline-flex; flex: 0 0 auto; color: var(--nm-option-accent, var(--nm-color-select-accent)); }
+.nm-color-select__option { --nm-option-accent: var(--option-accent, #64748b); }
 .nm-fit__result-note { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font-size: .9rem; line-height: 1.5; }
 .nm-page .nm-fit__result-title { margin: 1.25rem 0 .65rem; font: 500 1.1rem/1.35 var(--nm-body); letter-spacing: 0; text-transform: none; }
 .nm-fit__result > p:last-child { margin: .75rem 0 0; }
@@ -211,11 +223,7 @@
                                 <label class="nm-fit__field">
                                     <span>{{ $field['label'] }}</span>
                                     <x-webkernel-platform::input.wrapper>
-                                        <x-webkernel-platform::input.select :id="$fieldId" :name="$field['name']">
-                                            @foreach ($field['options'] as $value => $text)
-                                                <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? '') === $value)>{{ $text }}</option>
-                                            @endforeach
-                                        </x-webkernel-platform::input.select>
+                                    @include('studio::styled-select.styled-select', ['id' => $fieldId, 'name' => $field['name'], 'ariaLabel' => $field['label'], 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? ''])
                                     </x-webkernel-platform::input.wrapper>
                                 </label>
                             @endforeach
@@ -244,16 +252,7 @@
             <h2 class="nm-fit__summary-title">
                 @foreach ($summaryFields as $field)
                     {{ $field['before'] }}
-                    <x-webkernel-platform::input.wrapper class="nm-fit__summary-select">
-                        <x-webkernel-platform::input.select :id="$id . '-summary-' . $field['name']" :data-nm-summary-answer="$field['name']">
-                            @if (! array_key_exists('', $field['options']))
-                                <option value="" disabled @selected(! isset($initialAnswers[$field['name']]))>{{ $field['placeholder'] }}</option>
-                            @endif
-                            @foreach ($field['options'] as $value => $label)
-                                <option value="{{ $value }}" @selected(($initialAnswers[$field['name']] ?? '') === (string) $value)>{{ $label }}</option>
-                            @endforeach
-                        </x-webkernel-platform::input.select>
-                    </x-webkernel-platform::input.wrapper>{{ $field['after'] }}
+                    @include('studio::styled-select.styled-select', ['id' => $id . '-summary-' . $field['name'], 'ariaLabel' => $field['label'], 'summaryAnswer' => $field['name'], 'className' => 'nm-fit__summary-select', 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? '', 'placeholder' => $field['placeholder']]){{ $field['after'] }}
                 @endforeach
             </h2>
         </div>
@@ -322,6 +321,7 @@
         var minCategories = Number(form.getAttribute('data-min-categories') || 1);
         var summary = component.querySelector('[data-nm-summary]');
         var summaryControls = Array.prototype.slice.call(component.querySelectorAll('[data-nm-summary-answer]'));
+        var styledSelects = Array.prototype.slice.call(component.querySelectorAll('[data-nm-color-select]'));
         var list = component.querySelector('[data-nm-recommendations]');
         var recommendationIds = [];
         var isAsync = root.getAttribute('data-async') === 'true';
@@ -330,6 +330,102 @@
         var completed = root.getAttribute('data-server-qualified') === 'true';
         root.classList.add('is-enhanced');
         form.noValidate = true;
+
+        function syncStyledSelect(select) {
+            var wrapper = select.closest('[data-nm-color-select]');
+            if (!wrapper) return;
+            var trigger = wrapper.querySelector('[data-nm-color-trigger]');
+            var label = wrapper.querySelector('[data-nm-current-label]');
+            var icon = wrapper.querySelector('[data-nm-current-icon]');
+            var option = select.selectedOptions[0];
+            if (!trigger || !option) return;
+            var style = option.dataset.color ? 'color-mix(in srgb, ' + option.dataset.color + ' 10%, white)' : 'transparent';
+            wrapper.style.setProperty('--nm-color-select-accent', option.dataset.color || '#64748b');
+            trigger.style.backgroundColor = style;
+            trigger.style.borderColor = option.dataset.color || '#cbd5e1';
+            trigger.style.color = option.dataset.color || 'inherit';
+            if (label) label.textContent = option.textContent.trim();
+            var optionButton = wrapper.querySelector('.nm-color-select__option[data-value="' + CSS.escape(option.value) + '"]');
+            if (icon) {
+                icon.replaceChildren();
+                var optionIcon = optionButton?.querySelector('.nm-color-select__option-icon');
+                if (optionIcon) icon.append(...Array.from(optionIcon.cloneNode(true).childNodes));
+            }
+            wrapper.querySelectorAll('.nm-color-select__option').forEach(function (button) {
+                button.setAttribute('aria-selected', button.dataset.value === option.value ? 'true' : 'false');
+            });
+        }
+
+        function closeStyledSelect(wrapper, returnFocus) {
+            var menu = wrapper.querySelector('[data-nm-color-menu]');
+            var trigger = wrapper.querySelector('[data-nm-color-trigger]');
+            if (menu) menu.hidden = true;
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            if (returnFocus && trigger) trigger.focus();
+        }
+
+        function enhanceStyledSelect(wrapper) {
+            var select = wrapper.querySelector('select');
+            var trigger = wrapper.querySelector('[data-nm-color-trigger]');
+            var menu = wrapper.querySelector('[data-nm-color-menu]');
+            if (!select || !trigger || !menu || wrapper.dataset.enhanced === 'true') return;
+            wrapper.dataset.enhanced = 'true';
+            trigger.hidden = false;
+            trigger.setAttribute('aria-controls', (select.id || 'nm-select') + '-options');
+            menu.id = (select.id || 'nm-select') + '-options';
+            syncStyledSelect(select);
+
+            trigger.addEventListener('click', function () {
+                var opening = menu.hidden;
+                menu.hidden = !opening;
+                trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+                if (opening) {
+                    var selected = menu.querySelector('[aria-selected="true"]') || menu.querySelector('.nm-color-select__option');
+                    selected?.focus();
+                }
+            });
+
+            menu.querySelectorAll('.nm-color-select__option').forEach(function (optionButton) {
+                optionButton.addEventListener('click', function () {
+                    select.value = optionButton.dataset.value;
+                    select.dispatchEvent(new Event('input', { bubbles: true }));
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    syncStyledSelect(select);
+                    closeStyledSelect(wrapper, true);
+                });
+                optionButton.addEventListener('keydown', function (event) {
+                    var options = Array.from(menu.querySelectorAll('.nm-color-select__option'));
+                    var index = options.indexOf(optionButton);
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        options[(index + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length]?.focus();
+                    } else if (event.key === 'Home' || event.key === 'End') {
+                        event.preventDefault();
+                        options[event.key === 'Home' ? 0 : options.length - 1]?.focus();
+                    } else if (event.key === 'Escape') {
+                        event.preventDefault();
+                        closeStyledSelect(wrapper, true);
+                    }
+                });
+            });
+
+            select.addEventListener('change', function () { syncStyledSelect(select); });
+            trigger.addEventListener('keydown', function (event) {
+                if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    menu.hidden = false;
+                    trigger.setAttribute('aria-expanded', 'true');
+                    (menu.querySelector('[aria-selected="true"]') || menu.querySelector('.nm-color-select__option'))?.focus();
+                }
+            });
+        }
+
+        styledSelects.forEach(enhanceStyledSelect);
+        document.addEventListener('click', function (event) {
+            styledSelects.forEach(function (wrapper) {
+                if (!wrapper.contains(event.target)) closeStyledSelect(wrapper, false);
+            });
+        });
 
         function values() {
             var out = {};
@@ -363,6 +459,7 @@
             form.querySelectorAll('select[name]').forEach(function (select) {
                 if (typeof answers[select.name] === 'string' && Array.prototype.some.call(select.options, function (option) { return option.value === answers[select.name]; })) {
                     select.value = answers[select.name];
+                    syncStyledSelect(select);
                 }
             });
             summaryControls.forEach(function (select) {
@@ -524,7 +621,19 @@
 
         if (btnReset) btnReset.addEventListener('click', function () {
             form.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function (input) { input.checked = false; });
-            form.querySelectorAll('select[name]').forEach(function (select) { select.selectedIndex = 0; });
+            form.querySelectorAll('select[name]').forEach(function (select) {
+                select.selectedIndex = 0;
+                syncStyledSelect(select);
+            });
+            summaryControls.forEach(function (summarySelect) {
+                var field = summarySelect.dataset.nmSummaryAnswer;
+                var control = Array.prototype.slice.call(form.querySelectorAll('[name]')).find(function (item) {
+                    return item.name === field && item.type !== 'radio';
+                });
+                var radioSelected = form.querySelector('input[type="radio"][name="' + field + '"]:checked');
+                summarySelect.value = radioSelected ? radioSelected.value : (control ? control.value : '');
+                syncStyledSelect(summarySelect);
+            });
             result.hidden = true;
             layout.hidden = false;
             steps.forEach(function (step) { setError(step, false); });
@@ -555,7 +664,10 @@
         form.addEventListener('change', function (e) {
             var step = e.target.closest('[data-nm-step]');
             if (e.target.name) summaryControls.forEach(function (select) {
-                if (select.dataset.nmSummaryAnswer === e.target.name) select.value = e.target.value;
+                if (select.dataset.nmSummaryAnswer === e.target.name) {
+                    select.value = e.target.value;
+                    syncStyledSelect(select);
+                }
             });
             if (step) setError(step, false);
             if (minError && answeredCategories() >= minCategories) minError.hidden = true;

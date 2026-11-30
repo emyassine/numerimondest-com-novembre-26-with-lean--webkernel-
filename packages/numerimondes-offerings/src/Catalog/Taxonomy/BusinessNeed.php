@@ -35,6 +35,40 @@ enum BusinessNeed: string
         };
     }
 
+    public function color(): string
+    {
+        return match ($this) {
+            self::ChangeManagement, self::Transformation => '#7c3aed',
+            self::CostReduction => '#059669',
+            self::CustomerExperience => '#db2777',
+            self::DataAnalytics => '#2563eb',
+            self::DigitalStrategy => '#4f46e5',
+            self::Innovation => '#d97706',
+            self::MarketExpansion => '#0891b2',
+            self::Operations => '#475569',
+            self::Organization => '#0f766e',
+            self::RevenueGrowth, self::SalesMarketing => '#c2410c',
+        };
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::ChangeManagement => 'shuffle',
+            self::CostReduction => 'circle-dollar-sign',
+            self::CustomerExperience => 'heart-handshake',
+            self::DataAnalytics => 'chart-no-axes-combined',
+            self::DigitalStrategy => 'workflow',
+            self::Innovation => 'lightbulb',
+            self::MarketExpansion => 'globe-2',
+            self::Operations => 'settings-2',
+            self::Organization => 'network',
+            self::RevenueGrowth => 'trending-up',
+            self::SalesMarketing => 'megaphone',
+            self::Transformation => 'refresh-cw',
+        };
+    }
+
     /** @return array<string, string> */
     public static function options(): array
     {

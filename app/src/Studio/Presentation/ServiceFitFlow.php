@@ -2,28 +2,38 @@
 
 namespace App\Studio\Presentation;
 
+use Numerimondes\Offerings\Catalog\Taxonomy\BusinessDemographic;
+use Numerimondes\Offerings\Catalog\Taxonomy\BusinessNeed;
+use Numerimondes\Offerings\Catalog\Taxonomy\BusinessStructure;
+use Numerimondes\Offerings\Catalog\Taxonomy\Industry;
+
 final class ServiceFitFlow
 {
     /** @return array<string, string> */
     public static function businessStructures(): array
     {
-        return [
-            'established-groups-institutions' => 'We’re an established group or institution',
-            'owner-led-businesses' => 'We’re an owner-led business looking to grow sales',
-            'small-business-paper' => 'We’re a small business still relying on paper or spreadsheets',
-        ];
+        return BusinessStructure::options();
     }
 
     /** @return list<array{name:string,label:string,options:array<string,string>}> */
     public static function journeyFields(): array
     {
-        return [
+        $fields = [
             ['name' => 'team_size', 'label' => 'team size', 'options' => ['' => 'not specified', 'solo' => 'one person', '2-10' => '2–10 people', '11-50' => '11–50 people', '51+' => 'more than 50 people']],
             ['name' => 'annual_revenue', 'label' => 'annual revenue', 'options' => ['' => 'not disclosed', 'under-1m' => 'under 1M MAD', '1m-10m' => '1–10M MAD', '10m-50m' => '10–50M MAD', '50m+' => 'over 50M MAD']],
             ['name' => 'profit_margin', 'label' => 'net profit margin', 'options' => ['' => 'not disclosed', 'negative' => 'below 0%', '0-10' => '0–10%', '11-25' => '11–25%', '26+' => 'over 25%']],
             ['name' => 'ownership', 'label' => 'ownership', 'options' => ['' => 'not specified', 'solo' => 'held by a sole owner', 'partners' => 'shared with partners']],
             ['name' => 'discovery', 'label' => 'discovery', 'options' => ['' => 'at an unspecified time', 'recent' => 'recently', 'months' => 'a few months ago', 'year+' => 'over a year ago']],
         ];
+        foreach ($fields as &$field) {
+            $demographic = BusinessDemographic::from($field['name']);
+            $field['color'] = $demographic->color();
+            $field['icon'] = $demographic->icon();
+            $field['optionStyles'] = array_fill_keys(array_keys($field['options']), ['color' => $demographic->color(), 'icon' => $demographic->icon()]);
+        }
+        unset($field);
+
+        return $fields;
     }
 
     /** @return array<string, list<string>> */
@@ -113,8 +123,29 @@ final class ServiceFitFlow
                 ...($journeySummaryCopy[$field['name']] ?? ['before' => ', ' . strtolower($field['label']) . ' is ', 'after' => '']),
             ];
         }
+        foreach ($summaryFields as &$field) {
+            foreach (array_keys($field['options']) as $value) {
+                $field['optionStyles'][$value] = self::optionStyle($field['name'], (string) $value);
+            }
+        }
+        unset($field);
 
         return ['steps' => $steps, 'journeyFields' => $journeyFields, 'summaryFields' => $summaryFields];
+    }
+
+    /** @return array{color:string,icon:string} */
+    private static function optionStyle(string $field, string $value): array
+    {
+        $taxonomy = match ($field) {
+            'business_structure' => BusinessStructure::tryFrom($value),
+            'industry' => Industry::tryFrom($value),
+            'business_need' => BusinessNeed::tryFrom($value),
+            default => BusinessDemographic::tryFrom($field),
+        };
+
+        return $taxonomy === null
+            ? ['color' => '#64748b', 'icon' => 'circle-help']
+            : ['color' => $taxonomy->color(), 'icon' => $taxonomy->icon()];
     }
 
     /** @param array<string, mixed> $answers */
