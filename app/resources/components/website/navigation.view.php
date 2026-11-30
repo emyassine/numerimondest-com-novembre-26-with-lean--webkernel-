@@ -37,6 +37,9 @@
 @endphp
 
 <style>
+:root { --header-background: var(--nm-paper); }
+/** var(--nm-paper) : var(--nm-studio-background, #f1f5f9) */
+
 .nm-header {
   position: fixed;
   inset: 0 0 auto;
@@ -47,14 +50,14 @@
   justify-content: space-between;
   align-items: center;
   color: var(--nm-ink);
-  background: transparent;
+  background: var(--header-background);
   border-bottom: 1px solid transparent;
   transition: background-color 260ms ease, border-color 260ms ease, color 180ms ease;
 }
 
 .nm-header[data-scroll-state="down"],
 .nm-header[data-scroll-state="up"] {
-  background: var(--nm-paper);
+  background: var(--header-background);
   border-bottom-color: var(--nm-line);
   color: var(--nm-ink);
 }
@@ -153,7 +156,7 @@
     padding: 8px 20px;
     grid-template-columns: 1fr 200px 1fr;
     color: var(--nm-ink);
-    background: var(--nm-paper);
+    background: var(--header-background);
     border-bottom-color: var(--nm-line);
     transition: none;
   }
