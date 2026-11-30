@@ -8,10 +8,14 @@ $var = (bool) true;
      * Force one while designing with ?engines=columns (any key below).
      */
     $variants = ['columns', 'icons', 'arches', 'numerals', 'ledger'];
+
+    // Variants allowed in the random draw. Remove or add keys to lock your favorites.
+    $favorites = ['columns', 'arches', 'numerals'];
+
     $requested = request()->query('engines');
     $variant = in_array($requested, $variants, true)
         ? $requested
-        : $variants[random_int(0, count($variants) - 1)];
+        : $favorites[random_int(0, count($favorites) - 1)];
 
     $threeEngines = [
         ['number' => '01', 'label' => 'Flagship assets', 'title' => 'For established groups and institutions', 'description' => 'Search-engineered platforms, proprietary software and institutional brand doctrine. Mandates from 150,000 MAD.'],
@@ -137,7 +141,7 @@ $var = (bool) true;
     border-inline: 1.5px solid currentColor;
     background: repeating-linear-gradient(90deg, transparent 0 .22rem, color-mix(in srgb, currentColor 45%, transparent) .22rem calc(.22rem + 1px));
 }
-.nm-three-engines .nm-te .nm-te__title { font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: 1.05rem; }
+.nm-three-engines .nm-te .nm-te__title {  font-size: 1.05rem; }
 @endif
 
 @if ($variant === 'icons')
@@ -156,7 +160,7 @@ $var = (bool) true;
     border: 1.5px solid currentColor;
     border-radius: 1.375rem 1.375rem 0 0;
 }
-.nm-three-engines .nm-te .nm-te__title { font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: 1.05rem; }
+.nm-three-engines .nm-te .nm-te__title {  font-size: 1.05rem; }
 @endif
 
 @if ($variant === 'numerals')
@@ -180,7 +184,7 @@ $var = (bool) true;
     background: none !important;
     pointer-events: none;
 }
-.nm-three-engines .nm-te .nm-te__title { font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: 1.1rem; }
+.nm-three-engines .nm-te .nm-te__title {  font-size: 1.1rem; }
 @endif
 
 @if ($variant === 'ledger')

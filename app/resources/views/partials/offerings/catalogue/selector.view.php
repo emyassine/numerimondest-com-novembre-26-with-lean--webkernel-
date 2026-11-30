@@ -1,127 +1,406 @@
+{{--
+    Service fit selector (multi-step).
+
+    Usage:
+        <x-...service-fit-selector :industries="$industries" :business-needs="$business_needs" />
+
+    Extending:
+        - Add a step: push an entry to $steps below (types: "choice" or "fields").
+        - Change featured options: :featured-industries="['retail', ...]" or :featured-needs-limit="6".
+        - Replace the optional fields: :journey="[...]" (see $defaultJourney for the shape).
+        - Async mode: :async="true" posts via fetch and expects JSON:
+              { "summary": "optional string", "recommendations": [ { "title": "", "url": "", "description": "" } ] }
+          Any failure falls back to a normal form submit.
+        - Events (bubble from the root): "nm-fit:change" and "nm-fit:result", both with detail.values.
+
+    Without JavaScript every step is visible and the form submits normally.
+--}}
 @props([
     'industries' => [],
     'business_needs' => [],
+    'heading' => 'Answer two questions and put our thinking to work on your challenges.',
+    'action' => '/services/recommendations',
+    'id' => 'nm-service-fit',
+    'featuredIndustries' => ['retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas', 'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services'],
+    'featuredNeedsLimit' => 10,
+    'journey' => null,
+    'async' => false,
+    'autoAdvance' => false,
 ])
 
 @php
-  use Webkernel\Platform\Support\View\ComponentAttributeBag;
-    $featuredIndustrySlugs = [ 'retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas', 'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services'];
-    $featuredIndustries = [];
-    foreach ($featuredIndustrySlugs as $slug) {
-        if (isset($industries[$slug])) {
-            $featuredIndustries[$slug] = $industries[$slug];
+    use Webkernel\Platform\Support\View\ComponentAttributeBag;
+
+    $defaultJourney = [
+        ['name' => 'team_size', 'label' => 'Full-time team size', 'options' => ['' => 'Any', 'solo' => 'Solo', '2-10' => '2–10', '11-50' => '11–50', '51+' => '51+']],
+        ['name' => 'annual_revenue', 'label' => 'Annual revenue', 'options' => ['' => 'Prefer not to say', 'under-1m' => 'Under 1M MAD', '1m-10m' => '1–10M MAD', '10m-50m' => '10–50M MAD', '50m+' => '50M+ MAD']],
+        ['name' => 'profit_margin', 'label' => 'Net profit margin', 'options' => ['' => 'Prefer not to say', 'negative' => 'Below 0%', '0-10' => '0–10%', '11-25' => '11–25%', '26+' => '26%+']],
+        ['name' => 'ownership', 'label' => 'Ownership', 'options' => ['' => 'Any', 'solo' => 'Solo owner', 'partners' => 'With partners']],
+        ['name' => 'discovery', 'label' => 'When did you discover Numerimondes?', 'options' => ['' => 'Prefer not to say', 'recent' => 'Recently', 'months' => 'A few months ago', 'year+' => 'Over a year ago']],
+    ];
+    $journeyFields = $journey ?? $defaultJourney;
+
+    // Split options into [featured, rest]. $featured is a list of slugs or a max count.
+    $split = static function (array $all, array|int $featured): array {
+        if (is_int($featured)) {
+            return [array_slice($all, 0, $featured, true), array_slice($all, $featured, null, true)];
         }
-    }
-    $otherIndustries = array_diff_key($industries, $featuredIndustries);
-    $featuredNeeds = array_slice($business_needs, 0, 10, true);
-    $otherNeeds = array_slice($business_needs, 10, null, true);
-    $industryGrid = (new ComponentAttributeBag())->grid([
+        $main = [];
+        foreach ($featured as $slug) {
+            if (isset($all[$slug])) {
+                $main[$slug] = $all[$slug];
+            }
+        }
+        return [$main, array_diff_key($all, $main)];
+    };
+
+    [$industryMain, $industryRest] = $split($industries, $featuredIndustries);
+    [$needMain, $needRest] = $split($business_needs, (int) $featuredNeedsLimit);
+
+    /*
+     * Single source of truth for the flow. Each step renders, validates and
+     * shows up in the progress bar from this array only.
+     */
+    $steps = [
+        [
+            'key' => 'industry', 'type' => 'choice', 'name' => 'industry',
+            'label' => 'Industry', 'title' => 'What is your industry?',
+            'required' => true, 'error' => 'Select your industry to continue.',
+            'options' => $industryMain, 'more' => $industryRest, 'more_label' => 'View all industries',
+        ],
+        [
+            'key' => 'need', 'type' => 'choice', 'name' => 'business_need',
+            'label' => 'Business need', 'title' => 'What is your business need?',
+            'required' => true, 'error' => 'Select a business need to continue.',
+            'options' => $needMain, 'more' => $needRest, 'more_label' => 'View all business needs',
+        ],
+        [
+            'key' => 'journey', 'type' => 'fields',
+            'label' => 'Your journey', 'title' => 'Where are you in your business journey?',
+            'required' => false, 'error' => '',
+            'fields' => $journeyFields,
+        ],
+    ];
+
+    // Drop choice steps that have no options at all, then reindex.
+    $steps = array_values(array_filter(
+        $steps,
+        static fn (array $s): bool => $s['type'] !== 'choice' || $s['options'] !== [] || $s['more'] !== []
+    ));
+    $total = count($steps);
+
+    $makeGrid = static fn (string $class) => (new ComponentAttributeBag())->grid([
         'default' => 1,
         'sm' => 2,
         'lg' => 3,
-    ])->class('nm-fit-grid');
-    $expandedGrid = (new ComponentAttributeBag())->grid([
-        'default' => 1,
-        'sm' => 2,
-        'lg' => 3,
-    ])->class('nm-fit-expanded-grid');
+    ])->class($class);
 @endphp
 
 <style>
-.nm-fit-selector-section { margin-bottom:2rem; }
-.nm-fit-fieldset { margin:0 0 1.5rem; padding:0; border:0; }
-.nm-fit-fieldset:last-of-type { margin-bottom:1.25rem; }
-.nm-fit-legend { margin:0 0 1rem; font:500 1rem/1.4 var(--nm-body); }
-.nm-fit-legend span,.nm-fit-optional { color:var(--text-secondary,#64748b); }
-.nm-fit-grid,.nm-fit-expanded-grid { display:grid; gap:.75rem; }
-.nm-fit-expanded-grid { margin-top:.75rem; }
-.nm-fit-option { display:flex; align-items:center; gap:.75rem; min-height:48px; padding:.7rem .8rem; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); background:var(--surface-panel,#fff); cursor:pointer; }
-.nm-fit-more { margin-top:.75rem; }
-.nm-fit-more summary,.nm-fit-journey summary { cursor:pointer; }
-.nm-fit-journey { margin:0 0 1.25rem; }
-.nm-fit-journey-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.75rem; margin-top:1rem; }
-.nm-fit-actions { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
-.nm-fit-result { margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border-default,#cbd5e1); }
-.nm-fit-result p { margin:0 0 .75rem; }
-.nm-fit-result h3 { margin:0 0 .75rem; }
-.nm-fit-result ul { margin:0; padding-left:1.25rem; }
-.nm-fit-result > p:last-child { margin:.75rem 0 0; }
+.nm-fit { --nm-fit-accent: rgb(var(--primary-600, 37 99 235)); --nm-fit-line: var(--border-default, #cbd5e1); --nm-fit-muted: var(--text-secondary, #64748b); }
+.nm-fit [hidden] { display: none !important; }
+.nm-fit-section { margin-bottom: 2rem; }
+
+/* Progress (only shown when JavaScript is active). */
+.nm-fit__progress { display: none; gap: .5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.nm-fit.is-enhanced .nm-fit__progress { display: flex; }
+.nm-fit__crumb { flex: 1; display: flex; align-items: baseline; gap: .5rem; padding-top: .5rem; border-top: 3px solid var(--nm-fit-line); font-size: .8125rem; color: var(--nm-fit-muted); transition: border-color .2s ease; }
+.nm-fit__crumb.is-done { border-top-color: var(--nm-fit-accent); }
+.nm-fit__crumb.is-active { border-top-color: var(--nm-fit-accent); color: inherit; font-weight: 600; }
+.nm-fit__crumb-num { font-variant-numeric: tabular-nums; }
+@media (max-width: 575px) { .nm-fit__crumb:not(.is-active) .nm-fit__crumb-label { display: none; } }
+
+/* Steps. */
+.nm-fit__step { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
+.nm-fit__legend { margin: 0 0 1rem; padding: 0; font: 500 1rem/1.4 var(--nm-body, inherit); outline: none; }
+.nm-fit__meta { margin-left: .5rem; font-size: .875rem; font-weight: 400; color: var(--nm-fit-muted); }
+.nm-fit__grid { display: grid; gap: .75rem; }
+.nm-fit__grid--more { margin-top: .75rem; }
+.nm-fit__option { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .7rem .8rem; border: 1px solid var(--nm-fit-line); border-radius: var(--radius-md, .375rem); background: var(--surface-panel, #fff); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+.nm-fit__option:hover { border-color: var(--nm-fit-accent); }
+.nm-fit__option:has(input:checked) { border-color: var(--nm-fit-accent); box-shadow: 0 0 0 1px var(--nm-fit-accent); }
+.nm-fit__option:has(input:focus-visible) { outline: 2px solid var(--nm-fit-accent); outline-offset: 2px; }
+.nm-fit__more { margin-top: .75rem; }
+.nm-fit__more summary { cursor: pointer; }
+.nm-fit__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; }
+.nm-fit__field { display: grid; gap: .25rem; font-size: .875rem; }
+.nm-fit__error { margin: .75rem 0 0; font-size: .875rem; color: rgb(var(--danger-600, 220 38 38)); }
+
+/* Actions and result. */
+.nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.nm-fit__result { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--nm-fit-line); outline: none; }
+.nm-fit__result p { margin: 0 0 .75rem; }
+.nm-fit__result h3 { margin: 0 0 .75rem; }
+.nm-fit__result ul { margin: 0; padding-left: 1.25rem; }
+.nm-fit__result > p:last-child { margin: .75rem 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .nm-fit__crumb, .nm-fit__option { transition: none; }
+}
 </style>
 
-<x-webkernel-platform::section heading="Answer two questions and put our thinking to work on your challenges." class="nm-fit-selector-section">
-    <form id="nm-service-fit-selector" action="/services/recommendations" method="post">
-        @csrf
-        <fieldset class="nm-fit-fieldset">
-            <legend class="nm-fit-legend">1. What is your industry? <span class="nm-fit-optional">Question 1 of 2</span></legend>
-            <div {{ $industryGrid }}>
-                @foreach ($featuredIndustries as $slug => $label)
-                    <label for="service-industry-{{ $slug }}" class="nm-fit-option">
-                        <x-webkernel-platform::input.radio id="service-industry-{{ $slug }}" name="industry" :value="$slug"></x-webkernel-platform::input.radio>
-                        <span>{{ $label }}</span>
-                    </label>
-                @endforeach
-            </div>
-            @if ($otherIndustries !== [])
-                <details class="nm-fit-more">
-                    <summary>View all industries</summary>
-                    <div {{ $expandedGrid }}>
-                        @foreach ($otherIndustries as $slug => $label)
-                            <label for="service-industry-{{ $slug }}" class="nm-fit-option">
-                            <x-webkernel-platform::input.radio id="service-industry-{{ $slug }}" name="industry" :value="$slug"></x-webkernel-platform::input.radio>
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </details>
-            @endif
-        </fieldset>
+<x-webkernel-platform::section :heading="$heading" class="nm-fit-section">
+    <div class="nm-fit" id="{{ $id }}" data-nm-fit data-async="{{ $async ? 'true' : 'false' }}" data-auto-advance="{{ $autoAdvance ? 'true' : 'false' }}">
 
-        <fieldset class="nm-fit-fieldset">
-            <legend class="nm-fit-legend">2. What is your business need? <span class="nm-fit-optional">Question 2 of 2</span></legend>
-            <div {{ $industryGrid }}>
-                @foreach ($featuredNeeds as $slug => $label)
-                    <label for="service-need-{{ $slug }}" class="nm-fit-option">
-                        <x-webkernel-platform::input.radio id="service-need-{{ $slug }}" name="business_need" :value="$slug"></x-webkernel-platform::input.radio>
-                        <span>{{ $label }}</span>
-                    </label>
-                @endforeach
-            </div>
-            @if ($otherNeeds !== [])
-                <details class="nm-fit-more">
-                    <summary>View all business needs</summary>
-                    <div {{ $expandedGrid }}>
-                        @foreach ($otherNeeds as $slug => $label)
-                            <label for="service-need-{{ $slug }}" class="nm-fit-option">
-                                <x-webkernel-platform::input.radio id="service-need-{{ $slug }}" name="business_need" :value="$slug"></x-webkernel-platform::input.radio>
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </details>
-            @endif
-        </fieldset>
+        <ol class="nm-fit__progress" aria-label="Progress">
+            @foreach ($steps as $i => $step)
+                <li class="nm-fit__crumb" data-nm-crumb>
+                    <span class="nm-fit__crumb-num">{{ $i + 1 }}</span>
+                    <span class="nm-fit__crumb-label">{{ $step['label'] }}</span>
+                </li>
+            @endforeach
+        </ol>
 
-        <details class="nm-fit-journey">
-            <summary>Where are you in your business journey? <span class="nm-fit-optional">Optional</span></summary>
-            <div class="nm-fit-journey-grid">
-                <label>Full-time team size<select name="team_size"><option value="">Any</option><option value="solo">Solo</option><option value="2-10">2–10</option><option value="11-50">11–50</option><option value="51+">51+</option></select></label>
-                <label>Annual revenue<select name="annual_revenue"><option value="">Prefer not to say</option><option value="under-1m">Under 1M MAD</option><option value="1m-10m">1–10M MAD</option><option value="10m-50m">10–50M MAD</option><option value="50m+">50M+ MAD</option></select></label>
-                <label>Net profit margin<select name="profit_margin"><option value="">Prefer not to say</option><option value="negative">Below 0%</option><option value="0-10">0–10%</option><option value="11-25">11–25%</option><option value="26+">26%+</option></select></label>
-                <label>Ownership<select name="ownership"><option value="">Any</option><option value="solo">Solo owner</option><option value="partners">With partners</option></select></label>
-                <label>When did you discover Numerimondes?<select name="discovery"><option value="">Prefer not to say</option><option value="recent">Recently</option><option value="months">A few months ago</option><option value="year+">Over a year ago</option></select></label>
-            </div>
-        </details>
+        <form id="{{ $id }}-form" action="{{ $action }}" method="post" data-nm-form>
+            @csrf
 
-        <div class="nm-fit-actions">
-            <x-webkernel-platform::button type="submit" color="primary">See recommendations</x-webkernel-platform::button>
-            <x-webkernel-platform::button type="button" color="gray" outlined data-reset-fit hidden>Reset</x-webkernel-platform::button>
+            @foreach ($steps as $i => $step)
+                <fieldset class="nm-fit__step" data-nm-step data-label="{{ $step['label'] }}" data-required="{{ $step['required'] ? 'true' : 'false' }}">
+                    <legend class="nm-fit__legend" tabindex="-1">
+                        {{ $i + 1 }}. {{ $step['title'] }}
+                        <span class="nm-fit__meta">{{ $step['required'] ? 'Step ' . ($i + 1) . ' of ' . $total : 'Optional' }}</span>
+                    </legend>
+
+                    @if ($step['type'] === 'choice')
+                        <div {{ $makeGrid('nm-fit__grid') }}>
+                            @foreach ($step['options'] as $slug => $label)
+                                @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
+                                <label for="{{ $oid }}" class="nm-fit__option">
+                                    <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']"></x-webkernel-platform::input.radio>
+                                    <span data-nm-text>{{ $label }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+
+                        @if ($step['more'] !== [])
+                            <details class="nm-fit__more">
+                                <summary>{{ $step['more_label'] }}</summary>
+                                <div {{ $makeGrid('nm-fit__grid nm-fit__grid--more') }}>
+                                    @foreach ($step['more'] as $slug => $label)
+                                        @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
+                                        <label for="{{ $oid }}" class="nm-fit__option">
+                                            <x-webkernel-platform::input.radio id="{{ $oid }}" name="{{ $step['name'] }}" :value="$slug" :required="$step['required']"></x-webkernel-platform::input.radio>
+                                            <span data-nm-text>{{ $label }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @endif
+                    @elseif ($step['type'] === 'fields')
+                        <div class="nm-fit__fields">
+                            @foreach ($step['fields'] as $field)
+                                <label class="nm-fit__field">
+                                    <span>{{ $field['label'] }}</span>
+                                    <select name="{{ $field['name'] }}">
+                                        @foreach ($field['options'] as $value => $text)
+                                            <option value="{{ $value }}">{{ $text }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @if ($step['required'])
+                        <p class="nm-fit__error" role="alert" data-nm-error hidden>{{ $step['error'] }}</p>
+                    @endif
+                </fieldset>
+            @endforeach
+
+            <div class="nm-fit__actions">
+                <x-webkernel-platform::button type="button" color="gray" outlined data-nm-back hidden>Back</x-webkernel-platform::button>
+                <x-webkernel-platform::button type="button" color="primary" data-nm-next hidden>Next</x-webkernel-platform::button>
+                <x-webkernel-platform::button type="submit" color="primary" data-nm-submit>See recommendations</x-webkernel-platform::button>
+                <x-webkernel-platform::button type="button" color="gray" outlined data-nm-reset hidden>Reset</x-webkernel-platform::button>
+            </div>
+        </form>
+
+        <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
+            <p data-nm-summary></p>
+            <h3>Recommended for you</h3>
+            <ul data-nm-recommendations></ul>
+            <p>Explore all offerings below. Select an industry or business need to refine your recommendations.</p>
         </div>
-    </form>
-
-    <div id="nm-service-fit-result" role="status" aria-live="polite" hidden class="nm-fit-result">
-        <p id="nm-service-fit-summary"></p>
-        <h3>Recommended for you</h3>
-        <ul id="nm-service-fit-recommendations"></ul>
-        <p>Explore all offerings below. Select an industry or business need to refine your recommendations.</p>
     </div>
 </x-webkernel-platform::section>
+
+<script>
+(function () {
+    function init(root) {
+        var form = root.querySelector('[data-nm-form]');
+        var steps = Array.prototype.slice.call(root.querySelectorAll('[data-nm-step]'));
+        var crumbs = Array.prototype.slice.call(root.querySelectorAll('[data-nm-crumb]'));
+        if (!form || !steps.length) return;
+
+        var btnBack = root.querySelector('[data-nm-back]');
+        var btnNext = root.querySelector('[data-nm-next]');
+        var btnSubmit = root.querySelector('[data-nm-submit]');
+        var btnReset = root.querySelector('[data-nm-reset]');
+        var result = root.querySelector('[data-nm-result]');
+        var summary = root.querySelector('[data-nm-summary]');
+        var list = root.querySelector('[data-nm-recommendations]');
+        var isAsync = root.getAttribute('data-async') === 'true';
+        var autoAdvance = root.getAttribute('data-auto-advance') === 'true';
+        var current = 0;
+
+        root.classList.add('is-enhanced');
+        // Hidden steps contain required radios; native validation would block submit silently.
+        form.noValidate = true;
+
+        function hasValue(step) {
+            var controls = step.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < controls.length; i++) {
+                var c = controls[i];
+                if (c.type === 'radio' || c.type === 'checkbox') { if (c.checked) return true; }
+                else if (c.value) return true;
+            }
+            return false;
+        }
+
+        function isRequired(step) { return step.getAttribute('data-required') === 'true'; }
+
+        function setError(step, visible) {
+            var el = step.querySelector('[data-nm-error]');
+            if (el) el.hidden = !visible;
+        }
+
+        function values() {
+            var out = {};
+            new FormData(form).forEach(function (v, k) { if (k !== '_token' && v !== '') out[k] = v; });
+            return out;
+        }
+
+        function syncReset() {
+            var any = Object.keys(values()).length > 0 || !result.hidden;
+            if (btnReset) btnReset.hidden = !any;
+        }
+
+        function show(index, focus) {
+            current = Math.max(0, Math.min(index, steps.length - 1));
+            var last = current === steps.length - 1;
+            steps.forEach(function (step, i) { step.hidden = i !== current; });
+            crumbs.forEach(function (crumb, i) {
+                crumb.classList.toggle('is-active', i === current);
+                crumb.classList.toggle('is-done', i < current);
+                if (i === current) crumb.setAttribute('aria-current', 'step'); else crumb.removeAttribute('aria-current');
+            });
+            if (btnBack) btnBack.hidden = current === 0;
+            if (btnNext) btnNext.hidden = last;
+            if (btnSubmit) btnSubmit.hidden = !last;
+            if (focus) {
+                var legend = steps[current].querySelector('legend');
+                if (legend) legend.focus({ preventScroll: false });
+            }
+        }
+
+        // Returns the index of the first invalid required step, or -1.
+        function firstInvalid() {
+            for (var i = 0; i < steps.length; i++) {
+                if (isRequired(steps[i]) && !hasValue(steps[i])) return i;
+            }
+            return -1;
+        }
+
+        function summaryText() {
+            var parts = [];
+            steps.forEach(function (step) {
+                var checked = step.querySelector('input[type="radio"]:checked');
+                if (!checked) return;
+                var text = checked.closest('label').querySelector('[data-nm-text]');
+                parts.push(step.getAttribute('data-label') + ': ' + (text ? text.textContent.trim() : checked.value));
+            });
+            return parts.join(' · ');
+        }
+
+        function render(payload) {
+            payload = payload || {};
+            summary.textContent = payload.summary || summaryText();
+            list.textContent = '';
+            (payload.recommendations || []).forEach(function (item) {
+                var li = document.createElement('li');
+                var title = item.title || '';
+                if (item.url && /^(\/|https?:\/\/)/.test(item.url)) {
+                    var a = document.createElement('a');
+                    a.href = item.url;
+                    a.textContent = title;
+                    li.appendChild(a);
+                } else {
+                    li.appendChild(document.createTextNode(title));
+                }
+                if (item.description) {
+                    var span = document.createElement('span');
+                    span.textContent = ' – ' + item.description;
+                    li.appendChild(span);
+                }
+                list.appendChild(li);
+            });
+            result.hidden = false;
+            result.focus();
+            syncReset();
+            root.dispatchEvent(new CustomEvent('nm-fit:result', { bubbles: true, detail: { values: values(), payload: payload } }));
+        }
+
+        if (btnNext) btnNext.addEventListener('click', function () {
+            var step = steps[current];
+            if (isRequired(step) && !hasValue(step)) {
+                setError(step, true);
+                var first = step.querySelector('input, select');
+                if (first) first.focus();
+                return;
+            }
+            setError(step, false);
+            show(current + 1, true);
+        });
+
+        if (btnBack) btnBack.addEventListener('click', function () { show(current - 1, true); });
+
+        if (btnReset) btnReset.addEventListener('click', function () {
+            form.reset();
+            result.hidden = true;
+            steps.forEach(function (step) { setError(step, false); });
+            show(0, true);
+            syncReset();
+            root.dispatchEvent(new CustomEvent('nm-fit:change', { bubbles: true, detail: { values: {} } }));
+        });
+
+        form.addEventListener('change', function (e) {
+            var step = e.target.closest('[data-nm-step]');
+            if (step) setError(step, false);
+            syncReset();
+            root.dispatchEvent(new CustomEvent('nm-fit:change', { bubbles: true, detail: { values: values() } }));
+            if (autoAdvance && step && e.target.type === 'radio' && current < steps.length - 1) {
+                window.setTimeout(function () { show(current + 1, true); }, 220);
+            }
+        });
+
+        form.addEventListener('submit', function (e) {
+            var bad = firstInvalid();
+            if (bad !== -1) {
+                e.preventDefault();
+                show(bad, true);
+                setError(steps[bad], true);
+                return;
+            }
+            if (!isAsync) return; // Native submit.
+
+            e.preventDefault();
+            if (btnSubmit) btnSubmit.disabled = true;
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+                .then(render)
+                .catch(function () { form.submit(); }) // Fall back to a normal submit.
+                .then(function () { if (btnSubmit) btnSubmit.disabled = false; });
+        });
+
+        show(0, false);
+        syncReset();
+    }
+
+    document.querySelectorAll('[data-nm-fit]').forEach(init);
+})();
+</script>
