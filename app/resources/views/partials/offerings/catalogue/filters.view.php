@@ -1,3 +1,12 @@
+@props([
+    'practiceMap',
+    'engagementMap',
+    'searchQuery',
+    'selectedPractice',
+    'selectedEngagement',
+    'ownerOnly',
+])
+
 <style>
     .nm-services-filter-section { margin-bottom:2rem; }
     .nm-services-filter-grid { gap:1rem; }

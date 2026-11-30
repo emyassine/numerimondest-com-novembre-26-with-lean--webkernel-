@@ -1,3 +1,9 @@
+@props([
+    'services',
+    'practiceMap',
+    'servicesByPractice',
+])
+
 @if ($services !== [])
     @foreach ($practiceMap as $practiceSlug => $practiceName)
         @if (! empty($servicesByPractice[$practiceSlug]))

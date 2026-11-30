@@ -1,3 +1,10 @@
+@props([
+    'grid',
+    'revenueForce',
+    'modules',
+    'playbooks',
+])
+
 <style>
 .nm-offerings-detail-section { margin-top:2rem; }
 </style>

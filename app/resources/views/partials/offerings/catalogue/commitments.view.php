@@ -1,3 +1,5 @@
+@props(['grid'])
+
 <style>
 .nm-marketplace-commitments { display:grid; gap:10px; }
 .nm-marketplace-commitments h2 { margin:0 0 4px; font:400 10px/1.4 var(--nm-title); letter-spacing:.14em; text-transform:uppercase; }

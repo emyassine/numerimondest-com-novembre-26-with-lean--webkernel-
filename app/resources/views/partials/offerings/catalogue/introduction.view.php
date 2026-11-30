@@ -1,3 +1,5 @@
+@props(['mandate_count'])
+
 <style>
 .nm-services-marketplace .nm-page-heading {
 	min-height:53vh; padding:110px 0 40px; display:flex; flex-direction:column; justify-content:center; gap:22px;
