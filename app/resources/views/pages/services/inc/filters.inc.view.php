@@ -1,6 +1,6 @@
-<?php
+@php
 use Webkernel\Platform\Support\View\ComponentAttributeBag;
-?>
+@endphp
 @props([
     'practiceMap',
     'engagementMap',

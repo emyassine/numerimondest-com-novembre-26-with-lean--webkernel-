@@ -1,6 +1,6 @@
-<?php
+@php
 use Webkernel\Getters\GetAsset;
-?>
+@endphp
 @props([
     'status' => 404,
     'locale' => 'en',

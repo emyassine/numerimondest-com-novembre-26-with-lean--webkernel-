@@ -1,9 +1,9 @@
-<?php
+@php
 use App\Studio\Presentation\ImagenPreloads;
 use InvalidArgumentException as PageWidthException;
 use Webkernel\I18n\I18nContext;
 use Webkernel\SimpleSite\Site\SiteRegistry;
-?>
+@endphp
 @props([
     'title' => 'Numerimondes — Ideas, Strategy, Execution',
     'description' => '',

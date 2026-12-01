@@ -1,8 +1,8 @@
-<?php
+@php
 use App\Studio\Shortlist\ServiceShortlist;
 use Webkernel\Getters\GetAsset;
 use Webkernel\I18n\I18nContext;
-?>
+@endphp
 @props([
     'title' => 'Numerimondes — Ideas, Strategy, Execution',
     'description' => '',

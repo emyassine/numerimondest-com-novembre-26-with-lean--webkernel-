@@ -1,6 +1,6 @@
-<?php
+@php
 use App\Studio\Presentation\ImagenPreloads;
-?>
+@endphp
 @props([
     'images' => [],
     'alt' => '',

@@ -1,10 +1,10 @@
-<?php
+@php
 use App\Studio\Catalog\ProjectCatalog;
 use App\Studio\Http\ServiceInquiryController;
 use App\Studio\Integration\Perfex\PerfexAccountSession;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Webkernel\Session\Session;
-?>
+@endphp
 @php
     $serviceCatalog = OfferingCatalog::all();
     $selectedSlugs = ServiceInquiryController::selectedSlugs();

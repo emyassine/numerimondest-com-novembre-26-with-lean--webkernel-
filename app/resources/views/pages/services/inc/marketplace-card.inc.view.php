@@ -1,6 +1,6 @@
-<?php
+@php
 use Webkernel\Utilities\Str;
-?>
+@endphp
 @props(['service' => [], 'card_class' => ''])
 @php
     $card_classes = implode(' ', array_filter([

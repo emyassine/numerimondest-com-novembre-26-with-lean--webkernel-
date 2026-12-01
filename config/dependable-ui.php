@@ -12,9 +12,7 @@ return [
     /* Dependable UI accepts wildcard stylesheet sources. The website view expands them into public asset URLs. */
     'stylesheets' => [
         'app/resources/css/studio/base.css',
-        'app/resources/components/*/*.css',
         'app/resources/css/studio/*.css',
-        'app/resources/css/studio/*/*.css',
     ],
     'themes' => [
         'sources' => [

@@ -1,6 +1,6 @@
-<?php
+@php
 use function Webkernel\Platform\Support\is_slot_empty;
-?>
+@endphp
 <style>
     .studio-page-subheader {
         box-sizing: border-box;

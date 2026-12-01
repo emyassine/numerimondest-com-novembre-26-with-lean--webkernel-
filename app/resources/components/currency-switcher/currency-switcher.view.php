@@ -1,6 +1,6 @@
-<?php
+@php
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
-?>
+@endphp
 @props([
     'currency' => 'MAD',
     'currency_options' => [],

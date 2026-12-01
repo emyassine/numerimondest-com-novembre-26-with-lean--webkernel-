@@ -1,7 +1,7 @@
-<?php
+@php
 use App\Studio\Shortlist\ServiceShortlist;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
-?>
+@endphp
 @php
     $savedSlugs = ServiceShortlist::all();
     $catalog = OfferingCatalog::all();
