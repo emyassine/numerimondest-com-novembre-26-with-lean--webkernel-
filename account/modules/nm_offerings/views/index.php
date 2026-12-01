@@ -24,6 +24,14 @@
                     <?php } ?>
                     <?php if ($can_edit) { ?>
                         <hr>
+                        <h5>Practice areas</h5>
+                        <p class="text-muted">Edit the translated homepage practice-area content in the shared catalogue draft.</p>
+                        <?php echo form_open(admin_url('nm-offerings/save_practice_areas')); ?>
+                        <input type="hidden" name="base_revision" value="<?php echo (int) $working_revision; ?>">
+                        <textarea class="form-control" name="practice_areas_json" rows="16" spellcheck="false"><?php echo html_escape($practice_areas_json); ?></textarea>
+                        <button type="submit" class="btn btn-primary mtop10">Save practice areas draft</button>
+                        <?php echo form_close(); ?>
+                        <hr>
                         <h5>Published questionnaire</h5>
                         <p class="text-muted">Edit the four step definitions, questions, options and presentation labels in the shared catalogue draft.</p>
                         <?php echo form_open(admin_url('nm-offerings/save_questionnaire')); ?>

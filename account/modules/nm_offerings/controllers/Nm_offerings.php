@@ -139,6 +139,30 @@ class Nm_offerings extends AdminController
         redirect(admin_url('nm-offerings'));
     }
 
+    public function save_practice_areas()
+    {
+        if (!$this->can('edit')) return $this->deny();
+        try {
+            $working = $this->catalog->workingCatalogue();
+            $expectedRevision = (int) $this->input->post('base_revision');
+            if ((int) ($working['revision'] ?? 0) !== $expectedRevision) {
+                throw new RuntimeException('This practice-area form is based on an older revision. Reload the catalogue before saving.');
+            }
+            $practiceAreas = json_decode((string) $this->input->post('practice_areas_json', false), true, 512, JSON_THROW_ON_ERROR);
+            if (!is_array($practiceAreas) || !array_is_list($practiceAreas)) {
+                throw new InvalidArgumentException('Practice areas must be a JSON list.');
+            }
+            $catalogue = $working['catalogue'];
+            $catalogue['practice_areas'] = $practiceAreas;
+            $revision = $this->catalog->saveDraft($catalogue, get_staff_user_id());
+            log_activity('Practice areas draft saved [Revision: ' . $revision . ']');
+            set_alert('success', 'Practice areas saved in the catalogue draft.');
+        } catch (Throwable $error) {
+            set_alert('danger', html_escape($error->getMessage()));
+        }
+        redirect(admin_url('nm-offerings'));
+    }
+
     private function catalogueData()
     {
         $store = $this->catalog->store();
@@ -161,6 +185,7 @@ class Nm_offerings extends AdminController
             'source_label' => $draft ? 'Draft' : 'Published snapshot',
             'database_path' => $this->catalog->databasePath(),
             'questionnaire_json' => json_encode($source['catalogue']['questionnaire'] ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'practice_areas_json' => json_encode($source['catalogue']['practice_areas'] ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'working_revision' => $source['revision'] ?? 0,
             'offering_types' => array_map(static fn($type) => $type->value, OfferingType::cases()),
             'taxonomy_choices' => $taxonomyChoices,
