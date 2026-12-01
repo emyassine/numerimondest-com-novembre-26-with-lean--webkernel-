@@ -214,11 +214,7 @@ use App\Studio\Presentation\ImagenPreloads;
 
         <section class="nm-project-detail-cta">
             <h2>Explore this with Numerimondes</h2>
-            <x-studio::inquiry-request-form
-                :services="is_string($project['call_to_action']['service_slug'] ?? null) ? [$project['call_to_action']['service_slug']] : []"
-                :projects="[$project['slug']]"
-                class="nm-project-detail-cta-button"
-            >{{ $project['call_to_action']['label'] }}</x-studio::inquiry-request-form>
+            @include('studio::pages.services.inc.inquiry-request-form.inc', ['services' => is_string($project['call_to_action']['service_slug'] ?? null) ? [$project['call_to_action']['service_slug']] : [], 'projects' => [$project['slug']], 'class' => 'nm-project-detail-cta-button', 'label' => $project['call_to_action']['label']])
         </section>
 
         @php

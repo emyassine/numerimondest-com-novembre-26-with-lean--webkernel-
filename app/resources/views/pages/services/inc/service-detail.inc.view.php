@@ -177,9 +177,7 @@ use App\Studio\Presentation\ImagenPreloads;
             @endif
             <div class="nm-service-detail-actions">
                 <x-studio::shortlist-button :service="$service" />
-                <x-studio::inquiry-request-form :services="[$service['slug']]" class="nm-service-detail-cta">
-                    Request a private discussion <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" />
-                </x-studio::inquiry-request-form>
+                @include('studio::pages.services.inc.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
             </div>
         </header>
 
@@ -244,7 +242,7 @@ use App\Studio\Presentation\ImagenPreloads;
         <section class="nm-service-detail-close">
             <h2>A considered next step</h2>
             <p>Yassine, Numerimondes’ founder, and the account manager personally review each request. They will contact you to understand your priorities and identify the right next step.</p>
-            <x-studio::inquiry-request-form :services="[$service['slug']]" class="nm-service-detail-cta">Request a private discussion <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></x-studio::inquiry-request-form>
+            @include('studio::pages.services.inc.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
         </section>
     </main>
 </x-studio::page>
