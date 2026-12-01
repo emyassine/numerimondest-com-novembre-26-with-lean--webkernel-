@@ -22,7 +22,7 @@
 
   const updateInquiryLaunchers = (services) => {
     if (!Array.isArray(services)) return;
-    document.querySelectorAll('form.nm-service-inquiry-launch').forEach((form) => {
+    document.querySelectorAll('form.nm-inquiry-request-form').forEach((form) => {
       form.querySelectorAll('input[name="services[]"]').forEach((input) => input.remove());
       services.forEach((slug) => {
         const input = document.createElement('input');

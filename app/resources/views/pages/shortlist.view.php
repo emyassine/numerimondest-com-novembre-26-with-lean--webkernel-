@@ -1,8 +1,6 @@
 @php
 use App\Studio\Shortlist\ServiceShortlist;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
-@endphp
-@php
     $savedSlugs = ServiceShortlist::all();
     $catalog = OfferingCatalog::all();
     $shortlistedServices = array_values(array_filter(
@@ -93,10 +91,10 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
             </x-webkernel-platform::section>
         @endif
         <div data-shortlist-cta @if ($shortlistedServices === []) hidden @endif>
-            <x-studio::service-inquiry-launch :services="$shortlistedServices" class="nm-shortlist-action nm-shortlist-cta">
+            <x-studio::inquiry-request-form :services="$shortlistedServices" class="nm-shortlist-action nm-shortlist-cta">
                 Request a private discussion
                 <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" aria-hidden="true" />
-            </x-studio::service-inquiry-launch>
+            </x-studio::inquiry-request-form>
         </div>
         <div class="nm-shortlist-empty" data-shortlist-empty @if ($shortlistedServices !== []) hidden @endif>
             <p>Your shortlist is empty. Save an offer that feels relevant, and we can consider it together.</p>

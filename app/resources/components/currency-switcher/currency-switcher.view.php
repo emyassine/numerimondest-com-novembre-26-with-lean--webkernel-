@@ -1,6 +1,3 @@
-@php
-use Webkernel\SimpleSite\Pricing\CurrencyRates;
-@endphp
 @props([
     'currency' => 'MAD',
     'currency_options' => [],
@@ -14,6 +11,7 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
     'trigger_icon' => null,
 ])
 @php
+use Webkernel\SimpleSite\Pricing\CurrencyRates;
     $ordered_currency_options = CurrencyRates::strongestFirst($currency_options, $default_currency);
 @endphp
 <style>

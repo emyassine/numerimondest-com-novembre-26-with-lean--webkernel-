@@ -1,9 +1,3 @@
-@php
-use App\Studio\Presentation\ImagenPreloads;
-use InvalidArgumentException as PageWidthException;
-use Webkernel\I18n\I18nContext;
-use Webkernel\SimpleSite\Site\SiteRegistry;
-@endphp
 @props([
     'title' => 'Numerimondes — Ideas, Strategy, Execution',
     'description' => '',
@@ -16,7 +10,11 @@ use Webkernel\SimpleSite\Site\SiteRegistry;
 ])
 
 @php
-    $site = SiteRegistry::forCurrentRequest();
+  use App\Studio\Presentation\ImagenPreloads;
+  use InvalidArgumentException as PageWidthException;
+  use Webkernel\I18n\I18nContext;
+  use Webkernel\SimpleSite\Site\SiteRegistry;
+   $site = SiteRegistry::forCurrentRequest();
     $sitePrefix = rtrim((string) ($site['prefix'] ?? ''), '/');
     $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
     $requestPath = is_string($requestPath) ? $requestPath : '/';

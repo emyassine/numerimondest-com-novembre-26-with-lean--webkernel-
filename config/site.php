@@ -13,7 +13,7 @@ return [
         'studio' => ['app/resources/views'],
     ],
     'components' => [
-        'studio' => ['app/resources/components'],
+        'studio' => ['app/resources/components-site', 'app/resources/components'],
     ],
     'public_assets' => [
         'numerimondes/website' => [
@@ -21,6 +21,7 @@ return [
             'app/resources/js',
             'app/resources/assets',
             'app/resources/components',
+            'app/resources/components-site',
         ],
     ],
     'asset_builds' => [

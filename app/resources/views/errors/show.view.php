@@ -1,6 +1,3 @@
-@php
-use Webkernel\Getters\GetAsset;
-@endphp
 @props([
     'status' => 404,
     'locale' => 'en',
@@ -11,6 +8,7 @@ use Webkernel\Getters\GetAsset;
     'exception_message' => null,
 ])
 @php
+use Webkernel\Getters\GetAsset;
     $studioConfig = config('nm-studio', []);
     $preventMobileZoom = (bool) config('dependable-ui.prevent_mobile_zoom', false);
     $forceLightMode = (bool) config('dependable-ui.force_light_mode', false);

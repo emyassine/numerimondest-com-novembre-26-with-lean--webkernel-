@@ -1,7 +1,5 @@
 @php
 use App\Studio\Catalog\ProjectCatalog;
-@endphp
-@php
     $projects = ProjectCatalog::initiatives();
 @endphp
 

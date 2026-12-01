@@ -1,7 +1,3 @@
-@php
-use App\Studio\Presentation\ServiceFitFlow;
-use Webkernel\Csrf;
-@endphp
 {{-- Service fit questionnaire and catalogue recommendations for the services page. --}}
 @props([
     'industries' => [],
@@ -35,6 +31,8 @@ use Webkernel\Csrf;
 ])
 
 @php
+use App\Studio\Presentation\ServiceFitFlow;
+use Webkernel\Csrf;
     $flow = ServiceFitFlow::build(
         $industries,
         $business_needs,

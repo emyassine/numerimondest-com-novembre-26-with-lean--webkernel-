@@ -1,12 +1,10 @@
-@php
-use App\Studio\Catalog\ProjectCatalog;
-use App\Studio\Presentation\ImagenPreloads;
-@endphp
 @props([
     'project' => [],
 ])
 
 @php
+use App\Studio\Catalog\ProjectCatalog;
+use App\Studio\Presentation\ImagenPreloads;
     $coverSource = simple_site('studio', $project['cover']);
     ImagenPreloads::register($coverSource);
     $coverPath = base_path('app/resources/views/pages/'.$project['cover']);
@@ -216,14 +214,11 @@ use App\Studio\Presentation\ImagenPreloads;
 
         <section class="nm-project-detail-cta">
             <h2>Explore this with Numerimondes</h2>
-            <form class="nm-service-inquiry-launch" action="{{ simple_site('studio', 'service-inquiry/select') }}" method="post">
-                @csrf
-                @if (is_string($project['call_to_action']['service_slug'] ?? null))
-                    <input type="hidden" name="services[]" value="{{ $project['call_to_action']['service_slug'] }}">
-                @endif
-                <input type="hidden" name="projects[]" value="{{ $project['slug'] }}">
-                <button type="submit" class="nm-project-detail-cta-button">{{ $project['call_to_action']['label'] }}</button>
-            </form>
+            <x-studio::inquiry-request-form
+                :services="is_string($project['call_to_action']['service_slug'] ?? null) ? [$project['call_to_action']['service_slug']] : []"
+                :projects="[$project['slug']]"
+                class="nm-project-detail-cta-button"
+            >{{ $project['call_to_action']['label'] }}</x-studio::inquiry-request-form>
         </section>
 
         @php

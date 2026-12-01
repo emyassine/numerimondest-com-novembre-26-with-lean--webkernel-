@@ -1,6 +1,3 @@
-@php
-use App\Studio\Shortlist\ServiceShortlist;
-@endphp
 @once
 <style>
 .nm-shortlist-button { margin: 0; }
@@ -39,6 +36,7 @@ use App\Studio\Shortlist\ServiceShortlist;
 ])
 
 @php
+  use App\Studio\Shortlist\ServiceShortlist;
     $savedSlugs = ServiceShortlist::all();
     $serviceId = $service['slug'] ?? $service['id'] ?? null;
     $isSaved = in_array($serviceId, $savedSlugs, true);

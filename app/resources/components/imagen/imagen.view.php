@@ -1,6 +1,3 @@
-@php
-use App\Studio\Presentation\ImagenPreloads;
-@endphp
 @props([
     'images' => [],
     'alt' => '',
@@ -11,6 +8,7 @@ use App\Studio\Presentation\ImagenPreloads;
 ])
 
 @php
+use App\Studio\Presentation\ImagenPreloads;
     $normalizedImages = [];
     foreach (is_array($images) ? $images : [] as $image) {
         $image = is_string($image) ? ['src' => $image] : $image;

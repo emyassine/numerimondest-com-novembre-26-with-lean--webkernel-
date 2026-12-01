@@ -1,7 +1,7 @@
 @once
 <style>
-.nm-service-inquiry-launch { display: inline; margin: 0; }
-:where(.nm-service-inquiry-launch) button {
+.nm-inquiry-request-form { display: inline; margin: 0; }
+:where(.nm-inquiry-request-form) button {
   margin: 0;
   padding: 0;
   border: 0;
@@ -30,7 +30,7 @@
     ), static fn (mixed $slug): bool => is_string($slug) && $slug !== '')));
 @endphp
 
-<form class="nm-service-inquiry-launch" action="{{ simple_site('studio', 'service-inquiry/select') }}" method="post">
+<form class="nm-inquiry-request-form" action="{{ simple_site('studio', 'service-inquiry/select') }}" method="post">
     @csrf
     @foreach ($selectedSlugs as $slug)
         <input type="hidden" name="services[]" value="{{ $slug }}">

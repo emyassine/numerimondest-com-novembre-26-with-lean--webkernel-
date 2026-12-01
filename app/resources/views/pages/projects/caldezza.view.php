@@ -1,7 +1,5 @@
 @php
 use App\Studio\Catalog\ProjectCatalog;
-@endphp
-@php
     $project = ProjectCatalog::find('caldezza');
 @endphp
 

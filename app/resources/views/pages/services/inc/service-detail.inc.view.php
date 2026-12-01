@@ -1,13 +1,11 @@
-@php
-use App\Studio\Analytics\MarketFitAnalytics;
-use App\Studio\Presentation\ImagenPreloads;
-@endphp
 @props([
     'service' => [],
     'relatedServices' => [],
 ])
 
 @php
+use App\Studio\Analytics\MarketFitAnalytics;
+use App\Studio\Presentation\ImagenPreloads;
     MarketFitAnalytics::recordEvent('detail_open');
     $imageSource = $service['image'] ?? '';
     if (is_string($imageSource) && $imageSource !== '') {
@@ -142,7 +140,7 @@ use App\Studio\Presentation\ImagenPreloads;
 
 .nm-service-detail-close p { margin-top: 18px; color: #77746e; }
 
-.nm-service-detail-close .nm-service-inquiry-launch { display: inline-block; margin-top: 32px; }
+.nm-service-detail-close .nm-inquiry-request-form { display: inline-block; margin-top: 32px; }
 
 @media (max-width: 700px) {
   .nm-service-detail { padding-bottom: 40px; }
@@ -179,9 +177,9 @@ use App\Studio\Presentation\ImagenPreloads;
             @endif
             <div class="nm-service-detail-actions">
                 <x-studio::shortlist-button :service="$service" />
-                <x-studio::service-inquiry-launch :services="[$service['slug']]" class="nm-service-detail-cta">
+                <x-studio::inquiry-request-form :services="[$service['slug']]" class="nm-service-detail-cta">
                     Request a private discussion <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" />
-                </x-studio::service-inquiry-launch>
+                </x-studio::inquiry-request-form>
             </div>
         </header>
 
@@ -246,7 +244,7 @@ use App\Studio\Presentation\ImagenPreloads;
         <section class="nm-service-detail-close">
             <h2>A considered next step</h2>
             <p>Yassine, Numerimondes’ founder, and the account manager personally review each request. They will contact you to understand your priorities and identify the right next step.</p>
-            <x-studio::service-inquiry-launch :services="[$service['slug']]" class="nm-service-detail-cta">Request a private discussion <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></x-studio::service-inquiry-launch>
+            <x-studio::inquiry-request-form :services="[$service['slug']]" class="nm-service-detail-cta">Request a private discussion <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></x-studio::inquiry-request-form>
         </section>
     </main>
 </x-studio::page>

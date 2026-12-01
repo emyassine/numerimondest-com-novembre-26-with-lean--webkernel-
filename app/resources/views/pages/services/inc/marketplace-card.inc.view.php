@@ -1,8 +1,6 @@
-@php
-use Webkernel\Utilities\Str;
-@endphp
 @props(['service' => [], 'card_class' => ''])
 @php
+use Webkernel\Utilities\Str;
     $card_classes = implode(' ', array_filter([
         'nm-marketplace-card',
         $service['class'] ?? '',

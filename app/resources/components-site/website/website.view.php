@@ -1,8 +1,3 @@
-@php
-use App\Studio\Shortlist\ServiceShortlist;
-use Webkernel\Getters\GetAsset;
-use Webkernel\I18n\I18nContext;
-@endphp
 @props([
     'title' => 'Numerimondes — Ideas, Strategy, Execution',
     'description' => '',
@@ -14,6 +9,10 @@ use Webkernel\I18n\I18nContext;
     'preload_images' => [],
 ])
 @php
+  use App\Studio\Shortlist\ServiceShortlist;
+  use Webkernel\Getters\GetAsset;
+  use Webkernel\I18n\I18nContext;
+
     I18nContext::set_locale($locale);
     $studioConfig = config('nm-studio', []);
     $currencyConfig = is_array($studioConfig['currencies'] ?? null) ? $studioConfig['currencies'] : [];
