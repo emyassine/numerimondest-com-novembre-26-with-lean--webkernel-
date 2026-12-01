@@ -8,6 +8,7 @@
 namespace Webkernel\Console;
 
 use Webkernel\Console\Attribute\ConsoleCommand;
+use Webkernel\Config\Config;
 
 /**
  * Reads the compiled command class list and builds `#[ConsoleCommand]` definitions.
@@ -54,6 +55,11 @@ final class CommandsDiscovery
                 continue;
             }
             $configuration = require $configuration_file;
+            foreach (\is_array($configuration) ? ($configuration['configs'] ?? []) : [] as $config_file) {
+                if (\is_string($config_file) && \is_file($config_file)) {
+                    Config::addDirectory(\dirname($config_file));
+                }
+            }
             foreach (\is_array($configuration) ? ($configuration['commands'] ?? []) : [] as $class) {
                 if (\is_string($class) && $class !== '' && \class_exists($class)) {
                     $out[] = $class;

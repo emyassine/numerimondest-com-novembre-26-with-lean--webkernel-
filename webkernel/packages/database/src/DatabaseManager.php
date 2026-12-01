@@ -124,6 +124,16 @@ final class DatabaseManager
     private function sqliteDsn(array $connection): string
     {
         $database = $connection['database'] ?? null;
+        $environmentKey = $connection['database_env'] ?? null;
+        if ($environmentKey !== null) {
+            if (!is_string($environmentKey) || preg_match('/\A[A-Z_][A-Z0-9_]*\z/', $environmentKey) !== 1) {
+                throw new InvalidArgumentException('The SQLite database environment key is invalid.');
+            }
+            $environmentValue = getenv($environmentKey);
+            if (is_string($environmentValue) && trim($environmentValue) !== '') {
+                $database = trim($environmentValue);
+            }
+        }
         if (! is_string($database) || $database === '' || str_contains($database, "\0")) {
             throw new InvalidArgumentException('The SQLite database path is invalid.');
         }

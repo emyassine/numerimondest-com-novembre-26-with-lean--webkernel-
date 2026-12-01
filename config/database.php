@@ -1,23 +1,16 @@
 <?php declare(strict_types=1);
 
-$configuredDatabase = getenv('NM_OFFERINGS_DATABASE');
-$databasePath = is_string($configuredDatabase) && trim($configuredDatabase) !== ''
-    ? trim($configuredDatabase)
-    : 'storage/databases/offerings.sqlite';
-$offeringsPackagePath = Composer\InstalledVersions::getInstallPath('numerimondes/offerings');
-if (!is_string($offeringsPackagePath)) {
+$packagePath = Composer\InstalledVersions::getInstallPath('numerimondes/offerings');
+if (!is_string($packagePath)) {
     throw new RuntimeException('The Numerimondes Offerings package is not installed.');
 }
+$packageConfig = require $packagePath.'/config/database.php';
+if (!is_array($packageConfig)) {
+    throw new RuntimeException('The Numerimondes Offerings database configuration is invalid.');
+}
 
-return [
-    'default' => 'offerings',
-    'connections' => [
-        'offerings' => [
-            'driver' => 'sqlite',
-            'database' => $databasePath,
-            'allow_absolute_path' => str_starts_with($databasePath, '/'),
-            'journal_mode' => 'WAL',
-        ],
+return array_replace_recursive($packageConfig, [
+    'migrations' => [
+        'application' => base_path('app/database/migrations'),
     ],
-    'migrations' => [base_path('app/database/migrations'), $offeringsPackagePath.'/database/migrations'],
-];
+]);
