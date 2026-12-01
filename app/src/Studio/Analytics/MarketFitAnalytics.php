@@ -7,7 +7,7 @@ use JsonException;
 /** Stores daily aggregate selector counts only; no visitor identifiers are recorded. */
 final class MarketFitAnalytics
 {
-    private const EVENTS = ['shortlist_add', 'shortlist_remove', 'detail_open', 'extension_add', 'currency_change', 'welcome_complete', 'enquiry_submit'];
+    private const EVENTS = ['shortlist_add', 'shortlist_remove', 'detail_open', 'extension_add', 'currency_change', 'enquiry_submit'];
 
     /** Records an allow-listed event as a daily count, without visitor or offering identifiers. */
     public static function recordEvent(string $event, ?string $directory = null): bool

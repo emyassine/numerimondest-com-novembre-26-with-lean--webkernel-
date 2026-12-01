@@ -22,7 +22,7 @@ if (!str_contains($html, 'Digital assets, systems and teams, built to compound.'
 if (!str_contains($html, 'Commissioned work · 17 mandates')) throw new RuntimeException('The services hero count does not include all 17 commissioned offers.');
 if (!str_contains($html, 'Education and Training')) throw new RuntimeException('Education and Training is absent from the industry selector.');
 if (str_contains($html, 'Private Schools and Training Centres Module')) throw new RuntimeException('A detail-only software module leaked into the services index.');
-foreach (['aria-label="Search offers"', 'aria-label="Filter by practice"', 'aria-label="Filter by engagement type"', 'aria-live="polite"', 'id="nm-welcome-dialog"', 'data-intent="revenue"', 'nm_visited', 'app/resources/js/services.js'] as $accessibleControl) {
+foreach (['aria-label="Search offers"', 'aria-label="Filter by practice"', 'aria-label="Filter by engagement type"', 'aria-live="polite"', 'app/resources/js/services.js'] as $accessibleControl) {
     if (!str_contains($html, $accessibleControl)) throw new RuntimeException('An accessible service-discovery control is missing: '.$accessibleControl);
 }
 $normalizedHtml = str_replace(["\u{202F}", "\u{00A0}"], ' ', $html);

@@ -14,12 +14,5 @@ $pageData = ServicesPageData::build($_GET, $_COOKIE);
         ])
 
         @include('studio::pages.services.inc.personalization.personalization-selector.inc', $pageData['selector'])
-        <dialog id="nm-welcome-dialog" data-storage-key="nm_visited" aria-labelledby="nm-welcome-heading">
-            <h2 id="nm-welcome-heading">Find the right support</h2>
-            <p>Explore services or get recommendations for your business.</p>
-            <button type="button" data-intent="revenue">Grow revenue</button>
-            <button type="button" data-intent="systems">Improve systems</button>
-            <button type="button" data-nm-welcome-dismiss>Continue to services</button>
-        </dialog>
     </main>
 </x-studio::page>

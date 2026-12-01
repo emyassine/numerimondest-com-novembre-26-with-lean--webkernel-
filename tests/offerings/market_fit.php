@@ -36,7 +36,7 @@ try {
     if ($invalid->getStatusCode() !== 422) throw new RuntimeException('Invalid selector values were accepted.');
     $invalidJourney = MarketFitController::record(new Request('POST', '/services/recommendations', body: ['team_size' => 'all-employees']), $directory);
     if ($invalidJourney->getStatusCode() !== 422) throw new RuntimeException('Invalid business journey values were accepted.');
-    foreach (['shortlist_add', 'shortlist_remove', 'detail_open', 'extension_add', 'currency_change', 'welcome_complete', 'enquiry_submit'] as $event) {
+    foreach (['shortlist_add', 'shortlist_remove', 'detail_open', 'extension_add', 'currency_change', 'enquiry_submit'] as $event) {
         $result = MarketFitController::record(new Request('POST', '/services/recommendations', body: ['event' => $event]), $directory);
         if ($result->getStatusCode() !== 200 || $result->getData(true)['success'] !== true) throw new RuntimeException('An allow-listed aggregate interaction event was rejected: '.$event);
     }
@@ -44,7 +44,7 @@ try {
     if ($invalidEvent->getData(true)['success'] !== false) throw new RuntimeException('An unrecognized or identifying event value was stored.');
     $events = json_decode((string) file_get_contents($directory.'/service-events.json'), true, 512, JSON_THROW_ON_ERROR);
     $eventDay = reset($events['counts']);
-    if (count($eventDay) !== 7 || ($eventDay['welcome_complete'] ?? 0) !== 1) throw new RuntimeException('The aggregate interaction event counters are not recorded as daily counts.');
+    if (count($eventDay) !== 6) throw new RuntimeException('The aggregate interaction event counters are not recorded as daily counts.');
     $data = json_decode((string) file_get_contents($directory.'/service-market-fit.json'), true, 512, JSON_THROW_ON_ERROR);
     $daily = reset($data['counts']);
     if (($daily['industries']['education-training'] ?? 0) !== 2 || ($daily['industries']['retail'] ?? 0) !== 1 || ($daily['business_needs']['operations'] ?? 0) !== 2 || ($daily['business_needs']['sales-marketing'] ?? 0) !== 1 || count($daily['combinations'] ?? []) !== 2
