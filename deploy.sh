@@ -89,6 +89,8 @@ RSYNC_OPTIONS=(-azc --no-owner --no-group --partial --info=progress2 --stats --t
 CHANGED=false
 COMPOSER_CHANGED=false
 COMPOSER_PATH_REPOSITORIES=()
+COMPOSER_PATH_PACKAGES=()
+PATH_REPOSITORIES_CHANGED=false
 DEPLOY_COUNT="$(jq -r '[.deploys | to_entries[] | select(if (.value | has("enable")) then (.value.enable == true or .value.enable == 1) else true end)] | length' "$CONFIG")"
 TOTAL_STEPS=$((DEPLOY_COUNT + 2))
 LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/numerimondes-deploy.XXXXXX")"
@@ -148,8 +150,13 @@ run_with_retries() {
 }
 
 load_composer_path_repositories() {
-    local repository source_path relative
+    local repository source_path relative package_name
     local -a matches=()
+    local -A locked_packages=()
+
+    while IFS= read -r package_name; do
+        [[ -n "$package_name" ]] && locked_packages["$package_name"]=1
+    done < <(jq -r '[.packages[], .["packages-dev"][]?] | .[].name' "$ROOT/composer.lock")
 
     while IFS= read -r repository; do
         [[ -n "$repository" ]] || continue
@@ -173,7 +180,13 @@ load_composer_path_repositories() {
                 err "Composer path repository is outside the project: $source_path"
                 return 1
             }
+            package_name="$(jq -er '.name | select(test("^[a-z0-9_.-]+/[a-z0-9_.-]+$"))' "$source_path/composer.json")" || {
+                err "Invalid Composer package name in $source_path/composer.json"
+                return 1
+            }
+            [[ -n "${locked_packages[$package_name]:-}" ]] || continue
             COMPOSER_PATH_REPOSITORIES+=("$relative")
+            COMPOSER_PATH_PACKAGES+=("$package_name")
         done
     done < <(jq -r '.repositories[]? | select(.type == "path") | .url // empty' "$ROOT/composer.json")
 
@@ -293,6 +306,7 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
                 exit 1
             fi
             print_sync_summary "$REPOSITORY_LOG"
+            if grep -qE '^[<>ch*]' "$REPOSITORY_LOG"; then PATH_REPOSITORIES_CHANGED=true; fi
         done
     fi
 
@@ -333,9 +347,14 @@ if [[ -n "$WEBKERNEL_TARGETS" ]]; then
         done
         if [[ "$COMPOSER_CHANGED" == true ]]; then
             REMOTE_COMMAND+="; mkdir -p runtime/cache/deploy; RECOVERY_DIR=\$(mktemp -d runtime/cache/deploy/composer-recovery.XXXXXX); cp -a internal/dependencies \"\$RECOVERY_DIR/dependencies\"; COMPOSER_OK=0; for ATTEMPT in 1 2; do if APP_ENV=production APP_URL=$DEPLOY_URL_Q composer install --no-dev --optimize-autoloader --no-interaction --no-progress; then COMPOSER_OK=1; break; fi; echo \"Composer install failed on attempt \$ATTEMPT; restoring installed dependencies before retry.\" >&2; rm -rf internal/dependencies; cp -a \"\$RECOVERY_DIR/dependencies\" internal/dependencies; done; if [ \"\$COMPOSER_OK\" -ne 1 ]; then echo 'Composer install failed after recovery retry.' >&2; exit 21; fi; rm -rf \"\$RECOVERY_DIR\""
-        else
-            REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q composer dump-autoload --no-dev --optimize --no-interaction"
         fi
+        COMPOSER_PATH_PACKAGE_ARGUMENTS=''
+        for PACKAGE_NAME in "${COMPOSER_PATH_PACKAGES[@]}"; do
+            printf -v PACKAGE_NAME_Q '%q' "$PACKAGE_NAME"
+            COMPOSER_PATH_PACKAGE_ARGUMENTS+=" $PACKAGE_NAME_Q"
+        done
+        REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q composer reinstall --no-autoloader --no-interaction --no-progress$COMPOSER_PATH_PACKAGE_ARGUMENTS"
+        REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q composer dump-autoload --no-dev --optimize --no-interaction"
         REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform migrate:run"
         REMOTE_COMMAND+="; DEPLOY_OK=0; for ATTEMPT in 1 2; do if NO_COLOR=1 TERM=dumb APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform deploy:prod; then DEPLOY_OK=1; break; fi; echo \"Artifact build failed for $DEPLOY_NAME on attempt \$ATTEMPT; retrying from the last active generation.\" >&2; done; if [ \"\$DEPLOY_OK\" -ne 1 ]; then echo 'Artifact build failed after retry; the previous active generation remains in place.' >&2; exit 22; fi; mkdir -p runtime/cache/deploy; VERSION=\$(date -u +%Y%m%dT%H%M%S)-\$(od -An -N6 -tx1 /dev/urandom | tr -d ' \\n'); printf '%s\\n' \"\$VERSION\" > runtime/cache/deploy/site-version.tmp; mv runtime/cache/deploy/site-version.tmp runtime/cache/deploy/site-version; printf 'Deploy version: %s\\n' \"\$VERSION\""
         REMOTE_LOG="$LOG_DIR/$(printf '%s' "$DEPLOY_NAME" | tr -cs '[:alnum:]_.-' '_').build.log"
@@ -347,6 +366,8 @@ if [[ -n "$WEBKERNEL_TARGETS" ]]; then
         print_remote_log "$REMOTE_LOG"
         if [[ "$COMPOSER_CHANGED" == true ]]; then
             ok "$DEPLOY_NAME Composer dependencies installed and deployment artifacts activated."
+        elif [[ "$PATH_REPOSITORIES_CHANGED" == true ]]; then
+            ok "$DEPLOY_NAME local Composer packages refreshed and deployment artifacts activated."
         else
             ok "$DEPLOY_NAME deployment artifacts rebuilt and activated."
         fi
