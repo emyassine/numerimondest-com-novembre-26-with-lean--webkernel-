@@ -96,11 +96,11 @@
             @foreach ($steps as $i => $step)
                 @php $stepKey = $step['key']; @endphp
                 <div class="nm-fit__visual" data-nm-step-visual data-step-image="{{ $i }}" @if ($i !== 0) hidden @endif>
-                    @include('studio::partials.offerings.catalogue.personalization.step-visual', [
-                        'image' => $stepImages[$stepKey] ?? ($stepKey === 'need' ? ($stepImages['business-need'] ?? $image) : $image),
-                        'alt' => $stepImageAlts[$stepKey] ?? ($stepKey === 'need' ? ($stepImageAlts['business-need'] ?? $imageAlt) : $imageAlt),
-                        'storageKey' => $id . '-image-' . $stepKey,
-                    ])
+                    <x-studio::imagen
+                        :images="[$stepImages[$stepKey] ?? ($stepKey === 'need' ? ($stepImages['business-need'] ?? $image) : $image)]"
+                        :alt="$stepImageAlts[$stepKey] ?? ($stepKey === 'need' ? ($stepImageAlts['business-need'] ?? $imageAlt) : $imageAlt)"
+                        :storage_key="$id . '-image-' . $stepKey"
+                    />
                 </div>
             @endforeach
         </div>
