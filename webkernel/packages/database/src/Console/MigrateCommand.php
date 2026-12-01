@@ -9,7 +9,9 @@ namespace Webkernel\Database\Console;
 
 use Webkernel\Console\Attribute\ConsoleCommand;
 use Webkernel\Console\ExitCode;
+use Webkernel\Config\Config;
 use Webkernel\Database\Migrator;
+use Webkernel\ServiceProvider\Deployment\DeploymentLock;
 
 /** Runs configured migration directories from the Webkernel console. */
 final readonly class MigrateCommand
@@ -21,6 +23,7 @@ final readonly class MigrateCommand
     #[ConsoleCommand(name: 'migrate:run', description: 'Run pending database migrations')]
     public function migrate(): ExitCode
     {
+        $this->bootSourceConfiguration();
         $migrations = $this->migrator->run();
         if ($migrations === []) {
             console()->info('nothing to migrate');
@@ -35,6 +38,7 @@ final readonly class MigrateCommand
     #[ConsoleCommand(name: 'migrate:rollback', description: 'Roll back the latest database migration batch')]
     public function rollback(): ExitCode
     {
+        $this->bootSourceConfiguration();
         $migrations = $this->migrator->rollback();
         if ($migrations === []) {
             console()->info('nothing to roll back');
@@ -44,5 +48,11 @@ final readonly class MigrateCommand
             console()->info('rolled back '.$migration);
         }
         return ExitCode::SUCCESS;
+    }
+
+    private function bootSourceConfiguration(): void
+    {
+        DeploymentLock::beginBuild();
+        Config::boot(base_path(), vendor_path(), base_path().'/runtime/cache');
     }
 }
