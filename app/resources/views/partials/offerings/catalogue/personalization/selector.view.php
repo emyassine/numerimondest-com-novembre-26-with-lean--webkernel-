@@ -74,7 +74,7 @@
 .nm-fit-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.12fr); align-items: center; gap: clamp(32px, 4vw, 64px); width: 100%; max-width: 1500px; margin-inline: auto; }
 .nm-fit__visuals, .nm-fit__content { min-width: 0; }
 .nm-fit__visual { min-width: 0; aspect-ratio: 1 / 1; overflow: hidden; background: #eee; }
-.nm-fit__visual .nm-imagen { width: 100%; height: 100%; }
+.nm-fit__visual > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .nm-page .nm-fit__heading { margin: 0 0 .55rem; font: 500 clamp(1.45rem, 2.2vw, 1.9rem)/1.2 var(--nm-body); letter-spacing: -.015em; text-transform: none; }
 .nm-fit__intro { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font: 400 .95rem/1.5 var(--nm-body); }
 @media (max-width: 760px) {
@@ -94,13 +94,13 @@
     <div class="nm-fit-layout" data-nm-fit-layout>
         <div class="nm-fit__visuals">
             @foreach ($steps as $i => $step)
-                @php $stepKey = $step['key']; @endphp
+                @php
+                    $stepKey = $step['key'];
+                    $stepImage = $stepImages[$stepKey] ?? ($stepKey === 'need' ? ($stepImages['business-need'] ?? $image) : $image);
+                    $stepImageAlt = $stepImageAlts[$stepKey] ?? ($stepKey === 'need' ? ($stepImageAlts['business-need'] ?? $imageAlt) : $imageAlt);
+                @endphp
                 <div class="nm-fit__visual" data-nm-step-visual data-step-image="{{ $i }}" @if ($i !== 0) hidden @endif>
-                    <x-studio::imagen
-                        :images="[$stepImages[$stepKey] ?? ($stepKey === 'need' ? ($stepImages['business-need'] ?? $image) : $image)]"
-                        :alt="$stepImageAlts[$stepKey] ?? ($stepKey === 'need' ? ($stepImageAlts['business-need'] ?? $imageAlt) : $imageAlt)"
-                        :storage_key="$id . '-image-' . $stepKey"
-                    />
+                    <img src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/' . ltrim($stepImage, '/')) }}" alt="{{ $stepImageAlt }}" loading="lazy">
                 </div>
             @endforeach
         </div>
