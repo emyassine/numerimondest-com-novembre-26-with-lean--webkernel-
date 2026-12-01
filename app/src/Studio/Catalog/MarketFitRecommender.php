@@ -3,6 +3,7 @@
 namespace App\Studio\Catalog;
 
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
+use Throwable;
 
 /** Ranks published catalogue offerings for the optional services discovery selector. */
 final class MarketFitRecommender
@@ -50,7 +51,7 @@ final class MarketFitRecommender
             $nameMap = $offering['name'] ?? null;
             try {
                 $label = function_exists('__t') ? __t(is_array($nameMap) || is_string($nameMap) ? $nameMap : null) : '';
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 $label = '';
             }
             if ($label === '') $label = is_string($nameMap) ? $nameMap : (string) ($nameMap['en'] ?? $id);

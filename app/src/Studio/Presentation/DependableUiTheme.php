@@ -2,9 +2,9 @@
 
 namespace App\Studio\Presentation;
 
+use RuntimeException;
 use Webkernel\Platform\Support\Colors\Color;
 use Webkernel\Platform\Support\Facades\PlatformColor;
-use RuntimeException;
 
 final class DependableUiTheme
 {

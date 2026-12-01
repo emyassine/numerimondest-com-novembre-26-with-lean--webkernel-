@@ -1,5 +1,16 @@
 <?php declare(strict_types=1);
 
+use App\Studio\Pricing\CurrencyRates;
+use Composer\InstalledVersions;
+use Numerimondes\Offerings\Catalog\Offering;
+use Numerimondes\Offerings\Pricing\OfferingPriceResolver;
+use Webkernel\Filesystem\Filesystem;
+use Webkernel\I18n\FileLoader;
+use Webkernel\I18n\I18nContext;
+use Webkernel\I18n\Translator;
+use Webkernel\Utilities\Number;
+
+
 $GLOBALS['webkernel_request_started_at'] ??= hrtime(true);
 
 if (! function_exists('is_env')) {
@@ -32,21 +43,21 @@ if (! function_exists('request_time')) {
 }
 
 if (! function_exists('webkernel_translator')) {
-    function webkernel_translator(): \Webkernel\I18n\Translator
+    function webkernel_translator(): Translator
     {
         static $translator = null;
-        if ($translator instanceof \Webkernel\I18n\Translator) {
+        if ($translator instanceof Translator) {
             return $translator;
         }
 
-        $loader = new \Webkernel\I18n\FileLoader(new \Webkernel\Filesystem\Filesystem(), []);
-        $packages = \Composer\InstalledVersions::getInstalledPackages();
+        $loader = new FileLoader(new Filesystem(), []);
+        $packages = InstalledVersions::getInstalledPackages();
         foreach ($packages as $package) {
             if (! str_starts_with($package, 'webkernel/')) {
                 continue;
             }
             try {
-                $path = \Composer\InstalledVersions::getInstallPath($package);
+                $path = InstalledVersions::getInstallPath($package);
             } catch (OutOfBoundsException) {
                 continue;
             }
@@ -59,8 +70,8 @@ if (! function_exists('webkernel_translator')) {
             }
         }
 
-        $locale = \Webkernel\I18n\I18nContext::get_locale();
-        return $translator = new \Webkernel\I18n\Translator($loader, $locale !== '' ? $locale : 'en');
+        $locale = I18nContext::get_locale();
+        return $translator = new Translator($loader, $locale !== '' ? $locale : 'en');
     }
 }
 
@@ -86,7 +97,7 @@ if (! function_exists('__t')) {
         if ($value === null || $value === []) {
             return '';
         }
-        $locale ??= \Webkernel\I18n\I18nContext::get_locale();
+        $locale ??= I18nContext::get_locale();
         if ($locale !== '' && is_string($value[$locale] ?? null)) {
             return $value[$locale];
         }
@@ -111,10 +122,10 @@ if (! function_exists('offering_price_components')) {
         $cookie = is_string($settings['cookie'] ?? null) ? $settings['cookie'] : 'numerimondes_currency';
         $selected = strtoupper($currency ?? (is_string($_COOKIE[$cookie] ?? null) ? $_COOKIE[$cookie] : (string)($settings['default'] ?? 'MAD')));
         if (!isset($options[$selected])) $selected = 'MAD';
-        return (new \Numerimondes\Offerings\Pricing\OfferingPriceResolver())->resolve(
-            \Numerimondes\Offerings\Catalog\Offering::fromArray($record),
+        return (new OfferingPriceResolver())->resolve(
+            Offering::fromArray($record),
             $selected,
-            ratesPerMad: \App\Studio\Pricing\CurrencyRates::forPricing()['rates'],
+            ratesPerMad: CurrencyRates::forPricing()['rates'],
         );
     }
 }
@@ -224,7 +235,7 @@ if (! function_exists('price')) {
         if (! isset($options[$base])) {
             $base = $default;
         }
-        $rateData = \App\Studio\Pricing\CurrencyRates::forPricing();
+        $rateData = CurrencyRates::forPricing();
         $rates = $rateData['rates'];
         if (! isset($options[$target]) || ! isset($rates[$target], $rates[$base]) || (float) $rates[$base] <= 0) {
             $target = $base;
@@ -269,7 +280,7 @@ if (! function_exists('price')) {
             default => 'en',
         };
         $groupingSeparator = in_array($target, ['EUR', 'MAD'], true) ? "\u{202F}" : ',';
-        $formatted = \Webkernel\Utilities\Number::format($converted, 0, null, $numberLocale);
+        $formatted = Number::format($converted, 0, null, $numberLocale);
 
         if (! is_string($formatted)) {
             if ($target === 'INR') {

@@ -1,3 +1,6 @@
+<?php
+use App\Studio\Pricing\CurrencyRates;
+?>
 @props([
     'currency' => 'MAD',
     'currency_options' => [],
@@ -11,7 +14,7 @@
     'trigger_icon' => null,
 ])
 @php
-    $ordered_currency_options = \App\Studio\Pricing\CurrencyRates::strongestFirst($currency_options, $default_currency);
+    $ordered_currency_options = CurrencyRates::strongestFirst($currency_options, $default_currency);
 @endphp
 <style>
     .nm-currency-switcher-trigger {

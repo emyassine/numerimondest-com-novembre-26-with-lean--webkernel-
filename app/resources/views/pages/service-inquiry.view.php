@@ -1,13 +1,20 @@
+<?php
+use App\Studio\Catalog\ProjectCatalog;
+use App\Studio\Http\ServiceInquiryController;
+use App\Studio\Integration\Perfex\PerfexAccountSession;
+use Numerimondes\Offerings\Catalog\OfferingCatalog;
+use Webkernel\Session\Session;
+?>
 @php
-    $serviceCatalog = \Numerimondes\Offerings\Catalog\OfferingCatalog::all();
-    $selectedSlugs = \App\Studio\Http\ServiceInquiryController::selectedSlugs();
+    $serviceCatalog = OfferingCatalog::all();
+    $selectedSlugs = ServiceInquiryController::selectedSlugs();
     $selectedServices = array_values(array_filter(
         array_map(static fn (string $slug): ?array => $serviceCatalog[$slug] ?? null, $selectedSlugs),
         'is_array',
     ));
     $prepareOfferCard = static function (array $offer): array {
         $id = (string) ($offer['id'] ?? '');
-        $parent = \Numerimondes\Offerings\Catalog\OfferingCatalog::parentOf($id, 'extension');
+        $parent = OfferingCatalog::parentOf($id, 'extension');
         $offer['quantity_unit'] = null;
         foreach ($offer['prices'] ?? [] as $priceComponent) {
             if (is_array($priceComponent) && is_string($priceComponent['unit'] ?? null) && $priceComponent['unit'] !== '') {
@@ -27,8 +34,8 @@
         return $offer;
     };
     $selectedServices = array_map($prepareOfferCard, $selectedServices);
-    $projectCatalog = \App\Studio\Catalog\ProjectCatalog::all();
-    $selectedProjectSlugs = \App\Studio\Http\ServiceInquiryController::selectedProjects();
+    $projectCatalog = ProjectCatalog::all();
+    $selectedProjectSlugs = ServiceInquiryController::selectedProjects();
     $selectedProjects = array_values(array_filter(
         array_map(static fn (string $slug): ?array => $projectCatalog[$slug] ?? null, $selectedProjectSlugs),
         'is_array',
@@ -80,7 +87,7 @@
     $currencyCookie = is_string($currencySettings['cookie'] ?? null) ? $currencySettings['cookie'] : 'numerimondes_currency';
     $displayCurrency = strtoupper((string) ($_COOKIE[$currencyCookie] ?? $currencySettings['default'] ?? 'MAD'));
     if (!isset($currencySettings['options'][$displayCurrency])) $displayCurrency = 'MAD';
-    $inquiryError = \Webkernel\Session\Session::get('numerimondes.service_inquiry.error');
+    $inquiryError = Session::get('numerimondes.service_inquiry.error');
     $inquiryErrorMessage = match ($inquiryError) {
         'invalid' => 'Review the required fields and consent, then submit again.',
         'pricing' => 'The current quote could not be prepared. Please try again in a moment.',
@@ -89,7 +96,7 @@
     };
     $recruitmentSelected = count(array_filter($selectedServices, static fn (array $offer): bool => is_numeric($offer['prices'][0]['percentage'] ?? null))) > 0;
     $crmConfig = is_array($studioConfig['crm'] ?? null) ? $studioConfig['crm'] : [];
-    $accountStatus = \App\Studio\Integration\Perfex\PerfexAccountSession::current();
+    $accountStatus = PerfexAccountSession::current();
     $isClientConnected = $accountStatus['client_id'] > 0;
     $isStaffConnected = $accountStatus['staff_id'] > 0;
     $whatsappNumber = preg_replace('/\D+/', '', (string) ($studioConfig['contact']['phone']['display'] ?? ''));

@@ -2,6 +2,8 @@
 
 namespace App\Studio\Integration\Perfex;
 
+use Throwable;
+
 final class PerfexAccountSession
 {
     /** @return array{available: bool, client_id: int, staff_id: int} */
@@ -17,7 +19,7 @@ final class PerfexAccountSession
 
             try {
                 require_once $bridge;
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 return ['available' => false, 'client_id' => 0, 'staff_id' => 0];
             }
         }
@@ -32,7 +34,7 @@ final class PerfexAccountSession
                 'client_id' => max(0, (int) get_client_user_id()),
                 'staff_id' => max(0, (int) get_staff_user_id()),
             ];
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return ['available' => false, 'client_id' => 0, 'staff_id' => 0];
         }
     }

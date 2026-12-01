@@ -2,13 +2,14 @@
 
 namespace App\Studio\Http;
 
-use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use App\Studio\Analytics\MarketFitAnalytics;
+use App\Studio\Http\ServiceInquiryController;
 use App\Studio\Shortlist\ServiceShortlist;
-
-use Webkernel\HttpFoundation\RedirectResponse;
+use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Webkernel\HttpFoundation\JsonResponse;
+use Webkernel\HttpFoundation\RedirectResponse;
 use Webkernel\Route\Request;
+
 final class ShortlistController
 {
     public static function toggle(Request $request): RedirectResponse|JsonResponse

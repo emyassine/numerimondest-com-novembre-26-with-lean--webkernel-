@@ -2,6 +2,7 @@
 
 namespace App\Studio\Analytics;
 
+use JsonException;
 use Numerimondes\Offerings\Catalog\Taxonomy\BusinessNeed;
 use Numerimondes\Offerings\Catalog\Taxonomy\Industry;
 
@@ -31,7 +32,7 @@ final class MarketFitAnalytics
             $encoded = json_encode(['schema_version'=>1,'counts'=>$counts], JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
             rewind($handle);
             return ftruncate($handle, 0) && fwrite($handle, $encoded) !== false && fflush($handle);
-        } catch (\JsonException) { return false; }
+        } catch (JsonException) { return false; }
         finally { flock($handle, LOCK_UN); fclose($handle); }
     }
 
@@ -85,7 +86,7 @@ final class MarketFitAnalytics
                 return false;
             }
             return true;
-        } catch (\JsonException) {
+        } catch (JsonException) {
             return false;
         } finally {
             flock($handle, LOCK_UN);

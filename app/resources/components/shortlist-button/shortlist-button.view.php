@@ -1,3 +1,6 @@
+<?php
+use App\Studio\Shortlist\ServiceShortlist;
+?>
 @props([
     'service' => [],
     'return_to' => '',
@@ -5,7 +8,7 @@
 ])
 
 @php
-    $savedSlugs = \App\Studio\Shortlist\ServiceShortlist::all();
+    $savedSlugs = ServiceShortlist::all();
     $serviceId = $service['slug'] ?? $service['id'] ?? null;
     $isSaved = in_array($serviceId, $savedSlugs, true);
     $returnTo = $return_to !== '' ? $return_to : (string) ($_SERVER['REQUEST_URI'] ?? '/services');

@@ -1,17 +1,21 @@
+<?php
+use App\Studio\Catalog\ProjectCatalog;
+use App\Studio\Presentation\ImagenPreloads;
+?>
 @props([
     'project' => [],
 ])
 
 @php
     $coverSource = simple_site('studio', $project['cover']);
-    \App\Studio\Presentation\ImagenPreloads::register($coverSource);
+    ImagenPreloads::register($coverSource);
     $coverPath = base_path('app/resources/views/pages/'.$project['cover']);
     $coverDimensions = is_file($coverPath) ? @getimagesize($coverPath) : false;
     $coverDimensions = $coverDimensions ?: [1200, 800];
     $logoPath = base_path('app/resources/views/pages/'.($project['logo'] ?? ''));
     $logoSource = ! empty($project['logo']) ? simple_site('studio', $project['logo']) : null;
     if (is_string($logoSource)) {
-        \App\Studio\Presentation\ImagenPreloads::register($logoSource);
+        ImagenPreloads::register($logoSource);
     }
     $logoDimensions = ! empty($project['logo']) && is_file($logoPath) ? @getimagesize($logoPath) : false;
     if (! $logoDimensions && ! empty($project['logo']) && is_file($logoPath) && strtolower(pathinfo($logoPath, PATHINFO_EXTENSION)) === 'svg') {
@@ -102,7 +106,7 @@
         </section>
 
         @php
-            $allProjects = \App\Studio\Catalog\ProjectCatalog::all();
+            $allProjects = ProjectCatalog::all();
             $relatedProjects = array_filter(
                 array_map(
                     static fn (string $slug): ?array => $allProjects[$slug] ?? null,

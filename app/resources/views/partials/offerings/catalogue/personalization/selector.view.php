@@ -1,3 +1,7 @@
+<?php
+use App\Studio\Presentation\ServiceFitFlow;
+use Webkernel\Csrf;
+?>
 {{--
     Service fit selector for tailored catalogue recommendations.
 
@@ -47,7 +51,7 @@
 ])
 
 @php
-    $flow = \App\Studio\Presentation\ServiceFitFlow::build(
+    $flow = ServiceFitFlow::build(
         $industries,
         $business_needs,
         $journey,
@@ -107,7 +111,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
             @endforeach
         </div>
         <div class="nm-fit__content" data-nm-fit-content>
-            <div class="nm-fit" id="{{ $id }}" data-nm-fit data-async="{{ $async ? 'true' : 'false' }}" data-has-initial-answers="{{ $initialAnswers !== [] ? 'true' : 'false' }}" data-server-qualified="{{ $qualified ? 'true' : 'false' }}" data-state-cookie="nm_service_fit_state" data-csrf-token="{{ \Webkernel\Csrf::token('form') }}" data-recommendations-action="{{ $recommendationsAction }}">
+            <div class="nm-fit" id="{{ $id }}" data-nm-fit data-async="{{ $async ? 'true' : 'false' }}" data-has-initial-answers="{{ $initialAnswers !== [] ? 'true' : 'false' }}" data-server-qualified="{{ $qualified ? 'true' : 'false' }}" data-state-cookie="nm_service_fit_state" data-csrf-token="{{ Csrf::token('form') }}" data-recommendations-action="{{ $recommendationsAction }}">
               {{-- PART [2] : STEP PROGRESS --}}
 						<style>
 						.nm-fit__progress { display: none; gap: .5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }

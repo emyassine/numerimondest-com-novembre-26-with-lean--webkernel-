@@ -1,3 +1,6 @@
+<?php
+use Webkernel\Getters\GetAsset;
+?>
 @props([
     'status' => 404,
     'locale' => 'en',
@@ -31,13 +34,13 @@
     <link rel="icon" type="image/png" href="{{ simple_site('studio', 'brand/pwa-icon-192.png') }}">
     <link rel="preload" as="image" href="{{ simple_site('studio', 'brand/pwa-icon-192.png') }}">
     <link rel="preload" as="image" href="{{ simple_site('studio', 'brand/numerimondes-logo-alone-lightmode.png') }}">
-    <link rel="preload" as="font" type="font/woff" crossorigin href="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/BrownLLMain-400-normal.woff') }}">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Estedad-Regular.woff2') }}">
-    <link rel="stylesheet" href="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/css/dependable-ui.themes.css') }}">
+    <link rel="preload" as="font" type="font/woff" crossorigin href="{{ GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/BrownLLMain-400-normal.woff') }}">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Estedad-Regular.woff2') }}">
+    <link rel="stylesheet" href="{{ GetAsset::url('numerimondes/website', 'app/resources/css/dependable-ui.themes.css') }}">
     <title>{{ $status }} — Numerimondes</title>
     <style>
-        @font-face { font-family: BrownLLMain; src: url('{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/BrownLLMain-400-normal.woff') }}') format('woff'); font-style:normal; font-weight:400; font-display:block; }
-        @font-face { font-family: Estedad; src: url('{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Estedad-Regular.woff2') }}') format('woff2'); font-style:normal; font-weight:400; font-display:swap; }
+        @font-face { font-family: BrownLLMain; src: url('{{ GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/BrownLLMain-400-normal.woff') }}') format('woff'); font-style:normal; font-weight:400; font-display:block; }
+        @font-face { font-family: Estedad; src: url('{{ GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Estedad-Regular.woff2') }}') format('woff2'); font-style:normal; font-weight:400; font-display:swap; }
         :root { --nm-studio-background:{{ $studioBackground }}; }
         * { box-sizing:border-box; }
         html,body { min-height:100%; margin:0; }

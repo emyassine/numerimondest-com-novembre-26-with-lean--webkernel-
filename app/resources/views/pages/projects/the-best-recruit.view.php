@@ -1,2 +1,5 @@
-@php $project = \App\Studio\Catalog\ProjectCatalog::find('the-best-recruit'); @endphp
+<?php
+use App\Studio\Catalog\ProjectCatalog;
+?>
+@php $project = ProjectCatalog::find('the-best-recruit'); @endphp
 <x-studio::project-detail :project="$project" />

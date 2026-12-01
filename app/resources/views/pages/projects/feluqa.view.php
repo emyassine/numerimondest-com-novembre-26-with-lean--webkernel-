@@ -1,5 +1,8 @@
+<?php
+use App\Studio\Catalog\ProjectCatalog;
+?>
 @php
-    $project = \App\Studio\Catalog\ProjectCatalog::find('feluqa');
+    $project = ProjectCatalog::find('feluqa');
 @endphp
 
 <x-studio::project-detail

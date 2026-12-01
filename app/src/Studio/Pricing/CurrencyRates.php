@@ -2,6 +2,7 @@
 
 namespace App\Studio\Pricing;
 
+use DateTimeImmutable;
 use RuntimeException;
 
 /** Reads and refreshes the public reference-rate snapshot used for display prices. */
@@ -231,7 +232,7 @@ final class CurrencyRates
 
     private static function isDate(string $date): bool
     {
-        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
 
         return $parsed !== false && $parsed->format('Y-m-d') === $date;
     }

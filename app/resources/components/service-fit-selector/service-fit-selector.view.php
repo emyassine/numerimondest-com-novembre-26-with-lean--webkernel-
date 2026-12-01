@@ -1,3 +1,6 @@
+<?php
+use Webkernel\Platform\Support\View\ComponentAttributeBag;
+?>
 @props([
     'industries' => [],
     'business_needs' => [],
@@ -17,12 +20,12 @@
     $otherIndustries = array_diff_key($industries, $featuredIndustries);
     $featuredNeeds = array_slice($business_needs, 0, 10, true);
     $otherNeeds = array_slice($business_needs, 10, null, true);
-    $industryGrid = (new \Webkernel\Platform\Support\View\ComponentAttributeBag())->grid([
+    $industryGrid = (new ComponentAttributeBag())->grid([
         'default' => 1,
         'sm' => 2,
         'lg' => 3,
     ])->style('gap: .75rem');
-    $expandedGrid = (new \Webkernel\Platform\Support\View\ComponentAttributeBag())->grid([
+    $expandedGrid = (new ComponentAttributeBag())->grid([
         'default' => 1,
         'sm' => 2,
         'lg' => 3,

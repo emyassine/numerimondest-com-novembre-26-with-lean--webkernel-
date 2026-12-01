@@ -1,3 +1,9 @@
+<?php
+use App\Studio\Presentation\ImagenPreloads;
+use InvalidArgumentException as PageWidthException;
+use Webkernel\I18n\I18nContext;
+use Webkernel\SimpleSite\Site\SiteRegistry;
+?>
 @props([
     'title' => 'Numerimondes — Ideas, Strategy, Execution',
     'description' => '',
@@ -10,7 +16,7 @@
 ])
 
 @php
-    $site = \Webkernel\SimpleSite\Site\SiteRegistry::forCurrentRequest();
+    $site = SiteRegistry::forCurrentRequest();
     $sitePrefix = rtrim((string) ($site['prefix'] ?? ''), '/');
     $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
     $requestPath = is_string($requestPath) ? $requestPath : '/';
@@ -22,11 +28,11 @@
     $siteBaseUrl = $site['canonical_url'] ?? config('app.url', '');
     $siteUrl = rtrim((string) $siteBaseUrl, '/').($sitePrefix === '' ? '' : '/'.trim($sitePrefix, '/'));
     $canonical = $siteUrl.$canonicalPath;
-    $locale = \Webkernel\I18n\I18nContext::get_locale();
+    $locale = I18nContext::get_locale();
     $locale = $locale !== '' ? $locale : (string) ($site['fallback_locale'] ?? 'en');
     $siteUi = is_array($site['ui'] ?? null) ? $site['ui'] : [];
     $pageContent = (string) $slot;
-    $preloadImages = \App\Studio\Presentation\ImagenPreloads::consume();
+    $preloadImages = ImagenPreloads::consume();
 
     $isUnboundedWidth = $page_width === null;
     $pageWidthStyle = '';
@@ -61,7 +67,7 @@
         }
 
         if ($desktopPageWidth === null || $tabletPageWidth === null || $mobilePageWidth === null) {
-            throw new \InvalidArgumentException('The page-width prop must be null, a CSS length, or a responsive array of supported CSS widths.');
+            throw new PageWidthException('The page-width prop must be null, a CSS length, or a responsive array of supported CSS widths.');
         }
 
         $pageWidthStyle = '--studio-page-width-desktop: '.$desktopPageWidth.'; --studio-page-width-tablet: '.$tabletPageWidth.'; --studio-page-width-mobile: '.$mobilePageWidth.';';

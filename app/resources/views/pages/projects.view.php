@@ -1,5 +1,8 @@
+<?php
+use App\Studio\Catalog\ProjectCatalog;
+?>
 @php
-    $projects = \App\Studio\Catalog\ProjectCatalog::initiatives();
+    $projects = ProjectCatalog::initiatives();
 @endphp
 
 <x-studio::page

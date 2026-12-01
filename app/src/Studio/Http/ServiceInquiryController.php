@@ -2,18 +2,22 @@
 
 namespace App\Studio\Http;
 
-use App\Studio\Catalog\ProjectCatalog;
-use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use App\Studio\Analytics\MarketFitAnalytics;
-use Numerimondes\Offerings\Catalog\Offering;
+use App\Studio\Catalog\ProjectCatalog;
 use App\Studio\Integration\Perfex\PerfexAccountSession;
 use App\Studio\Integration\Perfex\PerfexLeadGateway;
+use App\Studio\Pricing\CurrencyRates;
+use App\Studio\Shortlist\ServiceShortlist;
+use DateTimeImmutable;
+use DateTimeZone;
+use Numerimondes\Offerings\Catalog\Offering;
+use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Numerimondes\Offerings\Persistence\OfferingStore;
 use Numerimondes\Offerings\Persistence\QuoteStore;
-use App\Studio\Pricing\CurrencyRates;
 use Numerimondes\Offerings\Pricing\OfferingPriceResolver;
 use Numerimondes\Offerings\Pricing\QuoteSnapshot;
-use App\Studio\Shortlist\ServiceShortlist;
+use RuntimeException;
+use Throwable;
 use Webkernel\HttpFoundation\RedirectResponse;
 use Webkernel\Route\Request;
 use Webkernel\Session\Session;
@@ -199,7 +203,7 @@ final class ServiceInquiryController
                 $leadMessage[] = 'Offer quote reference: '.$quote->quoteId;
                 $leadMessage[] = 'Catalogue revision: '.$quote->catalogRevision;
                 $leadMessage[] = 'Pricing revision: '.$quote->pricingRevision;
-            } catch (\Throwable $error) {
+            } catch (Throwable $error) {
                 error_log('Service enquiry quote snapshot failed: '.$error->getMessage());
                 return self::returnToForm('pricing');
             }
@@ -278,7 +282,7 @@ final class ServiceInquiryController
     private static function createQuoteSnapshot(array $selectedServices, string $currency, ?float $salary, string $salaryCurrency, array $quantities): QuoteSnapshot
     {
         $catalogue = (new OfferingStore())->current('published');
-        if ($catalogue === null) throw new \RuntimeException('No published catalogue is available for quoting.');
+        if ($catalogue === null) throw new RuntimeException('No published catalogue is available for quoting.');
         $rateData = CurrencyRates::forPricing();
         $pricingRevision = hash('sha256', json_encode([
             'rates' => $rateData['rates'], 'dates' => $rateData['dates'],
@@ -311,7 +315,7 @@ final class ServiceInquiryController
             }
             $lines[] = $line;
         }
-        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         return new QuoteSnapshot(
             'q_'.bin2hex(random_bytes(16)), 'direct', (string)$catalogue['revision'], $pricingRevision,
             $currency, $lines, $now, $now->modify('+30 days'),

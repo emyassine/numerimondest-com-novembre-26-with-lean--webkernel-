@@ -2,6 +2,8 @@
 
 namespace App\Studio\Integration\Perfex;
 
+use JsonException;
+
 final class PerfexLeadGateway
 {
     /** @param array<string, string> $lead */
@@ -22,7 +24,7 @@ final class PerfexLeadGateway
 
         try {
             $body = json_encode($lead, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        } catch (\JsonException) {
+        } catch (JsonException) {
             return false;
         }
 

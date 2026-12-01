@@ -1,5 +1,8 @@
+<?php
+use App\Studio\Catalog\ProjectCatalog;
+?>
 @php
-    $project = \App\Studio\Catalog\ProjectCatalog::find('virtual-assistant-asia');
+    $project = ProjectCatalog::find('virtual-assistant-asia');
 @endphp
 
 <x-studio::project-detail

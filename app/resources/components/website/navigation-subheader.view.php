@@ -1,3 +1,6 @@
+<?php
+use function Webkernel\Platform\Support\is_slot_empty;
+?>
 <style>
     .studio-page-subheader {
         box-sizing: border-box;
@@ -43,7 +46,7 @@
     }
 </style>
 
-@if (! \Webkernel\Platform\Support\is_slot_empty($slot))
+@if (! is_slot_empty($slot))
     <nav class="studio-page-subheader" aria-label="Page navigation">
         {{ $slot }}
     </nav>

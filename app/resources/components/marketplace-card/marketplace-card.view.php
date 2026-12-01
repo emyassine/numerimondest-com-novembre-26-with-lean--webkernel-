@@ -1,3 +1,6 @@
+<?php
+use Webkernel\Utilities\Str;
+?>
 @props(['service' => [], 'card_class' => ''])
 @php
     $card_classes = implode(' ', array_filter([
@@ -5,7 +8,7 @@
         $service['class'] ?? '',
         $card_class,
     ]));
-    $engagement_slug = \Webkernel\Utilities\Str::slug($service['engagement'] ?? 'Project');
+    $engagement_slug = Str::slug($service['engagement'] ?? 'Project');
     $description = __t($service['summary'] ?? $service['description'] ?? []);
     $is_priced = ! empty($service['price_display']) ? 'true' : 'false';
     $search_text = mb_strtolower(implode(' ', array_filter([

@@ -1,3 +1,8 @@
+<?php
+use App\Studio\Shortlist\ServiceShortlist;
+use Webkernel\Getters\GetAsset;
+use Webkernel\I18n\I18nContext;
+?>
 @props([
     'title' => 'Numerimondes — Ideas, Strategy, Execution',
     'description' => '',
@@ -9,7 +14,7 @@
     'preload_images' => [],
 ])
 @php
-    \Webkernel\I18n\I18nContext::set_locale($locale);
+    I18nContext::set_locale($locale);
     $studioConfig = config('nm-studio', []);
     $currencyConfig = is_array($studioConfig['currencies'] ?? null) ? $studioConfig['currencies'] : [];
     $currencyOptions = is_array($currencyConfig['options'] ?? null) ? $currencyConfig['options'] : [];
@@ -21,7 +26,7 @@
     if (! isset($currencyOptions[$currency])) {
         $currency = (string) array_key_first($currencyOptions);
     }
-    $shortlistCount = count(\App\Studio\Shortlist\ServiceShortlist::all());
+    $shortlistCount = count(ServiceShortlist::all());
     $studioStylesheetPatterns = config('dependable-ui.stylesheets', []);
     $loadWebkernelPlatformTheme = (bool) config('dependable-ui.webkernel_platform_theme', false);
     $preventMobileZoom = (bool) config('dependable-ui.prevent_mobile_zoom', false);
@@ -79,19 +84,19 @@
       @php
           $fontAssets = [
               'brown' => [
-                  'href' => \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/BrownLLMain-400-normal.woff'),
+                  'href' => GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/BrownLLMain-400-normal.woff'),
                   'type' => 'font/woff',
               ],
               'estedad' => [
-                  'href' => \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Estedad-Regular.woff2'),
+                  'href' => GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Estedad-Regular.woff2'),
                   'type' => 'font/woff2',
               ],
               'romie_italic' => [
-                  'href' => \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Romie-MediumItalic.woff2'),
+                  'href' => GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Romie-MediumItalic.woff2'),
                   'type' => 'font/woff2',
               ],
               'romie' => [
-                  'href' => \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Romie-Medium.woff2'),
+                  'href' => GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Romie-Medium.woff2'),
                   'type' => 'font/woff2',
               ],
           ];
@@ -103,15 +108,15 @@
       <link rel="canonical" href="{{ $canonical }}">
       @php
           $stylesheets = [
-              \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.css'),
-              \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/css/dependable-ui.themes.css'),
-              \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/css/numerimondes-silky.css'),
+              GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.css'),
+              GetAsset::url('numerimondes/website', 'app/resources/css/dependable-ui.themes.css'),
+              GetAsset::url('numerimondes/website', 'app/resources/css/numerimondes-silky.css'),
           ];
           foreach ($studioStylesheets as $studioStylesheet) {
-              $stylesheets[] = \Webkernel\Getters\GetAsset::url('numerimondes/website', $studioStylesheet);
+              $stylesheets[] = GetAsset::url('numerimondes/website', $studioStylesheet);
           }
           if ($loadWebkernelPlatformTheme) {
-              $stylesheets[] = \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/webkernel/platform/theme.css');
+              $stylesheets[] = GetAsset::url('numerimondes/website', 'app/resources/assets/webkernel/platform/theme.css');
           }
           $stylesheets = array_values(array_unique($stylesheets));
       @endphp
@@ -141,12 +146,12 @@
       <x-slot name="subheader">{{ $subheader ?? '' }}</x-slot>
       {{ $slot }}
   </x-studio::website.navigation>
-  <script defer src="{{ \Webkernel\Getters\GetAsset::url('webkernel/platform-support', 'dist/index.js') }}"></script>
-  <script defer src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/js/alpine.js') }}"></script>
-  <script defer src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.js') }}"></script>
-  <script defer src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/js/dependable-ui.themes.js') }}"></script>
-  <script defer src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/js/shortlist.js') }}"></script>
-  <script defer src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/js/pwa.js') }}"></script>
+  <script defer src="{{ GetAsset::url('webkernel/platform-support', 'dist/index.js') }}"></script>
+  <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/alpine.js') }}"></script>
+  <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.js') }}"></script>
+  <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/dependable-ui.themes.js') }}"></script>
+  <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/shortlist.js') }}"></script>
+  <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/pwa.js') }}"></script>
   @if ($forceLightMode)
       <script>
           const publicThemeRoot = document.documentElement;

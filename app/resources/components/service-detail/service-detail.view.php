@@ -1,13 +1,17 @@
+<?php
+use App\Studio\Analytics\MarketFitAnalytics;
+use App\Studio\Presentation\ImagenPreloads;
+?>
 @props([
     'service' => [],
     'relatedServices' => [],
 ])
 
 @php
-    \App\Studio\Analytics\MarketFitAnalytics::recordEvent('detail_open');
+    MarketFitAnalytics::recordEvent('detail_open');
     $imageSource = $service['image'] ?? '';
     if (is_string($imageSource) && $imageSource !== '') {
-        \App\Studio\Presentation\ImagenPreloads::register($imageSource);
+        ImagenPreloads::register($imageSource);
     }
     $imagePath = base_path('app/resources/views/pages/'.($service['image_source'] ?? ''));
     $imageDimensions = is_file($imagePath) ? @getimagesize($imagePath) : false;

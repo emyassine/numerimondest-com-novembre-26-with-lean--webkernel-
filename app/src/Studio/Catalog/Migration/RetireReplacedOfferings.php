@@ -3,6 +3,7 @@
 namespace App\Studio\Catalog\Migration;
 
 use Numerimondes\Offerings\Persistence\OfferingStore;
+use RuntimeException;
 
 /** One-time data migration for offers explicitly replaced by the unified mandate catalogue. */
 final class RetireReplacedOfferings
@@ -20,7 +21,7 @@ final class RetireReplacedOfferings
         if ($published === null) return null;
         $draft = $store->current('draft');
         if ($draft !== null && $draft['catalogue'] !== $published['catalogue']) {
-            throw new \RuntimeException('Publish or discard the divergent draft before running this data migration.');
+            throw new RuntimeException('Publish or discard the divergent draft before running this data migration.');
         }
         $catalogue = self::retire($published['catalogue']);
         if ($catalogue === $published['catalogue']) return null;
@@ -32,7 +33,7 @@ final class RetireReplacedOfferings
     public static function retire(array $catalogue): array
     {
         $retired = array_fill_keys(self::RETIRED_IDS, true);
-        if (!is_array($catalogue['offerings'] ?? null)) throw new \RuntimeException('Published offering catalogue is malformed.');
+        if (!is_array($catalogue['offerings'] ?? null)) throw new RuntimeException('Published offering catalogue is malformed.');
         foreach ($catalogue['offerings'] as &$offering) {
             if (isset($retired[$offering['id'] ?? '']) && (($offering['active'] ?? true) !== false || ($offering['visibility'] ?? '') !== 'hidden')) {
                 $offering['active'] = false;

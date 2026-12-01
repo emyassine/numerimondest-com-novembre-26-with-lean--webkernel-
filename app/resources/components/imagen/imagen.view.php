@@ -1,3 +1,6 @@
+<?php
+use App\Studio\Presentation\ImagenPreloads;
+?>
 @props([
     'images' => [],
     'alt' => '',
@@ -29,7 +32,7 @@
         : 'imagen-'.substr(sha1(json_encode(array_column($normalizedImages, 'src')) ?: ''), 0, 12);
     $rotationInterval = max(1000, (int) $interval);
     if ($priority && isset($normalizedImages[0]['src'])) {
-        \App\Studio\Presentation\ImagenPreloads::register($normalizedImages[0]['src']);
+        ImagenPreloads::register($normalizedImages[0]['src']);
     }
 @endphp
 

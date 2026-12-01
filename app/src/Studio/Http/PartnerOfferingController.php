@@ -4,13 +4,17 @@ namespace App\Studio\Http;
 
 use App\Studio\Partners\PartnerAccess;
 use App\Studio\Partners\PartnerSettlementPolicy;
+use App\Studio\Pricing\CurrencyRates;
+use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
+use Numerimondes\Offerings\Catalog\Offering;
 use Numerimondes\Offerings\Persistence\OfferingStore;
 use Numerimondes\Offerings\Persistence\QuoteStore;
-use Numerimondes\Offerings\Catalog\Offering;
-use App\Studio\Pricing\CurrencyRates;
 use Numerimondes\Offerings\Pricing\OfferingPriceResolver;
 use Numerimondes\Offerings\Pricing\PartnerPriceRule;
 use Numerimondes\Offerings\Pricing\QuoteSnapshot;
+use Throwable;
 use Webkernel\HttpFoundation\JsonResponse;
 use Webkernel\HttpFoundation\Response;
 use Webkernel\Route\Request;
@@ -174,7 +178,7 @@ final class PartnerOfferingController
         $rows = [];
         foreach ($published['catalogue']['offerings'] ?? [] as $row) if (is_array($row) && is_string($row['id'] ?? null)) $rows[$row['id']] = $row;
         $allowed = array_fill_keys($partner['offering_ids'] ?? [], true);
-        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $rateData = CurrencyRates::forPricing();
         $basisValues = is_array($input['basis_values'] ?? null) ? $input['basis_values'] : [];
         $basisCurrencies = [];
@@ -212,12 +216,12 @@ final class PartnerOfferingController
                 $resolver = new OfferingPriceResolver();
                 $prices = $resolver->resolve(Offering::fromArray($row), $currency, $rule, $now, $basisValues, $basisCurrencies, $rateData['rates'], $quantity);
                 $madPrices = $resolver->resolve(Offering::fromArray($row), 'MAD', $rule, $now, $basisValues, $basisCurrencies, $rateData['rates'], $quantity);
-            } catch (\InvalidArgumentException $error) {
+            } catch (InvalidArgumentException $error) {
                 if ($quantity > 1 && !array_filter($row['prices'] ?? [], static fn ($price): bool => is_array($price) && is_string($price['unit'] ?? null))) {
                     return new JsonResponse(['error' => 'quantity_not_supported', 'offering_id' => $id], 422);
                 }
                 return new JsonResponse(['error' => 'invalid_pricing_request'], 422);
-            } catch (\Throwable) { return new JsonResponse(['error' => 'invalid_pricing_request'], 422); }
+            } catch (Throwable) { return new JsonResponse(['error' => 'invalid_pricing_request'], 422); }
             $publicPrices = array_map(static fn (array $price): array => array_intersect_key($price, array_flip(['id', 'billing', 'currency', 'amount', 'unit_amount', 'quantity', 'unit', 'minimum', 'maximum', 'percentage', 'basis', 'label'])), $prices);
             $units = array_values(array_unique(array_filter(array_column($prices, 'unit'))));
             $line = ['offering_id' => $id, 'name' => $row['name'] ?? [], 'quantity' => $quantity, 'unit' => $units[0] ?? null, 'prices' => $publicPrices];
@@ -246,7 +250,7 @@ final class PartnerOfferingController
         $created = $now;
         $quote = new QuoteSnapshot(bin2hex(random_bytes(16)), $partner['id'], (string) $published['revision'], $pricingRevision, $currency, $lines, $created, $created->modify('+30 days'));
         try { ($quotes ?? new QuoteStore())->save($quote, $settlements); }
-        catch (\Throwable) { return new JsonResponse(['error' => 'quote_unavailable'], 503); }
+        catch (Throwable) { return new JsonResponse(['error' => 'quote_unavailable'], 503); }
         return new JsonResponse($quote->toArray(), 201, ['Cache-Control' => 'no-store', 'Vary' => 'Authorization, Origin']);
     }
 }

@@ -2,7 +2,10 @@
 
 namespace App\Studio\Partners;
 
+use App\Studio\Partners\PartnerSettlementPolicy;
+use InvalidArgumentException;
 use Numerimondes\Offerings\Pricing\PartnerPriceRule;
+use Throwable;
 
 /** Resolves a partner from a server-side bearer credential. */
 final class PartnerAccess
@@ -46,18 +49,18 @@ final class PartnerAccess
             try {
                 foreach ($partner['pricing_rules'] ?? [] as $offeringId => $pricingRule) {
                     if (!is_string($offeringId) || !in_array($offeringId, $partner['offering_ids'], true) || !is_array($pricingRule)) {
-                        throw new \InvalidArgumentException('Partner pricing rules must target explicitly allowed offerings.');
+                        throw new InvalidArgumentException('Partner pricing rules must target explicitly allowed offerings.');
                     }
                     PartnerPriceRule::fromArray($partner['id'], $offeringId, $pricingRule);
                 }
                 if (isset($partner['settlement_default'])) PartnerSettlementPolicy::validateRule($partner['settlement_default']);
                 foreach ($partner['settlement_rules'] ?? [] as $offeringId => $settlementRule) {
                     if (!is_string($offeringId) || !in_array($offeringId, $partner['offering_ids'], true) || !is_array($settlementRule)) {
-                        throw new \InvalidArgumentException('Partner settlement rules must target explicitly allowed offerings.');
+                        throw new InvalidArgumentException('Partner settlement rules must target explicitly allowed offerings.');
                     }
                     PartnerSettlementPolicy::validateRule($settlementRule);
                 }
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 continue;
             }
 

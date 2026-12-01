@@ -1,5 +1,8 @@
+<?php
+use App\Studio\Presentation\ServicesPageData;
+?>
 @php
-    $pageData = \App\Studio\Presentation\ServicesPageData::build($_GET, $_COOKIE);
+    $pageData = ServicesPageData::build($_GET, $_COOKIE);
     $mandateCount = $pageData['mandateCount'];
     $services = $pageData['services'];
     $servicesByPractice = $pageData['servicesByPractice'];

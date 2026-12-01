@@ -2,10 +2,11 @@
 
 namespace App\Studio\Presentation;
 
+use App\Studio\Presentation\ServiceFitFlow;
+use App\Studio\Pricing\CurrencyRates;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Numerimondes\Offerings\Catalog\Taxonomy\BusinessNeed;
 use Numerimondes\Offerings\Catalog\Taxonomy\Industry;
-use App\Studio\Pricing\CurrencyRates;
 use Webkernel\Platform\Support\View\ComponentAttributeBag;
 
 /** Builds the complete public services page view model from the published catalogue. */
