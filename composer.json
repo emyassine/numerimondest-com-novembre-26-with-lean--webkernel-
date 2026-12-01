@@ -41,6 +41,7 @@
     "numerimondes/offerings": "^1.0",
     "webkernel/commands": "^0.12.0",
     "webkernel/console": "^0.12.0",
+    "webkernel/database": "^0.12.0",
     "webkernel/platform-notifications": "^5.9.0",
     "webkernel/platform-support": "^5.9.0",
     "webkernel/simple-site": "^0.12.0"

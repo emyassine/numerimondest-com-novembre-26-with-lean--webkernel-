@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "08d30d7c97dffaf00f086996eb1c05dc",
+    "content-hash": "faf6fd8812d40704824da59d1e37f537",
     "packages": [
         {
             "name": "numerimondes/offerings",
@@ -1962,6 +1962,54 @@
                 "proprietary"
             ],
             "description": "PSR-11 dependency container for Webkernel.",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        },
+        {
+            "name": "webkernel/database",
+            "version": "0.12.0",
+            "dist": {
+                "type": "path",
+                "url": "webkernel/packages/database",
+                "reference": "ea72d9d0f2b9a5da3ddf34a3fa5b5f9986f9f441"
+            },
+            "require": {
+                "ext-pdo": "*",
+                "php": ">=8.5.12",
+                "webkernel/config": "self.version",
+                "webkernel/console": "self.version",
+                "webkernel/container": "^0.12.0",
+                "webkernel/http-security-csrf": "^0.12.0",
+                "webkernel/service-provider": "self.version",
+                "webkernel/utilities": "self.version"
+            },
+            "type": "library",
+            "extra": {
+                "webkernel": {
+                    "package-declaration": "Webkernel\\Database\\Providers\\DatabasePDeclaration",
+                    "$schema": "https://webkernelphp.com/schemas/webkernel/lifecycle/extra-webkernel.v1.json",
+                    "provider": "Webkernel\\Database\\Providers\\DatabaseProvider",
+                    "lifecycle": []
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Webkernel\\Database\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "El Moumen Yassine",
+                    "email": "yassine@numerimondes.com",
+                    "role": "Author"
+                }
+            ],
+            "description": "SQL connections, ClickHouse analytics access, and database migrations for Webkernel.",
             "transport-options": {
                 "symlink": false,
                 "relative": true

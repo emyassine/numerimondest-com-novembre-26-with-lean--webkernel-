@@ -296,17 +296,66 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
     />
 </header>
 
-<x-studio::website.navigation-subheader>{{ $subheader ?? '' }}</x-studio::website.navigation-subheader>
+<x-studio::website.navigation-subheader>
+  {{ $subheader ?? '' }}
+</x-studio::website.navigation-subheader>
 
 <div id="main">{{ $slot }}</div>
 
-<footer class="nm-footer" id="contact" style="margin-top:5rem;">
-    <span class="nm-footer-copy" style="margin-bottom:0rem;">
-        © {{ $studio_config['company']['name'] }} · {{ $studio_config['company']['location'] }} — Page Load took {{ number_format(request_time(), 2, ',', ' ') . ' ms' }}
-    </span>
-    <div class="nm-footer-links">
-        @foreach ($nav_items['footer'] as $item)
-            <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
-        @endforeach
-    </div>
-</footer>
+<div>
+  <footer class="nm-footer" id="contact" style="margin-top:5rem;">
+      <span class="nm-footer-copy" style="margin-bottom:0rem;">
+          (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: {{ number_format(request_time(), 2, ',', ' ') . ' ms' }} - Full Request Time: <span id="request-time">measuring...</span>
+          </span>
+      </span>
+      <div class="nm-footer-links">
+          @foreach ($nav_items['footer'] as $item)
+              <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
+          @endforeach
+      </div>
+  </footer>
+
+  <script>
+      async function fetchWithTiming(url, options = {}) {
+          const start = performance.now();
+          const response = await fetch(url, options);
+
+          if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+          }
+
+          const raw = await response.text();
+          let data = raw;
+
+          try {
+              data = JSON.parse(raw);
+          } catch (_err) {
+              // Keep raw text when response body is HTML or plain text.
+          }
+
+          const durationMs = (performance.now() - start).toFixed(2).replace('.', ',');
+          const target = document.getElementById('request-time');
+
+          if (target) {
+              target.textContent = `${durationMs} ms`;
+          }
+
+          return data;
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+          fetchWithTiming(window.location.href, {
+              cache: 'no-store',
+              headers: {
+                  'X-Requested-With': 'XMLHttpRequest',
+              },
+          }).catch((err) => {
+              const target = document.getElementById('request-time');
+              if (target) {
+                  target.textContent = 'error';
+              }
+              console.error(err);
+          });
+      });
+  </script>
+</div>
