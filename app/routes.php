@@ -10,10 +10,6 @@ use Webkernel\Route\Route;
 $api_version = (int) 1;
 
 /*------------------------------------------*
-// PWA
-/*------------------------------------------*/
-
-/*------------------------------------------*
 // Service Inquiry, Shortlist & Recommendations
 /*------------------------------------------*/
 Route::post('/service-inquiry/select', [ServiceInquiryController::class, 'select']);
