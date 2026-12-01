@@ -9,6 +9,12 @@
     'servicesByPractice',
 ])
 
+<style>
+.nm-fit__result-note { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font-size: .9rem; line-height: 1.5; }
+.nm-page .nm-fit__result-title { margin: 1.25rem 0 .65rem; font: 500 1.1rem/1.35 var(--nm-body); letter-spacing: 0; text-transform: none; }
+.nm-fit__result > p:last-child { margin: .75rem 0 0; }
+</style>
+
 <h3 class="nm-fit__result-title">Mandates for your brief</h3>
 <p class="nm-fit__result-note" data-nm-result-note></p>
 <div class="nm-marketplace-layout" id="nm-services-catalogue" hidden>
