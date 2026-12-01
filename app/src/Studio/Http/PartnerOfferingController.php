@@ -3,7 +3,6 @@
 namespace App\Studio\Http;
 
 use App\Studio\Partners\PartnerAccess;
-use App\Studio\Partners\PartnerSettlementPolicy;
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -13,6 +12,7 @@ use Numerimondes\Offerings\Persistence\OfferingStore;
 use Numerimondes\Offerings\Persistence\QuoteStore;
 use Numerimondes\Offerings\Pricing\OfferingPriceResolver;
 use Numerimondes\Offerings\Pricing\PartnerPriceRule;
+use Numerimondes\Offerings\Pricing\PartnerSettlementPolicy;
 use Numerimondes\Offerings\Pricing\QuoteSnapshot;
 use Throwable;
 use Webkernel\HttpFoundation\JsonResponse;

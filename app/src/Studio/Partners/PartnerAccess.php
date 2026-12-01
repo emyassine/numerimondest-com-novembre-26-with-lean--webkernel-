@@ -2,8 +2,8 @@
 
 namespace App\Studio\Partners;
 
-use App\Studio\Partners\PartnerSettlementPolicy;
 use InvalidArgumentException;
+use Numerimondes\Offerings\Pricing\PartnerSettlementPolicy;
 use Numerimondes\Offerings\Pricing\PartnerPriceRule;
 use Throwable;
 

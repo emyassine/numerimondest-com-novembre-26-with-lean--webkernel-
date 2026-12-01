@@ -3,6 +3,7 @@
 namespace App\Studio\Site;
 
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
+use Numerimondes\Offerings\Catalog\OfferingAvailability;
 use Webkernel\SimpleSite\Site\PageProvider;
 
 final class ServiceMandatePageProvider implements PageProvider
@@ -10,6 +11,7 @@ final class ServiceMandatePageProvider implements PageProvider
     public static function pages(array $site): array
     {
         $offerings = OfferingCatalog::all();
+        $models = self::models($offerings);
         $namespace = trim((string) ($site['view_namespace'] ?? ''), ':');
         $prefix = trim((string) ($site['view_prefix'] ?? 'pages'), '.');
         $view = ($namespace !== '' ? $namespace.'::' : '')
@@ -18,7 +20,7 @@ final class ServiceMandatePageProvider implements PageProvider
         $pages = [];
 
         foreach ($offerings as $slug => $offering) {
-            if (! self::isRoutable($slug, $offering, $offerings)) {
+            if (! OfferingAvailability::hasPublicDetail($slug, $models)) {
                 continue;
             }
             $name = self::text($offering['name'] ?? [], (string) $slug);
@@ -48,8 +50,9 @@ final class ServiceMandatePageProvider implements PageProvider
         }
 
         $offerings = OfferingCatalog::all();
+        $models = self::models($offerings);
         $offering = $offerings[$slug] ?? null;
-        if (! is_array($offering) || ! self::isRoutable($slug, $offering, $offerings)) {
+        if (! is_array($offering) || ! OfferingAvailability::hasPublicDetail($slug, $models)) {
             return null;
         }
         $data = self::detailData($slug, $offering, $offerings);
@@ -60,32 +63,10 @@ final class ServiceMandatePageProvider implements PageProvider
         return ['props' => $data];
     }
 
-    /** @param array<string, mixed> $offering @param array<string, array<string, mixed>> $offerings */
-    private static function isRoutable(string $slug, array $offering, array $offerings): bool
+    /** @param array<string,array<string,mixed>> $offerings @return array<string,\Numerimondes\Offerings\Catalog\Offering> */
+    private static function models(array $offerings): array
     {
-        if (($offering['active'] ?? false) !== true) {
-            return false;
-        }
-        if (($offering['visibility'] ?? 'catalog') === 'catalog') {
-            return true;
-        }
-
-        foreach ($offerings as $parent) {
-            if (($parent['active'] ?? false) !== true || ($parent['visibility'] ?? 'catalog') !== 'catalog') {
-                continue;
-            }
-            foreach ($parent['relations'] ?? [] as $relation) {
-                if (is_array($relation)
-                    && ($relation['offering_id'] ?? null) === $slug
-                    && in_array($relation['type'] ?? null, ['complementary', 'maintenance', 'follow_up'], true)
-                    && ($relation['visibility'] ?? '') === 'detail_only'
-                ) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return array_map(OfferingCatalog::modelFromArray(...), $offerings);
     }
 
     /** @param array<string, mixed> $offering @param array<string, array<string, mixed>> $offerings */

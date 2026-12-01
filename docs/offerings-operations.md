@@ -36,3 +36,9 @@ Restrict backup permissions and copy them to the organization's encrypted backup
 ## Indicative currency rates
 
 Schedule `php scripts/refresh-currency-rates.php` once daily from the HestiaCP cron interface. The task downloads the supported MAD reference quotes and atomically replaces `storage/private/pricing/currency-rates.json`; failed refreshes leave the last valid snapshot and configured fallback rates intact. The page keeps the indicative-rate disclaimer and reports the source date.
+# Shared package boundary
+
+`numerimondes/offerings` owns the catalogue model, taxonomy and questionnaire validation, recommendation scoring, public visibility rules, price resolution, quote snapshots, partner pricing rules, and partner settlement calculations. The website and Perfex depend on this same Composer package.
+
+`app/src/Studio` owns website adapters: HTTP request and response handling, authentication against the site's partner registry, session and cookie state, telemetry storage, page discovery, currency selection, and view data composition. These adapters call the package for catalogue decisions and calculations; they do not define those rules a second time.
+
