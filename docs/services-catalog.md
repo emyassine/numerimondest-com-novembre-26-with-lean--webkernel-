@@ -14,6 +14,6 @@ The service selector reads published taxonomy and questionnaire data. Selector a
 
 - Confirm extension amounts before commercial use.
 - Confirm partner-specific price overrides and settlement shares before enabling a partner registry entry.
-- Enable currency refresh in the production site's Simple Site config, then schedule `./platform simple-site:currencies-refresh` in HestiaCP or configure URL cron to call `GET /cron`.
+- Enable currency refresh in the production site's Simple Site config, then schedule `./platform simple-site:currencies-refresh` in HestiaCP or configure an HTTP cron caller to `POST /cron`.
 - Configure the production Perfex lead-hook URL and secret in PHP-FPM before accepting live service inquiries.
 - Run a representative production partner integration after partner credentials and allowed offering IDs are provisioned.

@@ -9,6 +9,7 @@ namespace Webkernel\View;
 
 use function Webkernel\Utilities\enum_value;
 
+use Webkernel\Utilities\Str;
 use \Webkernel\Utilities\Contracts\Arrayable;
 use \Webkernel\Utilities\Contracts\Htmlable;
 use \Webkernel\Utilities\Contracts\Jsonable;

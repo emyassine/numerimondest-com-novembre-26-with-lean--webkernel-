@@ -3,21 +3,26 @@
 namespace Webkernel\SimpleSite\Http;
 
 use Throwable;
-use Webkernel\HttpFoundation\JsonResponse;
+use Webkernel\HttpFoundation\RedirectResponse;
 use Webkernel\SimpleSite\Console\CurrencyRatesRefreshCommand;
 use Webkernel\SimpleSite\Site\SiteRegistry;
 
 final class CurrencyRatesCronController
 {
-    public static function run(): JsonResponse
+    public static function run(): RedirectResponse
     {
-        try {
-            $siteId = SiteRegistry::currentId();
-            $result = app()->make(CurrencyRatesRefreshCommand::class)->refreshSite($siteId);
+        $siteId = SiteRegistry::currentId();
+        $site = SiteRegistry::byId($siteId);
+        $prefix = rtrim((string) ($site['prefix'] ?? ''), '/');
+        $home = ($prefix === '' ? '' : $prefix).'/';
 
-            return new JsonResponse(['success' => true, 'result' => $result]);
+        try {
+            $result = app()->make(CurrencyRatesRefreshCommand::class)->refreshSite($siteId);
+            $target = $home.'?currency_refresh='.rawurlencode($result);
         } catch (Throwable) {
-            return new JsonResponse(['success' => false], 503);
+            $target = $home.'?currency_refresh=failed';
         }
+
+        return new RedirectResponse($target, 303);
     }
 }

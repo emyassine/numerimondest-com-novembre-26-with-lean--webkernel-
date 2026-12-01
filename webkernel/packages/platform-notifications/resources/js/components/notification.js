@@ -202,7 +202,8 @@ export default function notificationComponent({ notification }) {
         configureAnimations() {
             // Inline notifications, such as those in the database
             // notifications modal, are removed instantly, without animation.
-            if (this.$el.classList.contains('fi-inline')) {
+            // Public Simple Site pages render native notifications without Livewire.
+            if (this.$el.classList.contains('fi-inline') || !window.Livewire?.interceptMessage) {
                 return
             }
 

@@ -412,7 +412,7 @@ class Notification extends ViewComponent implements Arrayable, HasEmbeddedView
                     <div class="fi-no-notification-text">
                         <?php if ($hasTitle) { ?>
                             <h3 class="fi-no-notification-title">
-                                <?= str($title)->sanitizeHtml() ?>
+                                <?= e($title) ?>
                             </h3>
                         <?php } ?>
 
@@ -424,7 +424,7 @@ class Notification extends ViewComponent implements Arrayable, HasEmbeddedView
 
                         <?php if ($hasBody) { ?>
                             <div class="fi-no-notification-body">
-                                <?= str($body)->sanitizeHtml() ?>
+                                <?= e($body) ?>
                             </div>
                         <?php } ?>
                     </div>

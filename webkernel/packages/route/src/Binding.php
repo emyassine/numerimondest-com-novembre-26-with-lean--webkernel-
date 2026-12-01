@@ -110,6 +110,15 @@ final class Binding
         return $this;
     }
 
+    /** Mark a machine-to-machine route as exempt from browser CSRF tokens. */
+    public function withoutCsrf(): self
+    {
+        $this->attributes['_csrf_exempt'] = true;
+        $this->router->invalidate();
+
+        return $this;
+    }
+
     public function fallback(): self
     {
         $this->attributes['_fallback'] = true;

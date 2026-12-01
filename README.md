@@ -37,7 +37,7 @@ For cron, use a deployment-specific absolute project path, for example:
 0 2 * * * cd /path/to/numerimondes && ./platform simple-site:currencies-refresh >> storage/private/fx-rates.log 2>&1
 ```
 
-Hosting providers that can only call a URL may request `GET /cron` on an opted-in site. It invokes the same Simple Site command for that site; overlapping or too-frequent requests are skipped. The endpoint returns a generic result and exposes no provider response or currency data.
+Hosting providers can request `/cron` with `GET` or `POST` on an opted-in site. Both methods run the same Simple Site command and respond with a `303` redirect to the site's home page; the page turns the command result into a Webkernel notification. Overlapping and too-frequent attempts are skipped.
 
 The refresh leaves the existing snapshot untouched if the provider is
 unavailable. Currencies not supplied by the provider keep their last known

@@ -4,5 +4,5 @@ return [
     'components' => [
         'webkernel-platform-notifications' => [__DIR__.'/../resources/views/components'],
     ],
-    'public_assets' => [__DIR__.'/../resources/js'],
+    'public_assets' => [__DIR__.'/../dist'],
 ];

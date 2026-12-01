@@ -14,6 +14,7 @@
   use App\Studio\Shortlist\ServiceShortlist;
   use Webkernel\Getters\GetAsset;
   use Webkernel\I18n\I18nContext;
+  use Webkernel\Platform\Notifications\Notification;
 
     I18nContext::set_locale($locale);
     $studioConfig = config('nm-studio', []);
@@ -54,6 +55,24 @@
     }
     $sitePrefix = rtrim($site_prefix, '/');
     $requestPath = is_string($request_path) && $request_path !== '' ? $request_path : '/';
+    $currencyRefreshNotice = is_string($_GET['currency_refresh'] ?? null) ? $_GET['currency_refresh'] : '';
+    $currencyRefreshMessages = [
+        'refreshed' => ['Reference currency rates refreshed', 'The latest reference rates are ready to use.', 'success'],
+        'cooldown' => ['Currency rates refresh skipped', 'Rates were refreshed recently. The configured refresh window is still active.', 'info'],
+        'locked' => ['Currency rates refresh skipped', 'Another refresh is already running.', 'info'],
+        'disabled' => ['Currency rates refresh unavailable', 'Currency refresh is not enabled for this site.', 'warning'],
+        'failed' => ['Currency rates refresh failed', 'The existing reference rates remain in use.', 'danger'],
+    ];
+    $currencyRefreshNotificationHtml = '';
+    if (isset($currencyRefreshMessages[$currencyRefreshNotice])) {
+        [$noticeTitle, $noticeBody, $noticeStatus] = $currencyRefreshMessages[$currencyRefreshNotice];
+        $currencyRefreshNotificationHtml = Notification::make('currency-rates-refresh')
+            ->title($noticeTitle)
+            ->body($noticeBody)
+            ->status($noticeStatus)
+            ->duration(8000)
+            ->toEmbeddedHtml();
+    }
     $home = $sitePrefix.'/';
     $isServicesIndex = trim($page_path, '/') === 'services';
     $headerContrast = ($site_ui['header']['contrast'] ?? 'sections') === 'sections';
@@ -138,6 +157,13 @@
       </style>
   </head>
   <body>
+  @if ($currencyRefreshNotificationHtml !== '')
+      <div class="fi-no fi-align-end fi-vertical-align-top" role="status" aria-atomic="false">
+          @php echo $currencyRefreshNotificationHtml; @endphp
+      </div>
+      <script defer src="{{ GetAsset::url('webkernel/platform-notifications', 'dist/index.js') }}"></script>
+      <script>const refreshUrl = new URL(window.location.href); refreshUrl.searchParams.delete('currency_refresh'); history.replaceState(null, '', refreshUrl);</script>
+  @endif
   <a class="nm-skip" href="#main">Skip to content</a>
   <x-studio::website.navigation
       :site-prefix="$sitePrefix"

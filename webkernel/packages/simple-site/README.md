@@ -37,4 +37,4 @@ Sites opt in through their `simple-site.sites` entry:
 ],
 ```
 
-Simple Site provides `./platform simple-site:currencies-refresh` and registers `GET /cron` under each opted-in site's prefix. The route invokes the same command operation for that site. A filesystem lock prevents overlapping refreshes, and the configured interval throttles failed attempts as well as successful ones. The endpoint returns a generic result without provider responses or rate data.
+Simple Site provides `./platform simple-site:currencies-refresh` and registers `GET` and `POST /cron` under each opted-in site's prefix. Both routes invoke the same command operation for that site and respond with a `303` redirect to the site's home page with a bounded result code. The POST route is exempt from browser CSRF tokens for machine callers. A filesystem lock prevents overlapping refreshes, and the configured interval throttles failed attempts as well as successful ones. The site can turn the result code into its own UI notification without exposing provider responses or rate data.

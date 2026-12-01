@@ -34,6 +34,6 @@ Updated 2026-11-24. “Verified” means exercised by the named test or actual l
 1. Back up the production database. On first installation, restore the approved SQLite publication, then run `./platform migrate:run`. Deployments run pending migrations before activating the new site artifact; do not overwrite the persistent production database during code sync.
 2. In Perfex, activate the Numerimondes Offerings module and grant staff capabilities. Ensure the Perfex PHP-FPM process can read `storage/databases/offerings.sqlite` and write the containing directory; no separate admin credentials are needed. Copy `config/partners.example.php` to local `config/partners.php` only when registering an actual partner.
 3. Configure `PERFEX_CONNECT_LEAD_HOOK_URL` and `PERFEX_CONNECT_LEAD_HOOK_TOKEN` in PHP-FPM.
-4. Enable `currency_refresh` on the site and schedule `./platform simple-site:currencies-refresh` daily in HestiaCP, or configure URL cron to call that site's `GET /cron` route.
+4. Enable `currency_refresh` on the site and schedule `./platform simple-site:currencies-refresh` daily in HestiaCP, or configure HTTP cron to `POST` to that site's `/cron` route.
 5. Before enabling a partner, approve its customer-price and internal-settlement rules, credentials, authorized offering IDs and domains; then verify that partner’s production storefront.
 6. Run Lighthouse against an available Chromium/production environment and record all four mobile scores before claiming A6 complete.

@@ -140,7 +140,13 @@ final class Http
         I18nContext::flush();
         $mark_phase('services');
 
-        if (! Csrf::protectRequest()) {
+        $csrfExempt = false;
+        if (! in_array(strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')), ['GET', 'HEAD', 'OPTIONS'], true)) {
+            $matchedRoute = Route::matchRequest(Request::capture());
+            $csrfExempt = $matchedRoute?->attribute('_csrf_exempt') === true;
+        }
+
+        if (! $csrfExempt && ! Csrf::protectRequest()) {
             http_response_code(419);
             $publish_timings();
             echo ErrorPages::render(419);

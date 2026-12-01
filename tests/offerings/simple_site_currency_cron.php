@@ -30,8 +30,11 @@ if (!str_contains($run('--help'), 'simple-site:currencies-refresh')) {
     throw new RuntimeException('Simple Site did not register its generic currency refresh command.');
 }
 $routes = $run('route:list');
-if (!str_contains($routes, 'GET|HEAD  /cron') || !str_contains($routes, 'Webkernel\\SimpleSite\\Http\\CurrencyRatesCronController@run')) {
-    throw new RuntimeException('Simple Site did not register the opted-in site cron route.');
+if (!str_contains($routes, 'GET|HEAD  /cron')
+    || !str_contains($routes, 'POST      /cron')
+    || !str_contains($routes, 'Webkernel\\SimpleSite\\Http\\CurrencyRatesCronController@run')
+) {
+    throw new RuntimeException('Simple Site did not register the opted-in GET and POST cron routes.');
 }
 
 echo "Simple Site currency refresh command, opt-in and cron route passed.\n";

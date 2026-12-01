@@ -2,6 +2,12 @@
 
 use App\Studio\Presentation\DependableUiTheme;
 
+$studioComponentDirectories = array_merge(
+    glob(base_path('app/resources/components-site/*'), GLOB_ONLYDIR) ?: [],
+    glob(base_path('app/resources/components/*'), GLOB_ONLYDIR) ?: [],
+    [base_path('app/resources/components-site'), base_path('app/resources/components')],
+);
+
 return [
     'boot' => [
         'dependable-ui-platform-colors' => [DependableUiTheme::class, 'registerPlatformColors'],
@@ -13,7 +19,7 @@ return [
         'studio' => ['app/resources/views'],
     ],
     'components' => [
-        'studio' => ['app/resources/components-site', 'app/resources/components'],
+        'studio' => $studioComponentDirectories,
     ],
     'public_assets' => [
         'numerimondes/website' => [

@@ -51,6 +51,7 @@ foreach ($sites as $siteKey => $site) {
     $currencyRefresh = $site['currency_refresh'] ?? null;
     if (is_array($currencyRefresh) && ($currencyRefresh['enabled'] ?? false) === true) {
         Route::get($routePath('cron'), [CurrencyRatesCronController::class, 'run']);
+        Route::post($routePath('cron'), [CurrencyRatesCronController::class, 'run'])->withoutCsrf();
     }
     if ($routeBase !== '') {
         Route::get($routePath('sitemap.xml'), [SiteController::class, 'sitemap']);

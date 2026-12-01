@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "faf6fd8812d40704824da59d1e37f537",
+    "content-hash": "db40b42288614fe67e5b7a07e09f41ec",
     "packages": [
         {
             "name": "numerimondes/offerings",
@@ -1762,7 +1762,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/change-watcher",
-                "reference": "08438176fd05567b9f3a5782bdd49a04e0cd1324"
+                "reference": "ef03404ac264a91da999f93882187326436ffd9c"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -1796,7 +1796,7 @@
             ],
             "description": "Portable filesystem dependency tracking and atomic publication of compiled caches.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -1806,7 +1806,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/commands",
-                "reference": "f09c69db611c61754208389b751c262a4b849ab7"
+                "reference": "f859887ba068ebbc424fca14a52e8a480c93bb2a"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -1828,7 +1828,7 @@
             ],
             "description": "Console commands for Webkernel sites.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -1838,7 +1838,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/config",
-                "reference": "8d29621fdce0e9503754f4c5ad84d499296438d9"
+                "reference": "457e76a32421f3cd4979a48c76642078e02cd70d"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -1876,7 +1876,7 @@
             ],
             "description": "Compiled application configuration for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -1886,7 +1886,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/console",
-                "reference": "bd18d382fb2f82536e4c20d60ac78e6b87866cee"
+                "reference": "4b43d41b95250317cb023d4d03f30d0720a44557"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -1922,7 +1922,7 @@
             ],
             "description": "Command line input, command dispatch, and terminal output for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -1932,7 +1932,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/container",
-                "reference": "c58d4f141d45f910ba50b8a74afe027203b547a2"
+                "reference": "8a40d75c3f8db41dbd291498553b334ef583cb16"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -1963,7 +1963,7 @@
             ],
             "description": "PSR-11 dependency container for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -1973,7 +1973,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/database",
-                "reference": "ea72d9d0f2b9a5da3ddf34a3fa5b5f9986f9f441"
+                "reference": "ee99f15b9b5dbd614b3f7b457e47f06958d623a8"
             },
             "require": {
                 "ext-pdo": "*",
@@ -2011,7 +2011,7 @@
             ],
             "description": "SQL connections, ClickHouse analytics access, and database migrations for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2021,7 +2021,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/datetime",
-                "reference": "06d2eaae1085724be289b5cfa773985724f0b70a"
+                "reference": "4681639374faf271130a057829ac71b52f3ec4fd"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2043,7 +2043,7 @@
             ],
             "description": "Localized date and time operations for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2053,7 +2053,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/filesystem",
-                "reference": "7474623b1bb466fc1679cf9e76a466629c761c7f"
+                "reference": "df5eef8ca70b55c71c451b7479dae0046615fe94"
             },
             "require": {
                 "ext-fileinfo": "*",
@@ -2086,7 +2086,7 @@
             ],
             "description": "Filesystem APIs and the internal Webkernel storage engine.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2096,7 +2096,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/http-error-pages",
-                "reference": "aba72c8530b2ae8e97a9d20a515a5d48a38d36a3"
+                "reference": "af20232e8e5fe78821a2e5aa6d98c2a2cd87e62f"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2118,7 +2118,7 @@
             ],
             "description": "Configurable, localized HTTP error pages for Webkernel applications.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2128,7 +2128,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/http-foundation",
-                "reference": "6feadeab3cb77e2783b60173b30b5890b40355cd"
+                "reference": "2230c24d63ecef6ff890f1611a4f9b83a7def4d9"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2167,7 +2167,7 @@
             ],
             "description": "Symfony HttpFoundation dependency for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2177,7 +2177,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/http-runtime",
-                "reference": "2346124cc66931ce646eab208ffa4cb0ea05f8da"
+                "reference": "fcf087730c987b9fc3126cf1b6f5b95a4569e3e3"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2215,7 +2215,7 @@
             ],
             "description": "Lightweight SSR request bootstrap and dispatch runtime for Webkernel sites.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2225,7 +2225,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/http-security-csrf",
-                "reference": "48b6471e59d3c43f49c6ad8666dd67c77cf30d3e"
+                "reference": "3de6e825f4f855277b8effa3cfa389451603700b"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2260,7 +2260,7 @@
             ],
             "description": "Session-backed CSRF token generation and verification for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2270,7 +2270,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/i18n",
-                "reference": "63c476401268b277c042e1baad90b3b61be63b74"
+                "reference": "a2ae1c889836ead3565c8d122b65e0ea97435a40"
             },
             "require": {
                 "ext-intl": "*",
@@ -2304,7 +2304,7 @@
             ],
             "description": "Locale and translation loading for Webkernel applications and modules.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2314,7 +2314,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/imagery",
-                "reference": "3beb7ea0f471593947627bc9de543ac934c3300b"
+                "reference": "240d2b8927817c3f60aa21f168651b60dca0a699"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2355,7 +2355,7 @@
             ],
             "description": "Webkernel imagery: icons, brands, pixmaps.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2365,7 +2365,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/lifecycle",
-                "reference": "042ee71f2c2fe43e60cb67a295aa35e6f5fe0948"
+                "reference": "1330173d2851ad95686d11ef4176dbe4ff6f0a06"
             },
             "require": {
                 "composer-plugin-api": "^2.9",
@@ -2423,7 +2423,7 @@
             ],
             "description": "Webkernel Lifecycle Composer plugin, API, and execution engine.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2433,7 +2433,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/markdown",
-                "reference": "18af3183169ba68f80208dce5684dc1485895663"
+                "reference": "6b4bcd53fb0470d3a1447a649e9dc7ffe5e0af47"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2455,7 +2455,7 @@
             ],
             "description": "CommonMark parsing and rendering for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2465,7 +2465,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/package-assets",
-                "reference": "b3f93e2df7cdeaed1471ee7383c1fe016eab8e55"
+                "reference": "89e1a3b9c38e1d3ff5aaeea612e38f9fd79b8e26"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2497,7 +2497,7 @@
             ],
             "description": "Declared package asset URLs and secure package asset serving for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2507,7 +2507,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/platform-notifications",
-                "reference": "1a9ca32767f03cfd7dd520e68217c00c9c7763d0"
+                "reference": "da0a84ff912eb7264a4e0073aa1e1a6b2c857ddf"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2530,7 +2530,7 @@
             "description": "Native toast and database notification interfaces for Webkernel Platform.",
             "homepage": "https://www.webkernelphp.com",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2540,7 +2540,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/platform-support",
-                "reference": "b858d769027d4829d329b625f395e8497a871501"
+                "reference": "d3b6c0a8b23e11551872b3f7f0f663ac056b3589"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2571,7 +2571,7 @@
             "description": "Core support services and UI primitives for the Webkernel Platform packages.",
             "homepage": "https://www.webkernelphp.com",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2581,7 +2581,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/route",
-                "reference": "4031a7c4211f69603d96cd9b38e8d62889e86dab"
+                "reference": "584ca54e75a67d778e8e763c25839d0d04d1a2c3"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2613,7 +2613,7 @@
             "description": "Webkernel routing.",
             "homepage": "https://www.webkernelphp.com",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2623,7 +2623,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/serialization",
-                "reference": "5907db8439b0118623f68eb3449ed06b297a2d39"
+                "reference": "8082c7815c0a39fdb58ae8cb9813959f27938ff8"
             },
             "require": {
                 "php": ">=8.5.12"
@@ -2639,7 +2639,7 @@
             ],
             "description": "Serialization services for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2649,7 +2649,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/service-provider",
-                "reference": "172f43042d543a86b089972637a82db2b6c32c61"
+                "reference": "0905def8a18a506d201e70ad59cdab2beb99f0c5"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2676,7 +2676,7 @@
             ],
             "description": "Shared declarative service provider contract for Webkernel packages.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2686,7 +2686,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/session",
-                "reference": "38dfb54a8bc63d4f3b045b9186ce3e39221cb85c"
+                "reference": "023967af437070ee58c7397e910e69f7cb2e836e"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2716,7 +2716,7 @@
             ],
             "description": "Secure native PHP session lifecycle and data management for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2726,7 +2726,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/simple-site",
-                "reference": "08f9e6c0940b94a5e68099b3274b715a82161ecd"
+                "reference": "c098dfdc1a4acf1b9fe80a4fbe94af3cfbf0dd41"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2764,7 +2764,7 @@
             ],
             "description": "File-based websites with automatic page routes and SEO discovery endpoints for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2774,7 +2774,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/utilities",
-                "reference": "53aa967b816d652b83706005d9905def09828634"
+                "reference": "b427e0f6403bc161cbf9843a17575d93241a0e6c"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2819,7 +2819,7 @@
             ],
             "description": "Shared utilities for Webkernel packages.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2829,7 +2829,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/utilities-json-schema",
-                "reference": "19872e8fd5cf0340bb03c449c9f7b206595e50d8"
+                "reference": "75e26a8b45c6770d13e5353a2e5d5661189f2261"
             },
             "require": {
                 "ext-filter": "*",
@@ -2871,7 +2871,7 @@
             ],
             "description": "JSON Schema validation utilities for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },
@@ -2881,7 +2881,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/view",
-                "reference": "bcda92431ae6cd017170432ca69b447355328ca6"
+                "reference": "f1f2cd537f24cee03f0a9af4f28f24c15d256b18"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2915,7 +2915,7 @@
             ],
             "description": "PHP view resolution and rendering for Webkernel.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         }
