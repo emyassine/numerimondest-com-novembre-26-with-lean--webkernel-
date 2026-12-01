@@ -163,7 +163,7 @@ printf 'Measuring %s page URLs (first request and same-connection repeat)...\n\n
 : >"$WORK_DIR/results.tsv"
 while IFS= read -r url; do
     result_file="$WORK_DIR/curl-result"
-    if ! curl --silent --show-error --location --max-time "$CURL_MAX_TIME" \
+    if ! curl --silent --show-error --location --compressed --max-time "$CURL_MAX_TIME" \
         --user-agent "$CURL_USER_AGENT" \
         --output /dev/null \
         --write-out $'%{http_code}\t%{time_starttransfer}\t%{time_total}\t%{size_download}\n' "$url" \
@@ -353,7 +353,7 @@ if export_path:
         f"Generated: {generated}",
         f"Sitemap: {sys.argv[2]}",
         f"User-Agent: {user_agent}",
-        "Method: each page was requested twice in one curl process; the first hit opens a connection and the repeat hit reuses it.",
+        "Method: gzip/deflate/brotli negotiation enabled; each page was requested twice in one curl process, reusing the connection for the repeat hit.",
         "Scope: HTML response only; linked images, stylesheets and scripts are not requested.",
         f"Pages measured: {len(rows)}",
         f"First hit HTTP statuses: {dict(first_codes)}",
