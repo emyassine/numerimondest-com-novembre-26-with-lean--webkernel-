@@ -157,13 +157,6 @@
       </style>
   </head>
   <body>
-  @if ($currencyRefreshNotificationHtml !== '')
-      <div class="fi-no fi-align-end fi-vertical-align-top" role="status" aria-atomic="false">
-          @php echo $currencyRefreshNotificationHtml; @endphp
-      </div>
-      <script defer src="{{ GetAsset::url('webkernel/platform-notifications', 'dist/index.js') }}"></script>
-      <script>const refreshUrl = new URL(window.location.href); refreshUrl.searchParams.delete('currency_refresh'); history.replaceState(null, '', refreshUrl);</script>
-  @endif
   <a class="nm-skip" href="#main">Skip to content</a>
   <x-studio::website.navigation
       :site-prefix="$sitePrefix"
@@ -178,6 +171,13 @@
       <x-slot name="subheader">{{ $subheader ?? '' }}</x-slot>
       {{ $slot }}
   </x-studio::website.navigation>
+  @if ($currencyRefreshNotificationHtml !== '')
+      <div class="fi-no fi-align-end fi-vertical-align-start" role="status" aria-atomic="false">
+          @php echo $currencyRefreshNotificationHtml; @endphp
+      </div>
+      <script defer src="{{ GetAsset::url('webkernel/platform-notifications', 'dist/index.js') }}"></script>
+      <script>const refreshUrl = new URL(window.location.href); refreshUrl.searchParams.delete('currency_refresh'); history.replaceState(null, '', refreshUrl);</script>
+  @endif
   <script defer src="{{ GetAsset::url('webkernel/platform-support', 'dist/index.js') }}"></script>
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/alpine.js') }}"></script>
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.js') }}"></script>
