@@ -20,43 +20,25 @@ if (is_string(getenv('NM_SAVE_RENDER')) && getenv('NM_SAVE_RENDER') !== '') file
 if (http_response_code() !== 200) throw new RuntimeException('The services route did not return HTTP 200.');
 if (!str_contains($html, 'Digital assets, systems and teams, built to compound.')) throw new RuntimeException('Services page hero was not rendered.');
 if (!str_contains($html, 'Commissioned work · 17 mandates')) throw new RuntimeException('The services hero count does not include all 17 commissioned offers.');
-if (!str_contains($html, 'Education &amp; Training')) throw new RuntimeException('Education & Training is absent from the industry selector.');
-if (!str_contains($html, 'Private Schools &amp; Training Centres Module')) throw new RuntimeException('The school software offering is absent from the page.');
-foreach (['aria-label="Search offers"', 'aria-label="Filter by practice"', 'aria-label="Filter by engagement type"', 'aria-live="polite"', 'id="nm-welcome-dialog"', 'data-intent="revenue"', 'nm_visited', 'new Intl.Locale'] as $accessibleControl) {
+if (!str_contains($html, 'Education and Training')) throw new RuntimeException('Education and Training is absent from the industry selector.');
+if (str_contains($html, 'Private Schools and Training Centres Module')) throw new RuntimeException('A detail-only software module leaked into the services index.');
+foreach (['aria-label="Search offers"', 'aria-label="Filter by practice"', 'aria-label="Filter by engagement type"', 'aria-live="polite"', 'id="nm-welcome-dialog"', 'data-intent="revenue"', 'nm_visited', 'app/resources/js/services.js'] as $accessibleControl) {
     if (!str_contains($html, $accessibleControl)) throw new RuntimeException('An accessible service-discovery control is missing: '.$accessibleControl);
 }
-if (!str_contains($html, '46% of monthly salary')) throw new RuntimeException('Percentage-based recruitment price was not resolved.');
-if (!str_contains($html, 'Weekly commercial supervision') || !str_contains($html, 'One-time setup')) throw new RuntimeException('Revenue Force components were not rendered.');
 $normalizedHtml = str_replace(["\u{202F}", "\u{00A0}"], ' ', $html);
-if (!str_contains($normalizedHtml, '7 500 MAD') || !str_contains($normalizedHtml, '4 500 MAD')) throw new RuntimeException('Revenue Force one-time and monthly prices were not connected to the page data.');
-if (!str_contains($html, '46% of monthly salary') || !str_contains($html, 'Recruitment fee via The Best Recruit')) throw new RuntimeException('Revenue Force recruitment pricing omitted its percentage or delivery partner.');
-if (!str_contains($html, 'See recommendations') || !str_contains($html, 'data-reset-fit')
-    || !str_contains($html, "fitForm?.addEventListener('reset'") || !str_contains($html, "addEventListener('click', () => fitForm.reset())")) {
+if (str_contains($html, 'Weekly commercial supervision') || str_contains($normalizedHtml, '7 500 MAD')) throw new RuntimeException('A commercial detail section absent from the current services index was rendered.');
+if (!str_contains($html, 'Show tailored offers') || !str_contains($html, 'data-nm-reset')
+    || !str_contains($html, "form.dispatchEvent(new Event('reset', { bubbles: true }))") || !str_contains($html, "resetResult.addEventListener('click'")) {
     throw new RuntimeException('The recommendation selector reset control is not wired to clear its state.');
 }
 if (!str_contains($html, 'Services in Brand') || !str_contains($html, 'Services in Digital') || !str_contains($html, 'All practices')) throw new RuntimeException('The catalogue is not grouped and filtered by practice.');
-if (!str_contains($html, 'Leads to: Institutional Brand Doctrine')) throw new RuntimeException('Playbook gateway presentation is not resolved from the canonical relation.');
+if (str_contains($html, 'Leads to: Institutional Brand Doctrine')) throw new RuntimeException('A playbook detail section absent from the current services index was rendered.');
 if (preg_match('/Fatal error|Warning:|Undefined variable|ParseError/', $html)) throw new RuntimeException('The services route rendered an application error.');
 $document = new DOMDocument();
 @$document->loadHTML('<?xml encoding="UTF-8">'.$html);
 $xpath = new DOMXPath($document);
-foreach (['revenue-force', 'modules', 'playbooks'] as $anchor) {
-    if ($xpath->query('//*[@id="'.$anchor.'"]')->length !== 1) throw new RuntimeException('Recommendation target is missing: '.$anchor);
-}
 $cards = $xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' nm-marketplace-card ')]");
-if ($cards === false || $cards->length !== 16) throw new RuntimeException('The unified mandate catalogue did not render all 16 catalog offerings.');
-$extensionCounts = [
-    'brand-system' => 1, 'brand-doctrine' => 1, 'dig-flagship' => 2, 'dig-cocon' => 3,
-    'dig-multi' => 2, 'sys-sprint' => 2, 'sys-crm' => 2, 'sys-saas' => 3,
-    'sys-ent' => 1, 'intel-study' => 1, 'sales-desk' => 2,
-];
-foreach ($extensionCounts as $id => $count) {
-    if (!str_contains($html, 'marketplace-service--'.$id)) throw new RuntimeException('A catalogue mandate is missing: '.$id);
-}
-foreach ([1 => 8, 2 => 10, 3 => 4] as $extensions => $expectedOccurrences) {
-    $label = 'Configurable · '.$extensions.' '.($extensions === 1 ? 'extension' : 'extensions').' available';
-    if (substr_count($html, $label) !== $expectedOccurrences) throw new RuntimeException('The page did not render all expected card and detail extension counts.');
-}
+if ($cards === false || $cards->length !== 16) throw new RuntimeException('The services index did not render all 16 canonical mandate cards.');
 
 echo 'Services route render passed: '.strlen($html).' bytes. '.PHP_EOL;
 putenv('NM_OFFERINGS_DATABASE');

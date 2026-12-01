@@ -53,7 +53,7 @@
     </div>
 </x-webkernel-platform::section>
 
-<x-webkernel-platform::section id="playbooks" heading="Capability Transfer · Executive Playbooks" class="nm-offerings-detail-section">
+<x-webkernel-platform::section id="playbooks" heading="Executive Playbooks" class="nm-offerings-detail-section">
     <h2>Keep control of the method. Delegate execution when you choose.</h2>
     <p>Each Playbook transfers a complete operating architecture (processes, decision grids, selection criteria, scripts and technical structure) with a working session with a partner. If you commission full execution within 30 days, the Playbook fee is credited in full.</p>
     <div {{ $grid }}>

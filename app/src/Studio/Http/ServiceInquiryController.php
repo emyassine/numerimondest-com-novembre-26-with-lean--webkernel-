@@ -3,14 +3,13 @@
 namespace App\Studio\Http;
 
 use App\Studio\Analytics\MarketFitAnalytics;
-use App\Studio\Catalog\ProjectCatalog;
+use Numerimondes\Offerings\Content\ProjectCatalog;
 use App\Studio\Integration\Perfex\PerfexAccountSession;
 use App\Studio\Integration\Perfex\PerfexLeadGateway;
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use App\Studio\Shortlist\ServiceShortlist;
 use DateTimeImmutable;
 use DateTimeZone;
-use Numerimondes\Offerings\Catalog\Offering;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Numerimondes\Offerings\Persistence\OfferingStore;
 use Numerimondes\Offerings\Persistence\QuoteStore;
@@ -291,7 +290,7 @@ final class ServiceInquiryController
         $resolver = new OfferingPriceResolver();
         $lines = [];
         foreach ($selectedServices as $record) {
-            $offering = Offering::fromArray($record);
+            $offering = OfferingCatalog::modelFromArray($record);
             $basisValues = $salary !== null && $salary > 0 ? ['monthly_salary' => $salary] : [];
             $basisCurrencies = $basisValues !== [] ? ['monthly_salary' => $salaryCurrency] : [];
             $quantity = $quantities[$offering->id] ?? 1;

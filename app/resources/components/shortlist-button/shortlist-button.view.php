@@ -43,7 +43,7 @@
     $returnTo = $return_to !== '' ? $return_to : (string) ($_SERVER['REQUEST_URI'] ?? '/services');
 @endphp
 
-<form class="nm-shortlist-button @if ($compact) nm-shortlist-button--compact @endif" action="/shortlist/toggle" method="post">
+<form class="nm-shortlist-button @if ($compact) nm-shortlist-button--compact @endif" action="{{ simple_site('studio', 'shortlist/toggle') }}" method="post">
     @csrf
     <input type="hidden" name="service" value="{{ $serviceId ?? '' }}">
     <input type="hidden" name="action" value="{{ $isSaved ? 'remove' : 'add' }}">

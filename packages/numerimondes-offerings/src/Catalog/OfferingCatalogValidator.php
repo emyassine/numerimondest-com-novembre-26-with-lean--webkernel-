@@ -9,7 +9,7 @@ use Numerimondes\Offerings\Catalog\Taxonomy\Industry;
 final class OfferingCatalogValidator
 {
     /** @param list<array<string,mixed>> $offerings */
-    public static function validate(array $offerings): void
+    public static function validate(array $offerings, ?array $taxonomyOptions = null): void
     {
         $ids = [];
         $targets = [];
@@ -34,8 +34,14 @@ final class OfferingCatalogValidator
             if (!is_array($row['industries']) || !is_array($row['business_needs']) || !is_array($row['prices']) || !is_array($row['relations']) || !is_bool($row['active'])) {
                 throw new \InvalidArgumentException('Classifications, prices, relations, or active flag have invalid types.');
             }
-            foreach ($row['industries'] as $industry) if (!is_string($industry) || Industry::tryFrom($industry) === null) throw new \InvalidArgumentException('Unknown industry: '.(string) $industry);
-            foreach ($row['business_needs'] as $need) if (!is_string($need) || BusinessNeed::tryFrom($need) === null) throw new \InvalidArgumentException('Unknown business need: '.(string) $need);
+            foreach ($row['industries'] as $industry) {
+                $allowed = $taxonomyOptions['industries'] ?? array_column(Industry::cases(), 'value');
+                if (!is_string($industry) || !in_array($industry, $allowed, true)) throw new \InvalidArgumentException('Unknown industry: '.(string) $industry);
+            }
+            foreach ($row['business_needs'] as $need) {
+                $allowed = $taxonomyOptions['business_needs'] ?? array_column(BusinessNeed::cases(), 'value');
+                if (!is_string($need) || !in_array($need, $allowed, true)) throw new \InvalidArgumentException('Unknown business need: '.(string) $need);
+            }
             foreach ($row['prices'] as $price) {
                 if (!is_array($price) || !is_string($price['id'] ?? null) || $price['id'] === '') throw new \InvalidArgumentException('Each price component needs an identifier.');
                 if (!in_array($price['billing'] ?? null, ['one_time','monthly','quarterly','annual','percentage'], true)) throw new \InvalidArgumentException('Unknown price billing interval.');

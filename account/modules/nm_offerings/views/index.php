@@ -22,6 +22,16 @@
                     <?php if ($can_edit) { ?>
                         <div class="tw-mb-4"><a class="btn btn-primary" href="<?php echo admin_url('nm-offerings/create'); ?>"><i class="fa fa-plus"></i> New offering</a></div>
                     <?php } ?>
+                    <?php if ($can_edit) { ?>
+                        <hr>
+                        <h5>Published questionnaire</h5>
+                        <p class="text-muted">Edit the four step definitions, questions, options and presentation labels in the shared catalogue draft.</p>
+                        <?php echo form_open(admin_url('nm-offerings/save_questionnaire')); ?>
+                        <input type="hidden" name="base_revision" value="<?php echo (int) $working_revision; ?>">
+                        <textarea class="form-control" name="questionnaire_json" rows="28" spellcheck="false"><?php echo html_escape($questionnaire_json); ?></textarea>
+                        <button type="submit" class="btn btn-primary mtop10">Save questionnaire draft</button>
+                        <?php echo form_close(); ?>
+                    <?php } ?>
                     <div class="panel_s"><div class="panel-body panel-table-full">
                         <table class="table dt-table">
                             <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Visibility</th><th>Status</th><?php if ($can_edit) { ?><th>Action</th><?php } ?></tr></thead>

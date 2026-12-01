@@ -22,7 +22,7 @@
       "type": "path",
       "url": "packages/numerimondes-offerings",
       "options": {
-        "symlink": false,
+        "symlink": true,
         "versions": {
           "numerimondes/offerings": "1.0.0"
         }

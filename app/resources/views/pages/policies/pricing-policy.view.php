@@ -8,7 +8,7 @@
 @endphp
 
 <x-studio::page
-    title="Pricing & Engagement Policy — Numerimondes"
+    title="Pricing and Engagement Policy — Numerimondes"
     description="How Numerimondes scopes services, sets fees, structures payments and handles indicative currency conversions."
     robots="index,follow"
 >

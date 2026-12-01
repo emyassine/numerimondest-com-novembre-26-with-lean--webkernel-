@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-use Numerimondes\Offerings\Catalog\Offering;
+use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Numerimondes\Offerings\Pricing\OfferingPriceResolver;
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
 
@@ -14,7 +14,7 @@ if (! function_exists('offering_price_components')) {
         $selected = strtoupper($currency ?? (is_string($_COOKIE[$cookie] ?? null) ? $_COOKIE[$cookie] : (string)($settings['default'] ?? 'MAD')));
         if (!isset($options[$selected])) $selected = 'MAD';
         return (new OfferingPriceResolver())->resolve(
-            Offering::fromArray($record),
+            OfferingCatalog::modelFromArray($record),
             $selected,
             ratesPerMad: CurrencyRates::forPricing()['rates'],
         );

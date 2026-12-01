@@ -3,8 +3,6 @@
 namespace App\Studio\Analytics;
 
 use JsonException;
-use Numerimondes\Offerings\Catalog\Taxonomy\BusinessNeed;
-use Numerimondes\Offerings\Catalog\Taxonomy\Industry;
 
 /** Stores daily aggregate selector counts only; no visitor identifiers are recorded. */
 final class MarketFitAnalytics
@@ -37,7 +35,7 @@ final class MarketFitAnalytics
     }
 
     /** @param array<string,string> $journey */
-    public static function record(?Industry $industry, ?BusinessNeed $need, array $journey = [], ?string $directory = null): bool
+    public static function record(?string $industry, ?string $need, array $journey = [], ?string $directory = null): bool
     {
         if ($industry === null && $need === null && $journey === []) return false;
         $telemetryDirectory = $directory ?? base_path((string) config('paths.telemetry', 'runtime/telemetry'));
@@ -60,10 +58,10 @@ final class MarketFitAnalytics
             $data = is_string($contents) && $contents !== '' ? json_decode($contents, true) : [];
             $counts = is_array($data['counts'] ?? null) ? $data['counts'] : [];
             $day = gmdate('Y-m-d');
-            if ($industry !== null) $counts[$day]['industries'][$industry->value] = (int) ($counts[$day]['industries'][$industry->value] ?? 0) + 1;
-            if ($need !== null) $counts[$day]['business_needs'][$need->value] = (int) ($counts[$day]['business_needs'][$need->value] ?? 0) + 1;
+            if ($industry !== null) $counts[$day]['industries'][$industry] = (int) ($counts[$day]['industries'][$industry] ?? 0) + 1;
+            if ($need !== null) $counts[$day]['business_needs'][$need] = (int) ($counts[$day]['business_needs'][$need] ?? 0) + 1;
             if ($industry !== null && $need !== null) {
-                $key = $industry->value.'|'.$need->value;
+                $key = $industry.'|'.$need;
                 $counts[$day]['combinations'][$key] = (int) ($counts[$day]['combinations'][$key] ?? 0) + 1;
             }
             foreach ($journey as $question => $answer) {

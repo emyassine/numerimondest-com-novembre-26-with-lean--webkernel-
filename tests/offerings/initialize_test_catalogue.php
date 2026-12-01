@@ -11,8 +11,8 @@ function initializeTestCatalogue(string $projectRoot): void
     QuoteStore::initialize();
     $store = new OfferingStore();
     if ($store->current('published') !== null) return;
-    $seed = require $projectRoot.'/app/resources/data/studio/offerings.php';
-    if (!is_array($seed) || $seed === []) throw new RuntimeException('Canonical test catalogue is missing.');
-    $store->saveDraft(['offerings' => $seed], 'test-initialization');
+    $published = (new OfferingStore($projectRoot.'/storage/databases/offerings.sqlite'))->current('published');
+    if (!is_array($published['catalogue'] ?? null)) throw new RuntimeException('The SQLite catalogue fixture has no publication.');
+    $store->saveDraft($published['catalogue'], 'test-initialization');
     $store->publish('test-initialization');
 }

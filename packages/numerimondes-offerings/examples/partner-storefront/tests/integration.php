@@ -29,7 +29,7 @@ try {
     $store = new OfferingStore($temp.'/catalogue.sqlite');
     $store->saveDraft(['offerings' => [
         ['id' => 'service-parent', 'type' => 'service', 'name' => ['en' => 'Parent service'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'base', 'amount_mad' => 10000, 'billing' => 'one_time', 'unit' => 'project']], 'relations' => [['offering_id' => 'x-addon', 'type' => 'extension', 'optional' => true, 'visibility' => 'detail_only']], 'active' => true, 'visibility' => 'catalog'],
-        ['id' => 'x-addon', 'type' => 'service', 'name' => ['en' => 'Optional extension'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'addon', 'amount_mad' => 2500, 'billing' => 'one_time', 'unit' => 'project']], 'relations' => [], 'active' => true, 'visibility' => 'detail-only'],
+        ['id' => 'x-addon', 'type' => 'service', 'name' => ['en' => 'Optional extension'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'addon', 'amount_mad' => 2500, 'billing' => 'one_time', 'unit' => 'project']], 'relations' => [], 'active' => true, 'visibility' => 'detail_only'],
     ]], 'integration-test');
     $store->publish('integration-test');
     $getTransport = static function (string $url, string $credential, ?string $etag, int $timeout) use ($token, $store): array {

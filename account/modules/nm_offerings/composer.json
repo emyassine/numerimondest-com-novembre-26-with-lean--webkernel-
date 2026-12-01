@@ -1,0 +1,24 @@
+{
+  "name": "numerimondes/perfex-nm-offerings",
+  "description": "Perfex adapter for the shared Numerimondes Offerings package.",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.2",
+    "numerimondes/offerings": "^1.0"
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../../../packages/numerimondes-offerings",
+      "options": {
+        "symlink": true,
+        "versions": { "numerimondes/offerings": "1.0.0" }
+      }
+    }
+  ],
+  "config": {
+    "vendor-dir": "vendor",
+    "sort-packages": true
+  }
+}

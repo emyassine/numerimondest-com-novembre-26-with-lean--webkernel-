@@ -1,4 +1,20 @@
 (() => {
+            const welcome = document.getElementById('nm-welcome-dialog');
+            let region = '';
+            try { region = new Intl.Locale(navigator.language || 'en').region; } catch {}
+            const regionalCurrency = { MA:'MAD', US:'USD', GB:'GBP', CA:'CAD', AU:'AUD', CH:'CHF', JP:'JPY' }[region];
+            if (welcome && regionalCurrency) welcome.dataset.suggestedCurrency = regionalCurrency;
+            let welcomeSeen = true;
+            try { welcomeSeen = localStorage.getItem('nm_visited') === '1'; } catch {}
+            if (welcome && !welcomeSeen) {
+                welcome.showModal();
+                const finishWelcome = () => {
+                    try { localStorage.setItem('nm_visited', '1'); } catch {}
+                    welcome.close();
+                };
+                welcome.querySelectorAll('[data-intent], [data-nm-welcome-dismiss]').forEach((button) => button.addEventListener('click', finishWelcome));
+                welcome.addEventListener('cancel', () => { try { localStorage.setItem('nm_visited', '1'); } catch {} }, { once:true });
+            }
             const form = document.getElementById('services-filters');
             if (!form) return;
 

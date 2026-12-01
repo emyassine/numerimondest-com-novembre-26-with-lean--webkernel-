@@ -1,5 +1,5 @@
 @php
-use App\Studio\Catalog\ProjectCatalog;
+use Numerimondes\Offerings\Content\ProjectCatalog;
     $project = ProjectCatalog::find('feluqa');
 @endphp
 

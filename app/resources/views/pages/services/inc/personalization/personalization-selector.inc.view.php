@@ -4,7 +4,7 @@
     'business_needs' => [],
     'heading' => 'We champion the bold to achieve the extraordinary.',
     'intro' => 'Start with the description that fits your business, then choose your industry or business need. Optional details refine the mandate recommendations.',
-    'action' => '/services/recommendations',
+    'action' => null,
     'recommendationsAction' => null,
     'id' => 'nm-service-fit',
     'featuredIndustries' => ['retail', 'private-equity', 'advanced-manufacturing-services', 'technology', 'oil-gas', 'healthcare-life-sciences', 'chemicals', 'consumer-products', 'mining', 'financial-services'],
@@ -40,6 +40,7 @@ use Webkernel\Csrf;
     $journeyFields = $flow['journeyFields'];
     $summaryFields = $flow['summaryFields'];
     $summaryGroups = $flow['summaryGroups'];
+    $action = is_string($action) && $action !== '' ? $action : simple_site('studio', 'services');
 @endphp
 
 
@@ -197,7 +198,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
                 <x-webkernel-platform::button type="submit" color="primary" data-nm-submit>Show tailored offers</x-webkernel-platform::button>
                 <x-webkernel-platform::button type="button" color="gray" outlined data-nm-reset hidden>Reset</x-webkernel-platform::button>
             </div>
-            <p class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Choose a business profile and at least one industry or business need.</p>
+            <p class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Choose an industry, a business need, or a business profile.</p>
         </form>
 
     </div>

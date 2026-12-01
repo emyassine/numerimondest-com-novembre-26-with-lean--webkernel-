@@ -8,7 +8,7 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Numerimondes\Offerings\Catalog\Offering;
+use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Numerimondes\Offerings\Persistence\OfferingStore;
 use Numerimondes\Offerings\Persistence\QuoteStore;
 use Numerimondes\Offerings\Pricing\OfferingPriceResolver;
@@ -62,10 +62,10 @@ final class PartnerOfferingController
                         || !in_array($relation['type'] ?? null, ['complementary', 'maintenance', 'follow_up'], true)
                         || ($relation['visibility'] ?? '') !== 'detail_only') continue;
                     $record = $records[$id] ?? null;
-                    if (!is_array($record) || ($record['active'] ?? false) !== true || ($record['visibility'] ?? '') !== 'detail-only') break;
+                    if (!is_array($record) || ($record['active'] ?? false) !== true || ($record['visibility'] ?? '') !== 'detail_only') break;
                     $ruleData = $partner['pricing_rules'][$id] ?? null;
                     if (is_array($ruleData)) {
-                        $resolved = (new OfferingPriceResolver())->resolve(Offering::fromArray($record), 'MAD', PartnerPriceRule::fromArray($partner['id'], $id, $ruleData));
+                        $resolved = (new OfferingPriceResolver())->resolve(OfferingCatalog::modelFromArray($record), 'MAD', PartnerPriceRule::fromArray($partner['id'], $id, $ruleData));
                         foreach ($resolved as $index => $price) if (isset($record['prices'][$index])) $record['prices'][$index]['amount_mad'] = $price['amount'];
                     }
                     $public = array_intersect_key($record, array_flip(['id', 'type', 'name', 'description', 'summary', 'industries', 'business_needs', 'active', 'visibility', 'category', 'practice', 'format', 'engagement', 'status', 'deliverables', 'terms']));
@@ -96,11 +96,11 @@ final class PartnerOfferingController
         $offerings = [];
         foreach ($allById as $offering) {
             if (!is_array($offering) || !isset($offering['id']) || !isset($allowedIds[$offering['id']])) continue;
-            if (($offering['active'] ?? true) !== true || ($offering['visibility'] ?? 'catalog') === 'detail-only') continue;
+            if (($offering['active'] ?? true) !== true || ($offering['visibility'] ?? 'catalog') === 'detail_only') continue;
             $ruleData = $partner['pricing_rules'][$offering['id']] ?? null;
             if (is_array($ruleData) && is_array($offering['prices'] ?? null)) {
                 $rule = PartnerPriceRule::fromArray($partner['id'], $offering['id'], $ruleData);
-                $model = Offering::fromArray($offering);
+                $model = OfferingCatalog::modelFromArray($offering);
                 $resolved = (new OfferingPriceResolver())->resolve($model, 'MAD', $rule);
                 foreach ($resolved as $index => $price) {
                     if (isset($offering['prices'][$index])) $offering['prices'][$index]['amount_mad'] = $price['amount'];
@@ -121,11 +121,11 @@ final class PartnerOfferingController
             foreach ($offering['relations'] ?? [] as $relation) {
                 if (!is_array($relation) || ($relation['type'] ?? null) !== 'extension' || !is_string($relation['offering_id'] ?? null)) continue;
                 $extension = $allById[$relation['offering_id']] ?? null;
-                if (!is_array($extension) || !isset($allowedIds[$extension['id']]) || ($extension['active'] ?? false) !== true || ($extension['visibility'] ?? null) !== 'detail-only') continue;
+                if (!is_array($extension) || !isset($allowedIds[$extension['id']]) || ($extension['active'] ?? false) !== true || ($extension['visibility'] ?? null) !== 'detail_only') continue;
                 $extensionRuleData = $partner['pricing_rules'][$extension['id']] ?? null;
                 if (is_array($extensionRuleData)) {
                     $extensionRule = PartnerPriceRule::fromArray($partner['id'], $extension['id'], $extensionRuleData);
-                    $resolved = (new OfferingPriceResolver())->resolve(Offering::fromArray($extension), 'MAD', $extensionRule);
+                    $resolved = (new OfferingPriceResolver())->resolve(OfferingCatalog::modelFromArray($extension), 'MAD', $extensionRule);
                     foreach ($resolved as $index => $price) if (isset($extension['prices'][$index])) $extension['prices'][$index]['amount_mad'] = $price['amount'];
                 }
                 $nested = array_intersect_key($extension, array_flip(['id', 'type', 'name', 'description', 'industries', 'business_needs', 'active', 'visibility']));
@@ -193,7 +193,7 @@ final class PartnerOfferingController
             $quantity = $quantities[$id];
             $row = $rows[$id] ?? null;
             if (!is_array($row) || !isset($allowed[$id]) || ($row['active'] ?? false) !== true) return new JsonResponse(['error' => 'offering_unavailable', 'offering_id' => $id], 422);
-            if (($row['visibility'] ?? 'catalog') === 'detail-only') {
+            if (($row['visibility'] ?? 'catalog') === 'detail_only') {
                 $parent = null;
                 $parentRelation = null;
                 foreach ($rows as $candidate) {
@@ -214,8 +214,8 @@ final class PartnerOfferingController
                 $ruleData = $partner['pricing_rules'][$id] ?? null;
                 $rule = is_array($ruleData) ? PartnerPriceRule::fromArray($partner['id'], $id, $ruleData) : null;
                 $resolver = new OfferingPriceResolver();
-                $prices = $resolver->resolve(Offering::fromArray($row), $currency, $rule, $now, $basisValues, $basisCurrencies, $rateData['rates'], $quantity);
-                $madPrices = $resolver->resolve(Offering::fromArray($row), 'MAD', $rule, $now, $basisValues, $basisCurrencies, $rateData['rates'], $quantity);
+                $prices = $resolver->resolve(OfferingCatalog::modelFromArray($row), $currency, $rule, $now, $basisValues, $basisCurrencies, $rateData['rates'], $quantity);
+                $madPrices = $resolver->resolve(OfferingCatalog::modelFromArray($row), 'MAD', $rule, $now, $basisValues, $basisCurrencies, $rateData['rates'], $quantity);
             } catch (InvalidArgumentException $error) {
                 if ($quantity > 1 && !array_filter($row['prices'] ?? [], static fn ($price): bool => is_array($price) && is_string($price['unit'] ?? null))) {
                     return new JsonResponse(['error' => 'quantity_not_supported', 'offering_id' => $id], 422);
@@ -225,7 +225,7 @@ final class PartnerOfferingController
             $publicPrices = array_map(static fn (array $price): array => array_intersect_key($price, array_flip(['id', 'billing', 'currency', 'amount', 'unit_amount', 'quantity', 'unit', 'minimum', 'maximum', 'percentage', 'basis', 'label'])), $prices);
             $units = array_values(array_unique(array_filter(array_column($prices, 'unit'))));
             $line = ['offering_id' => $id, 'name' => $row['name'] ?? [], 'quantity' => $quantity, 'unit' => $units[0] ?? null, 'prices' => $publicPrices];
-            if (($row['visibility'] ?? 'catalog') === 'detail-only') {
+            if (($row['visibility'] ?? 'catalog') === 'detail_only') {
                 foreach ($rows as $candidate) foreach ($candidate['relations'] ?? [] as $relation) {
                     if (is_array($relation) && ($relation['type'] ?? null) === 'extension' && ($relation['offering_id'] ?? null) === $id) {
                         $line['parent_id'] = $candidate['id'];

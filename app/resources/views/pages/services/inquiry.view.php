@@ -1,5 +1,5 @@
 @php
-use App\Studio\Catalog\ProjectCatalog;
+use Numerimondes\Offerings\Content\ProjectCatalog;
 use App\Studio\Http\ServiceInquiryController;
 use App\Studio\Integration\Perfex\PerfexAccountSession;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;

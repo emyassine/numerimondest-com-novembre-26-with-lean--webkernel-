@@ -37,7 +37,7 @@ enum Industry: string
             self::Aviation => 'Aviation',
             self::Chemicals => 'Chemicals',
             self::ConstructionInfrastructure => 'Construction and Infrastructure',
-            self::EducationTraining => 'Education & Training',
+            self::EducationTraining => 'Education and Training',
             self::ConsumerProducts => 'Consumer Products',
             self::EnergyNaturalResources => 'Energy and Natural Resources',
             self::FinancialServices => 'Financial Services',

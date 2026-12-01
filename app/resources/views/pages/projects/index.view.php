@@ -1,5 +1,5 @@
 @php
-use App\Studio\Catalog\ProjectCatalog;
+use Numerimondes\Offerings\Content\ProjectCatalog;
     $projects = ProjectCatalog::initiatives();
 @endphp
 

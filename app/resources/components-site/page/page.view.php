@@ -80,7 +80,8 @@
     :site-ui="$siteUi"
     :preload-images="$preloadImages"
     :page-path="$pagePath"
-    :site-prefix="$sitePrefix">
+    :site-prefix="$sitePrefix"
+    :request-path="$requestPath">
     <x-slot name="subheader">
         {{ $subheader }}
     </x-slot>

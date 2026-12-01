@@ -2,6 +2,8 @@
 
 defined('BASEPATH') or exit('No direct script access allowed');
 
+use Numerimondes\Offerings\Catalog\OfferingType;
+
 class Nm_offerings extends AdminController
 {
     private $catalog;
@@ -87,6 +89,10 @@ class Nm_offerings extends AdminController
         if (!$this->can('edit')) return $this->deny();
         $originalId = trim((string) $this->input->post('original_id'));
         try {
+            $working = $this->catalog->workingCatalogue();
+            if ((int) ($working['revision'] ?? 0) !== (int) $this->input->post('base_revision')) {
+                throw new RuntimeException('This offering form is based on an older revision. Reload before saving.');
+            }
             $offering = $this->offeringFromPost($originalId);
             $revision = $this->catalog->saveOffering($offering, $originalId, get_staff_user_id());
             log_activity('Offerings catalogue draft saved [Revision: ' . $revision . ']');
@@ -111,6 +117,28 @@ class Nm_offerings extends AdminController
         redirect(admin_url('nm-offerings'));
     }
 
+    public function save_questionnaire()
+    {
+        if (!$this->can('edit')) return $this->deny();
+        try {
+            $working = $this->catalog->workingCatalogue();
+            $expectedRevision = (int) $this->input->post('base_revision');
+            if ((int) ($working['revision'] ?? 0) !== $expectedRevision) {
+                throw new RuntimeException('This questionnaire form is based on an older revision. Reload the catalogue before saving.');
+            }
+            $questionnaire = json_decode((string) $this->input->post('questionnaire_json', false), true, 512, JSON_THROW_ON_ERROR);
+            if (!is_array($questionnaire)) throw new InvalidArgumentException('Questionnaire data must be a JSON object.');
+            $catalogue = $working['catalogue'];
+            $catalogue['questionnaire'] = $questionnaire;
+            $revision = $this->catalog->saveDraft($catalogue, get_staff_user_id());
+            log_activity('Offerings questionnaire draft saved [Revision: ' . $revision . ']');
+            set_alert('success', 'Questionnaire saved in the catalogue draft.');
+        } catch (Throwable $error) {
+            set_alert('danger', html_escape($error->getMessage()));
+        }
+        redirect(admin_url('nm-offerings'));
+    }
+
     private function catalogueData()
     {
         $store = $this->catalog->store();
@@ -118,6 +146,12 @@ class Nm_offerings extends AdminController
         $published = $store->current('published');
         $source = $draft ?: $published;
         $offerings = $source['catalogue']['offerings'] ?? [];
+        $questionnaire = $source['catalogue']['questionnaire'] ?? [];
+        $taxonomyChoices = ['industries' => [], 'business_needs' => []];
+        foreach (($questionnaire['definition']['steps'] ?? []) as $step) {
+            $key = match ($step['name'] ?? null) { 'industry' => 'industries', 'business_need' => 'business_needs', default => null };
+            if ($key !== null) $taxonomyChoices[$key] = ($step['options'] ?? []) + ($step['more'] ?? []);
+        }
         return [
             'offerings' => $offerings,
             'draft_revision' => $draft['revision'] ?? null,
@@ -126,6 +160,10 @@ class Nm_offerings extends AdminController
             'can_publish' => $this->can('publish'),
             'source_label' => $draft ? 'Draft' : 'Published snapshot',
             'database_path' => $this->catalog->databasePath(),
+            'questionnaire_json' => json_encode($source['catalogue']['questionnaire'] ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'working_revision' => $source['revision'] ?? 0,
+            'offering_types' => array_map(static fn($type) => $type->value, OfferingType::cases()),
+            'taxonomy_choices' => $taxonomyChoices,
         ];
     }
 
@@ -141,7 +179,7 @@ class Nm_offerings extends AdminController
         $id = trim((string) $this->input->post('id'));
         if ($originalId !== '' && $id !== $originalId) throw new InvalidArgumentException('An offering ID cannot be changed after creation.');
         $type = trim((string) $this->input->post('type'));
-        if (!in_array($type, ['mandate', 'software', 'playbook', 'service'], true)) throw new InvalidArgumentException('Choose a valid offering type.');
+        if (OfferingType::tryFrom($type) === null) throw new InvalidArgumentException('Choose a valid offering type.');
         $offering['id'] = $id;
         $offering['type'] = $type;
         foreach (['name', 'description', 'summary'] as $field) {
@@ -155,8 +193,15 @@ class Nm_offerings extends AdminController
             if ($value === '') unset($offering[$field]); else $offering[$field] = $value;
         }
         foreach (['industries', 'business_needs'] as $field) {
-            $value = (string) $this->input->post($field, false);
-            $offering[$field] = array_values(array_unique(array_filter(array_map('trim', preg_split('/[\\r\\n,]+/', $value) ?: []), 'strlen')));
+            $value = $this->input->post($field);
+            if (!is_array($value)) $value = [];
+            $questionnaire = $this->catalog->workingCatalogue()['catalogue']['questionnaire'] ?? [];
+            $taxonomyField = $field === 'industries' ? 'industry' : 'business_need';
+            $allowed = [];
+            foreach (($questionnaire['definition']['steps'] ?? []) as $step) if (($step['name'] ?? null) === $taxonomyField) $allowed = ($step['options'] ?? []) + ($step['more'] ?? []);
+            $selected = array_values(array_unique(array_filter(array_map('strval', $value), static fn($id) => $id !== '')));
+            foreach ($selected as $id) if (!array_key_exists($id, $allowed)) throw new InvalidArgumentException('Select taxonomy values from the published questionnaire.');
+            $offering[$field] = $selected;
         }
         $prices = $this->input->post('prices');
         $offering['prices'] = [];

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "89075504b0de432ef5d9fbb4294ea2a0",
+    "content-hash": "08d30d7c97dffaf00f086996eb1c05dc",
     "packages": [
         {
             "name": "numerimondes/offerings",
@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/numerimondes-offerings",
-                "reference": "0eea0ea788dbacd84db1fcd03ed2d06632dbadda"
+                "reference": "a1b586b6be2eb63ab4c5e078f83d176cda46e706"
             },
             "require": {
                 "ext-json": "*",
@@ -29,7 +29,7 @@
             ],
             "description": "Shared Numerimondes offerings domain, SQLite catalogue, pricing, and partner API client.",
             "transport-options": {
-                "symlink": false,
+                "symlink": true,
                 "relative": true
             }
         },

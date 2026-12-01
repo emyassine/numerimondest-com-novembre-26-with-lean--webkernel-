@@ -4,17 +4,13 @@ Standalone Numerimondes Studio site built with Webkernel and Simple Site.
 
 The Studio pages are served from the domain root. Page templates live directly
 in `app/resources/views/`; reusable components are in `app/resources/components/`.
-Project, capability and service-offer data live separately in
-`app/resources/data/studio/projects/`, `capabilities/` and the canonical
-`app/resources/data/studio/offerings.php` seed. Shared offering models, validation,
-pricing and SQLite persistence live in `packages/numerimondes-offerings`; the
-Perfex module supplies its admin interface, while `app/src/Studio` contains
-Webkernel-specific controllers, presentation, and seed-migration utilities.
-Capabilities describe the team's areas of expertise under `/capabilities`; the
-service enquiry marketplace under `/services` reads the published revision of a
-single SQLite-backed offerings catalogue. Staff manage offerings in the
-Numerimondes Offerings module inside Perfex; deployment and partner setup are
-documented in `docs/offerings-operations.md`.
+Projects and offerings live in the published SQLite catalogue at
+`storage/databases/offerings.sqlite`. There are no parallel PHP data catalogues.
+Shared offering models, validation, pricing and persistence live in
+`packages/numerimondes-offerings`; the Perfex module supplies its admin interface,
+while `app/src/Studio` contains Webkernel-specific controllers and presentation.
+The project pages, services marketplace and partner API read the same published
+revision. Team capability pages and their duplicate data were removed.
 Fonts are in `app/resources/assets/fonts/`.
 Studio stylesheets live in `app/resources/css/studio/`; the website component
 loads every CSS file in that directory from the wildcard configured in

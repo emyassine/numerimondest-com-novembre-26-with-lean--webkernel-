@@ -5,8 +5,6 @@ namespace App\Studio\Presentation;
 use App\Studio\Presentation\ServiceFitFlow;
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
-use Numerimondes\Offerings\Catalog\Taxonomy\BusinessNeed;
-use Numerimondes\Offerings\Catalog\Taxonomy\Industry;
 use Webkernel\Platform\Support\View\ComponentAttributeBag;
 
 /** Builds the complete public services page view model from the published catalogue. */
@@ -103,7 +101,7 @@ final class ServicesPageData
             $mandate['practice'] = $practice;
             $mandate['practice_name'] = [
                 'brand' => 'Brand', 'digital' => 'Digital', 'systems' => 'Systems',
-                'intel' => 'Advisory & research', 'recruit' => 'Talent', 'sales' => 'Sales',
+                'intel' => 'Advisory and research', 'recruit' => 'Talent', 'sales' => 'Sales',
             ][$practice] ?? ucfirst($practice);
             $catalog['mandates'][] = $mandate;
             $all[$id] = $mandate;
@@ -141,17 +139,18 @@ final class ServicesPageData
         $needAnswer = is_string($query['business_need'] ?? null) ? $query['business_need'] : '';
         $businessStructureAnswer = is_string($query['business_structure'] ?? null) ? $query['business_structure'] : '';
         $businessStructures = array_keys(ServiceFitFlow::businessStructures());
-        $journeyOptions = ServiceFitFlow::journeyAnswerOptions();
+        $survey = OfferingCatalog::survey();
+        $journeyOptions = $survey->answerOptions();
         $initialAnswers = [];
-        if (Industry::tryFrom($industryAnswer) !== null) $initialAnswers['industry'] = $industryAnswer;
-        if (BusinessNeed::tryFrom($needAnswer) !== null) $initialAnswers['business_need'] = $needAnswer;
+        if (isset(ServiceFitFlow::industryOptions()[$industryAnswer])) $initialAnswers['industry'] = $industryAnswer;
+        if (isset(ServiceFitFlow::businessNeedOptions()[$needAnswer])) $initialAnswers['business_need'] = $needAnswer;
         if (in_array($businessStructureAnswer, $businessStructures, true)) $initialAnswers['business_structure'] = $businessStructureAnswer;
         foreach ($journeyOptions as $field => $allowedAnswers) {
             $answer = $query[$field] ?? '';
             if (!is_string($answer) || !in_array($answer, $allowedAnswers, true)) continue;
             $initialAnswers[$field] = $answer;
         }
-        $fitCategoryCount = ServiceFitFlow::categoryCount($initialAnswers);
+        $fitCategoryCount = $survey->categoryCount($initialAnswers);
         $fitAttempted = array_intersect(array_keys($query), array_merge(['industry', 'business_need', 'business_structure'], array_keys($journeyOptions))) !== [];
         $servicesByPractice = [];
         foreach ($all as $service) $servicesByPractice[$slugify((string) $service['practice_name'])][] = $service;
@@ -159,14 +158,14 @@ final class ServicesPageData
         $ownerOnly = ($query['owner'] ?? null) === '1';
         $selectedPractice = array_key_exists($requestedPractice, $practiceMap) ? $requestedPractice : '';
         $selectedEngagement = array_key_exists($requestedEngagement, $engagementMap) ? $requestedEngagement : '';
-        $fitQualified = $fitCategoryCount >= 2;
+        $fitQualified = $fitCategoryCount >= 1;
 
         return [
             'allServices' => $all, 'mandateCount' => count($all) + ($revenueForce !== [] ? 1 : 0), 'services' => $all, 'servicesByPractice' => $servicesByPractice,
             'catalogData' => $catalog, 'revenueForce' => $revenueForce,
-            'industryOptions' => Industry::options(), 'businessNeedOptions' => BusinessNeed::options(),
+            'industryOptions' => ServiceFitFlow::industryOptions(), 'businessNeedOptions' => ServiceFitFlow::businessNeedOptions(),
             'initialAnswers' => $initialAnswers, 'fitCategoryCount' => $fitCategoryCount,
-            'fitQualified' => $fitCategoryCount >= 2, 'fitAttempted' => $fitAttempted,
+            'fitQualified' => $fitQualified, 'fitAttempted' => $fitAttempted,
             'currencyOptions' => $currencyOptions,
             'displayCurrency' => $selectedCurrency, 'rateMetadata' => CurrencyRates::displayMetadata($selectedCurrency),
             'searchQuery' => $searchQuery,
@@ -176,12 +175,12 @@ final class ServicesPageData
             'threeColumnGrid' => (new ComponentAttributeBag())->grid(['default' => 1, 'md' => 2, 'lg' => 3])->style('gap: 1rem'),
             'fourColumnGrid' => (new ComponentAttributeBag())->grid(['default' => 1, 'md' => 2, 'lg' => 4])->style('gap: 1rem'),
             'selector' => [
-                'industries' => Industry::options(),
-                'business_needs' => BusinessNeed::options(),
+                'industries' => ServiceFitFlow::industryOptions(),
+                'business_needs' => ServiceFitFlow::businessNeedOptions(),
                 'action' => simple_site('studio', 'services'),
                 'recommendationsAction' => simple_site('studio', 'services/recommendations'),
                 'method' => 'get',
-                'minCategories' => 2,
+                'minCategories' => 1,
                 'initialAnswers' => $initialAnswers,
                 'showMinError' => $fitAttempted && ! $fitQualified,
                 'qualified' => $fitQualified,

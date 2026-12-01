@@ -6,6 +6,6 @@ use Webkernel\ServiceProvider;
 
 final class SimpleSiteProvider extends ServiceProvider
 {
-    public const array CONFIG = [__DIR__.'/../../config/simple-site.php'];
+    public const array CONFIG = [dirname(__DIR__, 2).'/config/simple-site.php'];
     public const array ROUTES = [__DIR__.'/../../routes.php'];
 }

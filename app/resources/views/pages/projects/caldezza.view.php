@@ -1,5 +1,5 @@
 @php
-use App\Studio\Catalog\ProjectCatalog;
+use Numerimondes\Offerings\Content\ProjectCatalog;
     $project = ProjectCatalog::find('caldezza');
 @endphp
 

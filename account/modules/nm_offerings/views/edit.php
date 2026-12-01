@@ -8,9 +8,6 @@ $english = static function ($field) use ($offering) {
     $translations = $offering[$field] ?? [];
     return html_escape(is_array($translations) ? (string) ($translations['en'] ?? '') : '');
 };
-$lines = static function ($field) use ($offering) {
-    return html_escape(implode("\n", is_array($offering[$field] ?? null) ? $offering[$field] : []));
-};
 $prices = is_array($offering['prices'] ?? null) ? $offering['prices'] : [];
 $relations = is_array($offering['relations'] ?? null) ? $offering['relations'] : [];
 ?>
@@ -28,6 +25,7 @@ $relations = is_array($offering['relations'] ?? null) ? $offering['relations'] :
                 </div>
                 <?php echo form_open(admin_url('nm-offerings/save')); ?>
                 <?php echo form_hidden('original_id', $is_new ? '' : ($offering['id'] ?? '')); ?>
+                <?php echo form_hidden('base_revision', $working_revision); ?>
                 <div class="panel_s"><div class="panel-body">
                     <h4>Offering details</h4>
                     <div class="row">
@@ -37,7 +35,7 @@ $relations = is_array($offering['relations'] ?? null) ? $offering['relations'] :
                         <div class="col-md-6">
                             <div class="form-group"><label for="type">Offering type</label>
                                 <select class="form-control" id="type" name="type" required>
-                                    <?php foreach (['mandate', 'software', 'playbook', 'service'] as $type) { ?>
+                                    <?php foreach ($offering_types as $type) { ?>
                                         <option value="<?php echo $type; ?>" <?php echo ($offering['type'] ?? 'service') === $type ? 'selected' : ''; ?>><?php echo ucfirst($type); ?></option>
                                     <?php } ?>
                                 </select>
@@ -53,8 +51,18 @@ $relations = is_array($offering['relations'] ?? null) ? $offering['relations'] :
                         <?php } ?>
                     </div>
                     <div class="row">
-                        <div class="col-md-6"><?php echo render_textarea('industries', 'Industries (one ID per line)', $lines('industries'), ['rows' => 6]); ?></div>
-                        <div class="col-md-6"><?php echo render_textarea('business_needs', 'Business needs (one ID per line)', $lines('business_needs'), ['rows' => 6]); ?></div>
+                        <?php foreach (['industries' => 'Supported industries', 'business_needs' => 'Business needs'] as $taxonomyField => $taxonomyLabel) { ?>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="<?php echo html_escape($taxonomyField); ?>"><?php echo html_escape($taxonomyLabel); ?></label>
+                                    <select class="form-control" id="<?php echo html_escape($taxonomyField); ?>" name="<?php echo html_escape($taxonomyField); ?>[]" multiple size="8">
+                                        <?php foreach ($taxonomy_choices[$taxonomyField] as $taxonomyId => $taxonomyName) { ?>
+                                            <option value="<?php echo html_escape($taxonomyId); ?>" <?php echo in_array($taxonomyId, $offering[$taxonomyField] ?? [], true) ? 'selected' : ''; ?>><?php echo html_escape($taxonomyName); ?></option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+                        <?php } ?>
                     </div>
                     <div class="row">
                         <div class="col-md-6">

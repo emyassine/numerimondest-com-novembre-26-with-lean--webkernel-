@@ -6,6 +6,7 @@
     'favicon' => 'brand/pwa-icon-192.png',
     'site_ui' => [],
     'page_path' => '',
+    'request_path' => '/',
     'site_prefix' => '/',
     'preload_images' => [],
 ])
@@ -52,6 +53,7 @@
         $studioBackground = '#f1f5f9';
     }
     $sitePrefix = rtrim($site_prefix, '/');
+    $requestPath = is_string($request_path) && $request_path !== '' ? $request_path : '/';
     $home = $sitePrefix.'/';
     $isServicesIndex = trim($page_path, '/') === 'services';
     $headerContrast = ($site_ui['header']['contrast'] ?? 'sections') === 'sections';
@@ -70,9 +72,9 @@
       <meta name="color-scheme" content="{{ $forceLightMode ? 'light' : 'light dark' }}">
       <meta name="description" content="{{ $description }}">
       <meta name="theme-color" content="{{ $studioBackground }}">
-      <link rel="manifest" href="/manifest.webmanifest">
-      <link rel="sitemap" type="application/xml" href="/sitemap.xml">
-      <link rel="alternate" type="application/rss+xml" title="Numerimondes updates" href="/rss.xml">
+      <link rel="manifest" href="{{ simple_site('studio', 'manifest.webmanifest') }}">
+      <link rel="sitemap" type="application/xml" href="{{ simple_site('studio', 'sitemap.xml') }}">
+      <link rel="alternate" type="application/rss+xml" title="Numerimondes updates" href="{{ simple_site('studio', 'rss.xml') }}">
       <link rel="apple-touch-icon" href="{{ simple_site('studio', $favicon) }}">
       <meta name="apple-mobile-web-app-capable" content="yes">
       <meta name="mobile-web-app-capable" content="yes">

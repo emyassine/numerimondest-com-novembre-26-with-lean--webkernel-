@@ -2,57 +2,10 @@
     $about = [
         'intro' => 'Numerimondes is an independent consulting and solutions company based in Casablanca, Morocco. We connect business insight, technology and specialist expertise to explore opportunities, improve operations and turn ideas into practical projects.',
         'about' => 'Numerimondes SARL AU works with business owners, executives and operational leaders who face a specific challenge or opportunity. Each engagement starts with an agreed objective and a clear scope. Our founder leads qualification, solution direction and delivery coordination, bringing in developers, consultants, operators and specialist partners when the work requires them. We remain accountable for the work we undertake.',
-        'expertise' => [
-            [
-                'name' => 'business performance',
-                'items' => [
-                    'Opportunity and market research',
-                    'Commercial strategy and business development',
-                    'Operational diagnosis and process improvement',
-                    'Project structuring and decision support',
-                ],
-            ],
-            [
-                'name' => 'software & automation',
-                'items' => [
-                    'Custom business applications and internal tools',
-                    'Systems integration and automation',
-                    'Document workflows and AI-assisted tasks',
-                    'Software engineering, including Rust initiatives',
-                ],
-            ],
-            [
-                'name' => 'infrastructure & connected operations',
-                'items' => [
-                    'Infrastructure planning and deployment',
-                    'Self-hosted and managed environments',
-                    'Equipment integration and monitoring',
-                    'Operational continuity and scoped security work',
-                ],
-            ],
-            [
-                'name' => 'people & organizations',
-                'items' => [
-                    'Organizational workflows and coordination',
-                    'Reporting and service operations',
-                    'Staff training and onboarding',
-                    'People-related solutions as scope and readiness allow',
-                ],
-            ],
-            [
-                'name' => 'research & ventures',
-                'items' => [
-                    'Technical and commercial feasibility',
-                    'Focused prototypes and experiments',
-                    'New product, service and partnership concepts',
-                    'Evidence-led decisions on what to pursue next',
-                ],
-            ],
-        ],
         'team' => [
             [
                 'name' => 'Yassine El Moumen',
-                'role' => 'Founder & Managing Director',
+                'role' => 'Founder and Managing Director',
                 'bio' => 'His experience brings together operational management, project delivery, training, consulting and software engineering. Research into technology, markets and how organizations work informs a practical approach grounded in business realities.',
                 'images' => [
                     ['src' => 'about/yassine-el-moumen-founder-portrait-casablanca.jpg', 'alt' => 'Portrait of Yassine El Moumen, founder of Numerimondes, wearing a black shirt', 'width' => 4928, 'height' => 3264],
@@ -169,41 +122,6 @@
             </div>
             <div>
                 <p class="bigger">Expected benefits are assessed for each engagement. Specific results depend on the project and its implementation; examples and visuals on this site are illustrative unless explicitly identified otherwise.</p>
-            </div>
-        </section>
-
-        <style>
-            .nm-expertise-grid { display:grid; grid-template-columns:1fr; gap:50px 30px; }
-            .nm-expertise-grid article { display:flex; flex-direction:column; gap:30px; }
-            .nm-expertise-grid h3 { margin:0; font:400 16px/1.19 var(--nm-title); letter-spacing:.19em; text-transform:uppercase; }
-            .nm-expertise-grid ul { margin:0; padding:0; list-style:none; }
-            .nm-expertise-grid li { display:flex; align-items:center; gap:8px; margin:0; color:var(--nm-ink); }
-            @media (max-width:700px) {
-                .nm-expertise-grid { gap:35px 20px; }
-                .nm-expertise-grid article { gap:20px; }
-                .nm-expertise-grid h3 { font-size:12px; }
-            }
-        </style>
-        <section class="nm-about-section">
-            <div>
-                <h2>Our expertise</h2>
-            </div>
-            <div>
-                <div class="nm-expertise-grid">
-                    @foreach ($about['expertise'] as $service)
-                        <article>
-                            <h3>{{ $service['name'] }}</h3>
-                            <ul>
-                                @foreach ($service['items'] as $item)
-                                    <li>
-                                        <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" />
-                                        <p class="bigger secondary-text uppercase">{{ $item }}</p>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </article>
-                    @endforeach
-                </div>
             </div>
         </section>
 

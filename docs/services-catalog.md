@@ -1,36 +1,19 @@
 # Services catalogue
 
-The services page is driven by one revisioned offerings catalogue. Its canonical
-seed is `app/resources/data/studio/offerings.php`; after initialization, published
-and draft data are stored in the SQLite database configured by
-`NM_OFFERINGS_DATABASE` (default `storage/databases/offerings.sqlite`). Runtime
-routes never seed or fall back to PHP catalogue arrays.
+The published SQLite snapshot in `storage/databases/offerings.sqlite` is the sole source for offerings and project records. It currently contains 58 offers and four projects. Drafts and publications use the same revision document, so a publication cannot expose one without the other.
 
-The catalogue contains 16 active mandates, a separate Revenue Force offer, three
-vertical software modules, five executive playbooks, and parent-linked detail-only
-extensions. The 20 extension prices remain provisional pending owner validation.
-The active catalogue cards, details, recommendations, shortlist, inquiry quotes,
-administration editor and partner API all resolve the same published revision.
+The catalogue includes 16 active mandates, a separate Revenue Force offer, three vertical software modules, five executive playbooks, and parent-linked detail-only extensions. Cards, details, recommendations, shortlist, inquiry quotes, Perfex administration and the partner API read that publication.
 
 ## Operations
 
-See [Offerings catalogue operations](offerings-operations.md) for first-time
-initialization, guarded data migration, administration, partner setup, backups,
-and currency-rate refresh.
+See [Offerings catalogue operations](offerings-operations.md) for database setup, administration, partner setup, backups and currency-rate refresh.
 
-The interactive filter continues to show the full catalogue while the industry,
-business-need and optional business-journey selectors populate a separate
-recommendations area. Selector analytics contain daily aggregate counts only.
-Partner distribution uses the authenticated API and client package under
-`packages/numerimondes-offerings/`.
+The service selector reads published taxonomy and questionnaire data. Selector analytics contain daily aggregate counts only. Partner distribution uses the authenticated API and client package under `packages/numerimondes-offerings/`.
 
 ## Pending business decisions
 
-- Extension amounts were supplied as placeholders and need approval.
-- Confirm partner-specific price overrides and settlement shares per commercial
-  agreement before enabling a partner registry entry.
+- Confirm extension amounts before commercial use.
+- Confirm partner-specific price overrides and settlement shares before enabling a partner registry entry.
 - Add the daily FX refresh command to the production HestiaCP schedule.
-- Configure the production Perfex lead-hook URL and secret in the PHP-FPM
-  environment before accepting live service inquiries.
-- Run a representative production partner integration after the partner's
-  credentials and allowed offering list are provisioned.
+- Configure the production Perfex lead-hook URL and secret in PHP-FPM before accepting live service inquiries.
+- Run a representative production partner integration after partner credentials and allowed offering IDs are provisioned.

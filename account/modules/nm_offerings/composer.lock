@@ -1,0 +1,48 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "907a52218152394380ab5da1a5f095f6",
+    "packages": [
+        {
+            "name": "numerimondes/offerings",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../../../packages/numerimondes-offerings",
+                "reference": "a1b586b6be2eb63ab4c5e078f83d176cda46e706"
+            },
+            "require": {
+                "ext-json": "*",
+                "php": ">=8.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Numerimondes\\Offerings\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Shared Numerimondes offerings domain, SQLite catalogue, pricing, and partner API client.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": ">=8.2"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.9.0"
+}

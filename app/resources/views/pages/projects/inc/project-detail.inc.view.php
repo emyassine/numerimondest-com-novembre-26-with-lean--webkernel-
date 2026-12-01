@@ -3,7 +3,7 @@
 ])
 
 @php
-use App\Studio\Catalog\ProjectCatalog;
+use Numerimondes\Offerings\Content\ProjectCatalog;
 use App\Studio\Presentation\ImagenPreloads;
     $coverSource = simple_site('studio', $project['cover']);
     ImagenPreloads::register($coverSource);

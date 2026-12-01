@@ -3,33 +3,24 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 use Numerimondes\Offerings\Catalog\OfferingCatalogValidator;
+use Numerimondes\Offerings\Catalog\QuestionnaireValidator;
 use Numerimondes\Offerings\Persistence\OfferingStore;
 
 /** Shared access to the website's canonical SQLite catalogue. */
 class Nm_offerings_catalog
 {
-    private static $autoloadRegistered = false;
     private $databasePath;
 
     public function __construct($databasePath = null, $projectRoot = null)
     {
         $projectRoot = $projectRoot ?: realpath(FCPATH . '..');
-        if (!is_string($projectRoot) || !is_dir($projectRoot . '/packages/numerimondes-offerings/src')) {
-            throw new RuntimeException('The Numerimondes Offerings package is not available beside the Perfex installation.');
-        }
+        if (!is_string($projectRoot) || !is_dir($projectRoot)) throw new RuntimeException('The shared Numerimondes application root is unavailable to Perfex.');
         if (!extension_loaded('pdo_sqlite')) {
             throw new RuntimeException('Enable the PDO SQLite extension for the PHP process serving Perfex.');
         }
-        if (!self::$autoloadRegistered) {
-            spl_autoload_register(static function ($class) use ($projectRoot) {
-                $prefix = 'Numerimondes\\Offerings\\';
-                if (strncmp($class, $prefix, strlen($prefix)) !== 0) return;
-                $relative = str_replace('\\', DIRECTORY_SEPARATOR, substr($class, strlen($prefix)));
-                $file = $projectRoot . '/packages/numerimondes-offerings/src/' . $relative . '.php';
-                if (is_file($file)) require_once $file;
-            }, true, true);
-            self::$autoloadRegistered = true;
-        }
+        $autoload = __DIR__ . '/../vendor/autoload.php';
+        if (!is_file($autoload)) throw new RuntimeException('Install the Nm Offerings Composer dependencies in account/modules/nm_offerings.');
+        require_once $autoload;
         $configuredPath = getenv('NM_OFFERINGS_DATABASE');
         $this->databasePath = $databasePath ?: (is_string($configuredPath) && trim($configuredPath) !== ''
             ? $configuredPath
@@ -60,7 +51,8 @@ class Nm_offerings_catalog
         if (!is_array($catalogue['offerings'] ?? null)) {
             throw new InvalidArgumentException('The catalogue must contain an offerings list.');
         }
-        OfferingCatalogValidator::validate($catalogue['offerings']);
+        $taxonomyOptions = isset($catalogue['questionnaire']) ? QuestionnaireValidator::taxonomyOptions($catalogue['questionnaire']) : null;
+        OfferingCatalogValidator::validate($catalogue['offerings'], $taxonomyOptions);
     }
 
     public function all($includeDetailOnly = false)

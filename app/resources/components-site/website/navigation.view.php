@@ -35,7 +35,7 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
     $nav_items['footer'][] = ['key' => 'staff-login', 'href' => $studio_config['crm']['staff_login'], 'label' => 'Staff login', 'external' => true];
     $nav_items['footer'][] = ['key' => 'phone', 'href' => $studio_config['contact']['phone']['href'], 'label' => $studio_config['contact']['phone']['display'], 'class' => 'nm-footer-email'];
     $nav_items['footer'][] = ['key' => 'privacy', 'href' => $nav_base.'/privacy', 'label' => 'Privacy policy', 'class' => 'nm-footer-privacy'];
-    $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/pricing-policy', 'label' => 'Pricing & engagement', 'class' => 'nm-footer-privacy'];
+    $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/pricing-policy', 'label' => 'Pricing and engagement', 'class' => 'nm-footer-privacy'];
 @endphp
 
 <style>

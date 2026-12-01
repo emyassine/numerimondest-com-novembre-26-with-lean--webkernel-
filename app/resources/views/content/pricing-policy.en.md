@@ -1,10 +1,10 @@
-# Pricing & Engagement Policy
+# Pricing and Engagement Policy
 
 Our published prices make it easier to understand the level of engagement before a conversation. They are starting points for defined scopes; the final scope, schedule and fee are confirmed in a written proposal.
 
 ## Minimum build standards
 
-Business website and CRM & client portal engagements start at **25,000 MAD**. Each is scoped around the organisation's goals, content, workflows and launch requirements. We do not reduce the work to a template-only handoff: the agreed proposal sets out the deliverables, responsibilities, review points and launch support before work begins.
+Business website and CRM and client portal engagements start at **25,000 MAD**. Each is scoped around the organisation's goals, content, workflows and launch requirements. We do not reduce the work to a template-only handoff: the agreed proposal sets out the deliverables, responsibilities, review points and launch support before work begins.
 
 ## Clear, considered pricing
 

@@ -29,8 +29,8 @@ try {
     $store = new OfferingStore($temporary.'/catalog.sqlite');
     $store->saveDraft(['offerings' => [
         ['id' => 'catalog-offer', 'type' => 'service', 'name' => ['en' => 'Catalog'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'fee', 'amount_mad' => 10000, 'billing' => 'one_time', 'unit' => 'workflow', 'internal' => ['cost_mad' => 8000]]], 'relations' => [['offering_id' => 'hidden-offer', 'type' => 'extension', 'optional' => true, 'visibility' => 'detail_only'], ['offering_id' => 'maintenance-plan', 'type' => 'maintenance', 'optional' => true, 'visibility' => 'detail_only']], 'category' => 'Business systems', 'practice' => 'digital', 'format' => 'Mandate', 'engagement' => 'Project', 'cat' => 'old-category', 'fmt' => 'oneoff', 'tier' => 'old-tier', 'card_description' => 'Legacy copy', 'related_slugs' => ['hidden-offer'], 'active' => true, 'visibility' => 'catalog', 'internal' => ['commission' => 1000], 'source' => ['client_secret' => 'must not be exposed']],
-        ['id' => 'hidden-offer', 'type' => 'service', 'name' => ['en' => 'Hidden'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'addon', 'amount_mad' => 2000, 'billing' => 'one_time']], 'relations' => [], 'active' => true, 'visibility' => 'detail-only'],
-        ['id' => 'maintenance-plan', 'type' => 'service', 'name' => ['en' => 'Maintenance'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'monthly', 'amount_mad' => 500, 'billing' => 'monthly']], 'relations' => [], 'active' => true, 'visibility' => 'detail-only'],
+        ['id' => 'hidden-offer', 'type' => 'service', 'name' => ['en' => 'Hidden'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'addon', 'amount_mad' => 2000, 'billing' => 'one_time']], 'relations' => [], 'active' => true, 'visibility' => 'detail_only'],
+        ['id' => 'maintenance-plan', 'type' => 'service', 'name' => ['en' => 'Maintenance'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'monthly', 'amount_mad' => 500, 'billing' => 'monthly']], 'relations' => [], 'active' => true, 'visibility' => 'detail_only'],
         ['id' => 'unavailable-offer', 'type' => 'service', 'name' => ['en' => 'Not allowed'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [], 'relations' => [], 'active' => true, 'visibility' => 'catalog'],
     ]], 'test');
     $store->publish('test');
@@ -79,7 +79,7 @@ try {
     $standalone = PartnerOfferingController::quote($post(['partner_id' => 'partner-test', 'items' => [['offering_id' => 'hidden-offer', 'quantity' => 1]]]), $store, $quotes);
     verify($standalone->getStatusCode() === 422, 'Detail-only extensions cannot be quoted without their parent.');
     $quoteResponse = PartnerOfferingController::quote($post(['partner_id' => 'partner-test', 'items' => [['offering_id' => 'catalog-offer', 'quantity' => 1], ['offering_id' => 'hidden-offer', 'quantity' => 1]]]), $store, $quotes);
-    verify($quoteResponse->getStatusCode() === 201, 'Partner quote request should produce a server-authoritative quote.');
+    verify($quoteResponse->getStatusCode() === 201, 'Partner quote request should produce a server-authoritative quote: '.$quoteResponse->getContent());
     $maintenanceQuote = PartnerOfferingController::quote($post(['partner_id' => 'partner-test', 'items' => [['offering_id' => 'catalog-offer', 'quantity' => 1], ['offering_id' => 'maintenance-plan', 'quantity' => 1]]]), $store, $quotes);
     verify($maintenanceQuote->getStatusCode() === 201, 'A partner must be able to quote an authorized maintenance offering together with its parent.');
     $quote = json_decode($quoteResponse->getContent(), true, 512, JSON_THROW_ON_ERROR);

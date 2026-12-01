@@ -7,7 +7,7 @@ use Numerimondes\Offerings\Catalog\OfferingType;
 use Numerimondes\Offerings\Catalog\PriceComponent;
 use Numerimondes\Offerings\Pricing\OfferingPriceResolver;
 use Numerimondes\Offerings\Pricing\PartnerPriceRule;
-use App\Studio\Pricing\CurrencyRates;
+use Webkernel\SimpleSite\Pricing\CurrencyRates;
 
 function assertSameValue(mixed $expected, mixed $actual, string $message): void
 {
@@ -17,7 +17,7 @@ function assertSameValue(mixed $expected, mixed $actual, string $message): void
 }
 
 $recruitment = new Offering(
-    'recruitment', OfferingType::Service, ['en' => 'Recruitment'], ['en' => ''], [], [], [
+    id: 'recruitment', type: OfferingType::Service, name: ['en' => 'Recruitment'], description: ['en' => ''], taxonomies: [], prices: [
         new PriceComponent('recruitment-fee', null, 'percentage', percentage: 46.0, basis: ['value_key' => 'monthly_salary_mad']),
     ],
 );
@@ -39,8 +39,8 @@ $foreignBasis = $resolver->resolve($recruitment, 'EUR', basisValues: ['monthly_s
 assertSameValue(9200.0, $foreignBasis['amount'], 'Foreign salary bases are converted to MAD before applying percentage pricing.');
 
 $fixed = new Offering(
-    'fixed-service', OfferingType::Service, ['en' => 'Fixed'], ['en' => ''], [], [],
-    [new PriceComponent('fixed-fee', 10000)],
+    id: 'fixed-service', type: OfferingType::Service, name: ['en' => 'Fixed'], description: ['en' => ''], taxonomies: [],
+    prices: [new PriceComponent('fixed-fee', 10000)],
 );
 $rule = new PartnerPriceRule('partner-a', 'fixed-service', 'adjust_percent', adjustmentPercent: 10);
 $partner = $resolver->resolve($fixed, 'EUR', $rule, ratesPerMad: $rates)[0];
