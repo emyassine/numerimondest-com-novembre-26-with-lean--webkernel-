@@ -148,6 +148,7 @@ final class PageDiscovery
             'ttf' => 'font/ttf',
             'webp' => 'image/webp',
             'webm' => 'video/webm',
+            'webmanifest' => 'application/manifest+json; charset=UTF-8',
             'woff' => 'font/woff',
             'woff2' => 'font/woff2',
         ];

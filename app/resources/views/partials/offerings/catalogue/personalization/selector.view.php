@@ -32,7 +32,7 @@
     'initialAnswers' => [],
     'showMinError' => false,
     'qualified' => false,
-    'image' => 'market-fit/operations-team.jpg',
+    'image' => 'services/operations-team.jpg',
     'imageAlt' => 'A team collaborating around a table',
     'stepImages' => [],
     'stepImageAlts' => [],

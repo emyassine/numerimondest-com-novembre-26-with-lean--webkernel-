@@ -51,5 +51,6 @@ foreach ($sites as $siteKey => $site) {
         Route::get($routePath('rss.xml'), [SiteController::class, 'rss']);
     }
     Route::get($routePath('llms.txt'), [SiteController::class, 'llms']);
+    Route::get($routePath('{path:.*\\.(?:avif|bmp|css|eot|gif|jpe?g|m4v|mov|mp4|js|json|ogv|ogg|otf|pdf|png|svg|tif|tiff|ttf|webp|webm|woff2?|webmanifest)}'), [SiteController::class, 'page']);
     Route::get($routePath('{path:.*}'), [SiteController::class, 'page']);
 }

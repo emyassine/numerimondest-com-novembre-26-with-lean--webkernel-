@@ -2,7 +2,6 @@
 
 use App\Studio\Http\MarketFitController;
 use App\Studio\Http\PartnerOfferingController;
-use App\Studio\Http\PwaController;
 use App\Studio\Http\ServiceInquiryController;
 use App\Studio\Http\ServiceMandateController;
 use App\Studio\Http\ShortlistController;
@@ -13,8 +12,6 @@ $api_version = (int) 1;
 /*------------------------------------------*
 // PWA
 /*------------------------------------------*/
-Route::get('/manifest.webmanifest', [PwaController::class, 'manifest']);
-Route::get('/service-worker.js', [PwaController::class, 'serviceWorker']);
 
 /*------------------------------------------*
 // Service Inquiry, Shortlist & Recommendations
