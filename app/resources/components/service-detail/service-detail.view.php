@@ -4,6 +4,7 @@
 ])
 
 @php
+    \App\Studio\Analytics\MarketFitAnalytics::recordEvent('detail_open');
     $imageSource = $service['image'] ?? '';
     if (is_string($imageSource) && $imageSource !== '') {
         \App\Studio\Presentation\ImagenPreloads::register($imageSource);

@@ -356,7 +356,7 @@ final class SiteController
             'page_url' => self::pageUrl($site, $page['path']),
             'site_prefix' => $prefix,
         ], $page['props']);
-        $html = View::make($page['view'], $props)->render();
+        $html = View::resolve($page['view'], $props)->render();
 
         return new Response($html, (int) ($props['status'] ?? 200), ['Content-Type' => 'text/html; charset=UTF-8']);
     }

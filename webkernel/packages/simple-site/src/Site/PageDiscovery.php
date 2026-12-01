@@ -86,6 +86,36 @@ final class PageDiscovery
                 'file' => $file,
             ];
         }
+
+        foreach (($site['page_providers'] ?? []) as $providerClass) {
+            if (! is_string($providerClass) || ! class_exists($providerClass) || ! is_subclass_of($providerClass, PageProvider::class)) {
+                throw new RuntimeException('Simple-site page providers must implement '.PageProvider::class.'.');
+            }
+
+            foreach ($providerClass::pages($site) as $page) {
+                $path = trim(str_replace('\\', '/', (string) ($page['path'] ?? '')), '/');
+                $view = $page['view'] ?? null;
+                $file = $page['file'] ?? null;
+                if ($path === '' || str_contains($path, "\0") || preg_match('#(?:^|/)\.\.?(?:/|$)#', $path)
+                    || ! is_string($view) || $view === '' || ! is_string($file) || ! is_file($file)
+                ) {
+                    throw new RuntimeException(sprintf('Page provider %s returned an invalid page.', $providerClass));
+                }
+
+                if (isset($pages[$path])) {
+                    throw new RuntimeException(sprintf('Duplicate simple-site URL "%s" from %s and %s.', $path, $pages[$path]['file'], $file));
+                }
+
+                $pages[$path] = [
+                    'path' => $path,
+                    'view' => $view,
+                    'props' => is_array($page['props'] ?? null) ? $page['props'] : [],
+                    'file' => $file,
+                    'provider' => $providerClass,
+                ];
+            }
+        }
+
         ksort($pages, SORT_NATURAL);
         if (! isset($pages[''])) {
             throw new RuntimeException('A simple site requires a root index.view.php page.');
@@ -132,6 +162,19 @@ final class PageDiscovery
         // Keep the full lookup for URLs generated from order-prefixed directories.
         foreach (self::pages($site) as $page) {
             if ($page['path'] === $requestedPath) {
+                $providerClass = $page['provider'] ?? null;
+                if (is_string($providerClass) && is_subclass_of($providerClass, PageProvider::class)) {
+                    $resolved = $providerClass::resolve($site, $requestedPath);
+                    if ($resolved === null) {
+                        return null;
+                    }
+                    $page['props'] = array_replace($page['props'], is_array($resolved['props'] ?? null) ? $resolved['props'] : []);
+                    if (is_string($resolved['view'] ?? null)) {
+                        $page['view'] = $resolved['view'];
+                    }
+                    unset($page['provider']);
+                }
+
                 return $page;
             }
         }

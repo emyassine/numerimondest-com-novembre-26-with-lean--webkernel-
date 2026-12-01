@@ -3,7 +3,6 @@
 use App\Studio\Http\MarketFitController;
 use App\Studio\Http\PartnerOfferingController;
 use App\Studio\Http\ServiceInquiryController;
-use App\Studio\Http\ServiceMandateController;
 use App\Studio\Http\ShortlistController;
 use Webkernel\Route\Route;
 
@@ -24,8 +23,3 @@ Route::post('/services/recommendations', [MarketFitController::class, 'record'])
 Route::get("/api/v{$api_version}/offerings", [PartnerOfferingController::class, 'index']);
 Route::get("/api/v{$api_version}/offerings/{id}", [PartnerOfferingController::class, 'show']);
 Route::post("/api/v{$api_version}/quotes", [PartnerOfferingController::class, 'quote']);
-
-/*------------------------------------------*
-// Service Mandates
-/*------------------------------------------*/
-Route::get('/services/{slug}', [ServiceMandateController::class, 'show']);

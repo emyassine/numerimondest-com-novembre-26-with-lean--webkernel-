@@ -12,6 +12,8 @@ For localized sites, give each language a distinct site prefix and set `locale`,
 
 Configure each site under `simple-site.sites` in `config/simple-site.php` with a URL `prefix`, a `pages` directory, and a `view_namespace`. The directory must contain a root `index.view.php`. Each `.view.php` is a normal Webkernel page view and can invoke its website component with page-specific props and a content slot. Optional sibling `.meta.php` files return operational props such as `ogImage`, `robots`, and `updated_at`.
 
+Sites may also declare `page_providers`, a list of classes implementing `Webkernel\SimpleSite\Site\PageProvider`. Providers contribute virtual pages to normal page resolution, sitemap generation, and feed discovery; `resolve()` supplies view props only when a virtual page is requested. This supports catalogue-backed pages without one physical view per record.
+
 Use `simple_site($siteId, $subpath = '')` to build a site's path from its configured prefix. It returns a path, not an absolute URL, so combine it with `app_url()` when a full URL is needed. For example, `app_url(simple_site('marketing', 'legal/terms/'))` follows the current prefix in configuration.
 
 Set `terms_page` on a site to have the package register the stable `/legal/terms/` redirect automatically. Configure `robots_file` and `tdmrep_file` at the package level to serve the corresponding root policy endpoints without application routes.
