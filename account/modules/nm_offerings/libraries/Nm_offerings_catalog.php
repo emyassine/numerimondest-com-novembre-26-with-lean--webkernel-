@@ -4,6 +4,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 use Numerimondes\Offerings\Catalog\OfferingCatalogValidator;
 use Numerimondes\Offerings\Catalog\QuestionnaireValidator;
+use Numerimondes\Offerings\Content\PracticeAreaCatalog;
 use Numerimondes\Offerings\Persistence\OfferingStore;
 
 /** Shared access to the website's canonical SQLite catalogue. */
@@ -53,6 +54,10 @@ class Nm_offerings_catalog
         }
         $taxonomyOptions = isset($catalogue['questionnaire']) ? QuestionnaireValidator::taxonomyOptions($catalogue['questionnaire']) : null;
         OfferingCatalogValidator::validate($catalogue['offerings'], $taxonomyOptions);
+        if (!is_array($catalogue['practice_areas'] ?? null)) {
+            throw new InvalidArgumentException('The catalogue must contain practice areas.');
+        }
+        PracticeAreaCatalog::validate($catalogue['practice_areas']);
     }
 
     public function all($includeDetailOnly = false)

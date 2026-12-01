@@ -11,6 +11,9 @@ use Numerimondes\Offerings\Persistence\OfferingStore;
 $path = sys_get_temp_dir().'/nm-perfex-offerings-'.bin2hex(random_bytes(8)).'.sqlite';
 OfferingStore::initialize($path);
 $catalogue = [
+    'practice_areas' => [
+        ['id' => 'operations-advisory', 'name' => ['en' => 'Operations Advisory'], 'description' => ['en' => 'Research, market intelligence, and structural execution.']],
+    ],
     'offerings' => [
         ['id' => 'public-offer', 'type' => 'service', 'name' => ['en' => 'Public'], 'description' => ['en' => ''], 'industries' => ['education-training'], 'business_needs' => ['operations'], 'prices' => [], 'relations' => [], 'active' => true, 'visibility' => 'catalog'],
         ['id' => 'detail-offer', 'type' => 'service', 'name' => ['en' => 'Detail'], 'description' => ['en' => ''], 'industries' => ['education-training'], 'business_needs' => ['operations'], 'prices' => [], 'relations' => [], 'active' => true, 'visibility' => 'detail_only'],

@@ -1,7 +1,9 @@
 <x-studio::page title="Numerimondes — Ideas, Strategy, Execution" description="Independent consulting and solutions based in Casablanca, Morocco. Business insight, technology and specialist expertise for lasting value." robots="index,follow" :page-width="['desktop' => '1200px']">
     @php
       use Numerimondes\Offerings\Content\ProjectCatalog;
+      use Numerimondes\Offerings\Content\PracticeAreaCatalog;
         $ventureCatalog = ProjectCatalog::initiatives();
+        $practiceAreas = PracticeAreaCatalog::all();
         $venturePresentation = ['caldezza' => ['success', 'gem'], 'feluqa' => ['danger', 'code-2'], 'the-best-recruit' => ['info', 'user-round-search'], 'virtual-assistant-asia' => ['gray', 'globe-2']];
     @endphp
     <style>
@@ -21,12 +23,16 @@
                 .nm-home-hero-2__top { min-height:80vh; align-items:center; margin:0;  }
                 .nm-home-hero-2__right { display:flex; flex-direction:column; align-items:flex-start; gap:1.25rem; }
                 .nm-home-hero-2__bottom { padding-top:0rem; }
+                .nm-home-hero-2__capabilities { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem 2rem; }
+                .nm-home-hero-2__capability { padding-top:.75rem; border-top:1px solid var(--border-default, #e2e8f0); }
                 .nm-home-hero-2__tags { display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 1rem; }
                 @media(max-width:960px) {
                     .nm-home-hero-2__top,
                     .nm-home-hero-2__bottom { grid-template-columns:1fr; gap:2.5rem; }
+                    .nm-home-hero-2__capabilities { grid-template-columns:repeat(2,minmax(0,1fr)); }
                 }
                 @media(max-width:700px) { .nm-home-hero-2 { padding-bottom:3rem; } .nm-home-hero-2__top { min-height:80vh; padding-block:3rem; } }
+                @media(max-width:540px) { .nm-home-hero-2__capabilities { grid-template-columns:1fr; } }
             </style>
             <section class="nm-home-hero-2">
                 <div class="nm-home-hero-2__top">
@@ -42,6 +48,17 @@
                 </div>
 
                 <div class="nm-home-hero-2__bottom">
+                    <section aria-labelledby="nm-home-practice-title">
+                        <h2 class="label-text section-label" id="nm-home-practice-title">Practice Areas</h2>
+                        <div class="nm-home-hero-2__capabilities">
+                            @foreach ($practiceAreas as $practiceArea)
+                                <div class="nm-home-hero-2__capability">
+                                    <h3 class="card-heading">{{ __t($practiceArea->name) }}</h3>
+                                    <p class="small-text secondary-text">{{ __t($practiceArea->description) }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
                     <div>
                         <section aria-labelledby="nm-home-ventures-title">
                             <h2 class="label-text section-label" id="nm-home-ventures-title">Internal Projects // Ventures</h2>
