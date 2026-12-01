@@ -47,10 +47,10 @@ use App\Studio\Presentation\ServicesPageData;
             'action' => simple_site('studio', 'services'),
             'recommendationsAction' => simple_site('studio', 'services/recommendations'),
             'stepImages' => [
-                'business-structure' => 'services/business-structure-workspace.jpg',
-                'industry' => 'services/operations-team.jpg',
-                'need' => 'services/business-need-planning.jpg',
-                'journey' => 'services/business-journey-workshop.jpg',
+                'business-structure' => 'services/img/business-structure-workspace.jpg',
+                'industry' => 'services/img/operations-team.jpg',
+                'need' => 'services/img/business-need-planning.jpg',
+                'journey' => 'services/img/business-journey-workshop.jpg',
             ],
             'stepImageAlts' => [
                 'business-structure' => 'A shared business workspace with people working at laptops',

@@ -14,6 +14,7 @@ return [
         'app/resources/css/studio/base.css',
         'app/resources/components/*/*.css',
         'app/resources/css/studio/*.css',
+        'app/resources/css/studio/*/*.css',
     ],
     'themes' => [
         'sources' => [

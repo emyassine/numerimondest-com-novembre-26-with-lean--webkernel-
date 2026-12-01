@@ -36,7 +36,7 @@ use Webkernel\Csrf;
     'initialAnswers' => [],
     'showMinError' => false,
     'qualified' => false,
-    'image' => 'services/operations-team.jpg',
+    'image' => 'services/img/operations-team.jpg',
     'imageAlt' => 'A team collaborating around a table',
     'stepImages' => [],
     'stepImageAlts' => [],
