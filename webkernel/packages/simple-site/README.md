@@ -2,7 +2,7 @@
 
 Each site may define a `ui` array in `config/simple-site.php`. Simple Site passes it to discovered page views as `$site_ui`, allowing a site's shared view to opt into reusable Dependable UI behaviors without hardcoding those choices into the framework. For example, `['header' => ['contrast' => 'sections']]` enables section-aware header contrast. The layout can apply Dependable UI's `srs-auto-contrast` utility and mark regions with `data-srs-header-tone="light"`; see Dependable UI's base README for the browser runtime contract.
 
-Files placed under a site's configured `pages` directory are public at the same relative URL. For example, `pages/cases/image.png` is served at `/cases/image.png` under that site's prefix. Common raster/vector images, PDFs, fonts, JSON, CSS, and JavaScript files are supported; template, metadata, and other files are not exposed. SVG responses are sandboxed.
+Files placed under a site's configured `pages` directory are public at the same relative URL. For example, `pages/cases/image.png` is served at `/cases/image.png` under that site's prefix. Common raster/vector images, PDFs, fonts, JSON, CSS, JavaScript, and Web App Manifest files are supported; template, metadata, and other files are not exposed. Simple Site registers discovered file paths as exact routes so they take precedence over dynamic application routes. SVG responses are sandboxed.
 
 File-based page discovery and SEO/discovery routes for Webkernel applications.
 

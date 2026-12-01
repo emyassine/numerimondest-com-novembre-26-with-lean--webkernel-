@@ -9,6 +9,36 @@ use SplFileInfo;
 
 final class PageDiscovery
 {
+    /** @var array<string, string> */
+    private const MIME_TYPES = [
+        'avif' => 'image/avif',
+        'bmp' => 'image/bmp',
+        'css' => 'text/css; charset=UTF-8',
+        'eot' => 'application/vnd.ms-fontobject',
+        'gif' => 'image/gif',
+        'jpeg' => 'image/jpeg',
+        'jpg' => 'image/jpeg',
+        'm4v' => 'video/x-m4v',
+        'mov' => 'video/quicktime',
+        'mp4' => 'video/mp4',
+        'js' => 'text/javascript; charset=UTF-8',
+        'json' => 'application/json; charset=UTF-8',
+        'ogv' => 'video/ogg',
+        'ogg' => 'video/ogg',
+        'otf' => 'font/otf',
+        'pdf' => 'application/pdf',
+        'png' => 'image/png',
+        'svg' => 'image/svg+xml',
+        'tif' => 'image/tiff',
+        'tiff' => 'image/tiff',
+        'ttf' => 'font/ttf',
+        'webp' => 'image/webp',
+        'webm' => 'video/webm',
+        'webmanifest' => 'application/manifest+json; charset=UTF-8',
+        'woff' => 'font/woff',
+        'woff2' => 'font/woff2',
+    ];
+
     /** @return list<array{path: string, view: string, props: array<string, mixed>, file: string}> */
     public static function pages(array $site): array
     {
@@ -124,35 +154,7 @@ final class PageDiscovery
             return null;
         }
 
-        $mimeTypes = [
-            'avif' => 'image/avif',
-            'bmp' => 'image/bmp',
-            'css' => 'text/css; charset=UTF-8',
-            'eot' => 'application/vnd.ms-fontobject',
-            'gif' => 'image/gif',
-            'jpeg' => 'image/jpeg',
-            'jpg' => 'image/jpeg',
-            'm4v' => 'video/x-m4v',
-            'mov' => 'video/quicktime',
-            'mp4' => 'video/mp4',
-            'js' => 'text/javascript; charset=UTF-8',
-            'json' => 'application/json; charset=UTF-8',
-            'ogv' => 'video/ogg',
-            'ogg' => 'video/ogg',
-            'otf' => 'font/otf',
-            'pdf' => 'application/pdf',
-            'png' => 'image/png',
-            'svg' => 'image/svg+xml',
-            'tif' => 'image/tiff',
-            'tiff' => 'image/tiff',
-            'ttf' => 'font/ttf',
-            'webp' => 'image/webp',
-            'webm' => 'video/webm',
-            'webmanifest' => 'application/manifest+json; charset=UTF-8',
-            'woff' => 'font/woff',
-            'woff2' => 'font/woff2',
-        ];
-        $mimeType = $mimeTypes[strtolower(pathinfo($relativePath, PATHINFO_EXTENSION))] ?? null;
+        $mimeType = self::mimeType($relativePath);
         if (! is_string($mimeType)) {
             return null;
         }
@@ -167,6 +169,37 @@ final class PageDiscovery
         }
 
         return ['file' => $resolvedFile, 'mime_type' => $mimeType];
+    }
+
+    /** @return list<string> Relative URLs for public files beneath a site's pages directory. */
+    public static function publicAssetPaths(array $site): array
+    {
+        $root = $site['pages'] ?? null;
+        if (! is_string($root) || ! is_dir($root)) {
+            throw new RuntimeException('A simple site must configure an existing pages directory.');
+        }
+
+        $paths = [];
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, RecursiveDirectoryIterator::SKIP_DOTS));
+        foreach ($iterator as $entry) {
+            if (! $entry instanceof SplFileInfo || ! $entry->isFile()) {
+                continue;
+            }
+
+            $relativePath = str_replace('\\', '/', substr($entry->getPathname(), strlen(rtrim($root, '/\\')) + 1));
+            if (self::mimeType($relativePath) !== null) {
+                $paths[] = $relativePath;
+            }
+        }
+
+        sort($paths, SORT_NATURAL);
+
+        return array_values(array_unique($paths));
+    }
+
+    private static function mimeType(string $path): ?string
+    {
+        return self::MIME_TYPES[strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? null;
     }
 
     private static function stripOrderPrefix(string $part): string

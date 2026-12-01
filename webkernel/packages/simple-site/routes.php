@@ -3,6 +3,7 @@
 use Webkernel\Config\Config;
 use Webkernel\Route\Route;
 use Webkernel\SimpleSite\Http\SiteController;
+use Webkernel\SimpleSite\Site\PageDiscovery;
 
 $sites = Config::get('simple-site.sites', []);
 if (! is_array($sites)) {
@@ -51,6 +52,12 @@ foreach ($sites as $siteKey => $site) {
         Route::get($routePath('rss.xml'), [SiteController::class, 'rss']);
     }
     Route::get($routePath('llms.txt'), [SiteController::class, 'llms']);
-    Route::get($routePath('{path:.*\\.(?:avif|bmp|css|eot|gif|jpe?g|m4v|mov|mp4|js|json|ogv|ogg|otf|pdf|png|svg|tif|tiff|ttf|webp|webm|woff2?|webmanifest)}'), [SiteController::class, 'page']);
+    foreach (PageDiscovery::publicAssetPaths($site) as $assetPath) {
+        if (in_array($assetPath, ['robots.txt', 'sitemap.xml', 'rss.xml', 'llms.txt'], true)) {
+            continue;
+        }
+
+        Route::get($routePath($assetPath), [SiteController::class, 'asset']);
+    }
     Route::get($routePath('{path:.*}'), [SiteController::class, 'page']);
 }

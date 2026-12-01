@@ -25,6 +25,19 @@ final class SiteController
         return self::render($path);
     }
 
+    public static function asset(): Response
+    {
+        $site = SiteRegistry::forCurrentRequest();
+        $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        $requestPath = is_string($requestPath) ? trim($requestPath, '/') : '';
+        $prefix = trim((string) ($site['prefix'] ?? ''), '/');
+        if ($prefix !== '' && ($requestPath === $prefix || str_starts_with($requestPath, $prefix.'/'))) {
+            $requestPath = ltrim(substr($requestPath, strlen($prefix)), '/');
+        }
+
+        return self::render($requestPath);
+    }
+
     public static function setLocale(Request $request): RedirectResponse
     {
         $site = SiteRegistry::forCurrentRequest();

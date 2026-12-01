@@ -73,14 +73,8 @@ final class Generator
             throw BadRoute::already_registered($route_str, $http_method);
         }
 
-        if (isset($this->method_to_regex[$http_method])) {
-            foreach ($this->method_to_regex[$http_method] as $route) {
-                if ($route->matches($route_str)) {
-                    throw BadRoute::shadowed_by_variable_route($route_str, $route->regex, $http_method);
-                }
-            }
-        }
-
+        // Static routes are checked before variable routes by Dispatcher, so
+        // an exact path remains unambiguous even when a variable route matches it.
         $this->static_routes[$http_method][$route_str] = [$handler, $extra];
     }
 
