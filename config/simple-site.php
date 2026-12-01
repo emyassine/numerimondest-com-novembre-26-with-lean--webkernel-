@@ -7,7 +7,7 @@ return [
         'studio' => [
             'name' => 'Numerimondes',
             'prefix' => '/',
-            'canonical_url' => 'https://numerimondes.com',
+            'canonical_url' => rtrim((string) (getenv('APP_URL') ?: 'https://numerimondes.com/'), '/'),
             'pages' => base_path('app/resources/views/pages'),
             'page_providers' => [ServiceMandatePageProvider::class],
             'view_namespace' => 'studio',

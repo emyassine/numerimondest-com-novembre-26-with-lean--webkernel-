@@ -89,7 +89,7 @@ RSYNC_OPTIONS=(-azc --no-owner --no-group --partial --info=progress2 --stats --t
 CHANGED=false
 COMPOSER_CHANGED=false
 COMPOSER_PATH_REPOSITORIES=()
-DEPLOY_COUNT="$(jq -r '[.deploys | to_entries[] | select((.value.enable // true) == true or (.value.enable // true) == 1)] | length' "$CONFIG")"
+DEPLOY_COUNT="$(jq -r '[.deploys | to_entries[] | select(if (.value | has("enable")) then (.value.enable == true or .value.enable == 1) else true end)] | length' "$CONFIG")"
 TOTAL_STEPS=$((DEPLOY_COUNT + 2))
 LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/numerimondes-deploy.XXXXXX")"
 ACTIVE_PID=''
@@ -266,6 +266,11 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
     fi
 
     LOG="$LOG_DIR/$(printf '%s' "$NAME" | tr -cs '[:alnum:]_.-' '_').log"
+    printf -v DESTINATION_Q '%q' "$DESTINATION"
+    if ! ssh_remote "mkdir -p -- $DESTINATION_Q"; then
+        err "Could not prepare remote destination for $NAME."
+        exit 1
+    fi
     if ! run_with_retries "Transferring $NAME..." "$LOG" "${ARGS[@]}" "$SOURCE_DIR/" "$HOST:$DESTINATION/"; then
         err "rsync failed for $NAME."
         while IFS= read -r line; do printf '      %s%s%s\n' "$RED" "$line" "$RESET" >&2; done <"$LOG"
@@ -308,34 +313,41 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
         print_sync_summary "$MANAGED_LOG"
         if grep -qE '^[<>ch*]' "$MANAGED_LOG"; then CHANGED=true; fi
     done
-done < <(jq -r '.deploys | to_entries[] | select((.value.enable // true) == true or (.value.enable // true) == 1) | [.key, .value.source, .value.dest, .value.type] | @tsv' "$CONFIG")
+done < <(jq -r '.deploys | to_entries[] | select(if (.value | has("enable")) then (.value.enable == true or .value.enable == 1) else true end) | [.key, .value.source, .value.dest, .value.type] | @tsv' "$CONFIG")
 
-STEP_NUMBER=$((STEP_NUMBER + 1))
-PRODUCTION_DEST="$(jq -er '.deploys.Production.dest' "$CONFIG")"
-step "$STEP_NUMBER" 'Rebuilding production'
-info "Production path: $HOST:$PRODUCTION_DEST"
-REMOTE_COMMAND="cd '$PRODUCTION_DEST'"
-REMOTE_COMMAND="set -Eeuo pipefail; $REMOTE_COMMAND"
-for REPOSITORY_PATH in "${COMPOSER_PATH_REPOSITORIES[@]}"; do
-    REMOTE_COMMAND+="; test -f '$REPOSITORY_PATH/composer.json' || { echo 'Missing Composer path repository: $REPOSITORY_PATH' >&2; exit 20; }"
-done
-if [[ "$COMPOSER_CHANGED" == true ]]; then
-    REMOTE_COMMAND+="; mkdir -p runtime/cache/deploy; RECOVERY_DIR=\$(mktemp -d runtime/cache/deploy/composer-recovery.XXXXXX); cp -a internal/dependencies \"\$RECOVERY_DIR/dependencies\"; COMPOSER_OK=0; for ATTEMPT in 1 2; do if composer install --no-dev --optimize-autoloader --no-interaction --no-progress; then COMPOSER_OK=1; break; fi; echo \"Composer install failed on attempt \$ATTEMPT; restoring installed dependencies before retry.\" >&2; rm -rf internal/dependencies; cp -a \"\$RECOVERY_DIR/dependencies\" internal/dependencies; done; if [ \"\$COMPOSER_OK\" -ne 1 ]; then echo 'Composer install failed after recovery retry.' >&2; exit 21; fi; rm -rf \"\$RECOVERY_DIR\""
-fi
-REMOTE_COMMAND+="; DEPLOY_OK=0; for ATTEMPT in 1 2; do if NO_COLOR=1 TERM=dumb APP_URL=https://numerimondes.com/ ./platform deploy:prod; then DEPLOY_OK=1; break; fi; echo \"Production artifact build failed on attempt \$ATTEMPT; retrying from the last active generation.\" >&2; done; if [ \"\$DEPLOY_OK\" -ne 1 ]; then echo 'Production artifact build failed after retry; the previous active generation remains in place.' >&2; exit 22; fi; mkdir -p runtime/cache/deploy; VERSION=\$(date -u +%Y%m%dT%H%M%S)-\$(od -An -N6 -tx1 /dev/urandom | tr -d ' \\n'); printf '%s\\n' \"\$VERSION\" > runtime/cache/deploy/site-version.tmp; mv runtime/cache/deploy/site-version.tmp runtime/cache/deploy/site-version; printf 'Deploy version: %s\\n' \"\$VERSION\""
-REMOTE_LOG="$LOG_DIR/production.log"
-if ! run_with_spinner 'Running production deployment actions...' "$REMOTE_LOG" ssh_remote "$REMOTE_COMMAND"; then
-    err 'Remote production deployment failed.'
-    print_remote_log "$REMOTE_LOG" error
-    exit 1
-fi
-print_remote_log "$REMOTE_LOG"
-
-if [[ "$COMPOSER_CHANGED" == true ]]; then
-    ok 'Composer installed with --no-dev; deployment artifacts rebuilt and activated.'
-elif [[ "$CHANGED" == true ]]; then
-    ok 'Changed files synced; deployment artifacts rebuilt and activated.'
+WEBKERNEL_TARGETS="$(jq -r '.deploys | to_entries[] | select(if (.value | has("enable")) then (.value.enable == true or .value.enable == 1) else true end) | select(.value.type == "webkernel") | [.key, .value.dest, (.value.url // "https://numerimondes.com/")] | @tsv' "$CONFIG")"
+if [[ -n "$WEBKERNEL_TARGETS" ]]; then
+    while IFS=$'\t' read -r DEPLOY_NAME DEPLOY_DESTINATION DEPLOY_URL; do
+        [[ -n "$DEPLOY_NAME" && -n "$DEPLOY_DESTINATION" ]] || continue
+        STEP_NUMBER=$((STEP_NUMBER + 1))
+        step "$STEP_NUMBER" "Building $DEPLOY_NAME"
+        info "Webkernel path: $HOST:$DEPLOY_DESTINATION"
+        printf -v DEPLOY_DESTINATION_Q '%q' "$DEPLOY_DESTINATION"
+        printf -v DEPLOY_URL_Q '%q' "$DEPLOY_URL"
+        REMOTE_COMMAND="set -Eeuo pipefail; cd $DEPLOY_DESTINATION_Q; rm -f -- web-sync.config.json deploy.sh"
+        for REPOSITORY_PATH in "${COMPOSER_PATH_REPOSITORIES[@]}"; do
+            REMOTE_COMMAND+="; test -f '$REPOSITORY_PATH/composer.json' || { echo 'Missing Composer path repository: $REPOSITORY_PATH' >&2; exit 20; }"
+        done
+        if [[ "$COMPOSER_CHANGED" == true ]]; then
+            REMOTE_COMMAND+="; mkdir -p runtime/cache/deploy; RECOVERY_DIR=\$(mktemp -d runtime/cache/deploy/composer-recovery.XXXXXX); cp -a internal/dependencies \"\$RECOVERY_DIR/dependencies\"; COMPOSER_OK=0; for ATTEMPT in 1 2; do if APP_ENV=production APP_URL=$DEPLOY_URL_Q composer install --no-dev --optimize-autoloader --no-interaction --no-progress; then COMPOSER_OK=1; break; fi; echo \"Composer install failed on attempt \$ATTEMPT; restoring installed dependencies before retry.\" >&2; rm -rf internal/dependencies; cp -a \"\$RECOVERY_DIR/dependencies\" internal/dependencies; done; if [ \"\$COMPOSER_OK\" -ne 1 ]; then echo 'Composer install failed after recovery retry.' >&2; exit 21; fi; rm -rf \"\$RECOVERY_DIR\""
+        else
+            REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q composer dump-autoload --no-dev --optimize --no-interaction"
+        fi
+        REMOTE_COMMAND+="; DEPLOY_OK=0; for ATTEMPT in 1 2; do if NO_COLOR=1 TERM=dumb APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform deploy:prod; then DEPLOY_OK=1; break; fi; echo \"Artifact build failed for $DEPLOY_NAME on attempt \$ATTEMPT; retrying from the last active generation.\" >&2; done; if [ \"\$DEPLOY_OK\" -ne 1 ]; then echo 'Artifact build failed after retry; the previous active generation remains in place.' >&2; exit 22; fi; mkdir -p runtime/cache/deploy; VERSION=\$(date -u +%Y%m%dT%H%M%S)-\$(od -An -N6 -tx1 /dev/urandom | tr -d ' \\n'); printf '%s\\n' \"\$VERSION\" > runtime/cache/deploy/site-version.tmp; mv runtime/cache/deploy/site-version.tmp runtime/cache/deploy/site-version; printf 'Deploy version: %s\\n' \"\$VERSION\""
+        REMOTE_LOG="$LOG_DIR/$(printf '%s' "$DEPLOY_NAME" | tr -cs '[:alnum:]_.-' '_').build.log"
+        if ! run_with_spinner "Running $DEPLOY_NAME build actions..." "$REMOTE_LOG" ssh_remote "$REMOTE_COMMAND"; then
+            err "Remote build failed for $DEPLOY_NAME."
+            print_remote_log "$REMOTE_LOG" error
+            exit 1
+        fi
+        print_remote_log "$REMOTE_LOG"
+        if [[ "$COMPOSER_CHANGED" == true ]]; then
+            ok "$DEPLOY_NAME Composer dependencies installed and deployment artifacts activated."
+        else
+            ok "$DEPLOY_NAME deployment artifacts rebuilt and activated."
+        fi
+    done <<< "$WEBKERNEL_TARGETS"
 else
-    ok 'No source changes; production deployment artifacts rebuilt and activated.'
+    ok 'No enabled Webkernel deployments; source synchronization completed.'
 fi
 printf '\n%s%s[ALL DONE]%s\n\n' "$BOLD" "$GREEN" "$RESET"
