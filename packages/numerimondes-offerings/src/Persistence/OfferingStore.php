@@ -24,10 +24,6 @@ final class OfferingStore
         if (!is_file($path)) throw new RuntimeException('Offerings database is not initialized; run php scripts/migrate-offerings-database.php.');
         $this->pdo = new PDO('sqlite:'.$path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $this->pdo->exec('PRAGMA foreign_keys = ON');
-        $this->pdo->exec('PRAGMA journal_mode = WAL');
-        if (!$this->tableExists('offering_revisions') || !$this->tableExists('offering_publication_history')) {
-            throw new RuntimeException('Offerings database schema is incomplete; run php scripts/migrate-offerings-database.php.');
-        }
     }
 
     /** Creates or updates the persistent catalogue schema during an explicit deployment migration. */
@@ -56,13 +52,6 @@ final class OfferingStore
             created_by TEXT NOT NULL
         )');
         $pdo->exec("INSERT OR IGNORE INTO offering_publication_history(revision,catalogue_json,created_at,created_by) SELECT revision,catalogue_json,created_at,created_by FROM offering_revisions WHERE status = 'published'");
-    }
-
-    private function tableExists(string $name): bool
-    {
-        $statement = $this->pdo->prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = :name");
-        $statement->execute(['name' => $name]);
-        return $statement->fetchColumn() !== false;
     }
 
     /** @return array{revision:int,catalogue:array}|null */

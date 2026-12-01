@@ -7,8 +7,8 @@ Usage: ./deploy-measure.sh [--export] <sitemap.xml URL>
 
 Measures each page URL from a sitemap with curl and a Firefox-style Mozilla
 User-Agent. For every URL it records a first request on a new connection and
-a repeat request on the same curl connection. Output includes HTTP status,
-TTFB, total time, and response size for the HTML response.
+a repeat request on the same curl connection. It negotiates supported HTTP
+compression and reports the actual response encoding and transferred bytes.
 
 Optional environment variables:
   CURL_USER_AGENT  Override the User-Agent string.
@@ -158,7 +158,27 @@ then
 fi
 
 printf 'Sitemap: %s\nUser-Agent: %s\n\n' "$SITEMAP_URL" "$CURL_USER_AGENT"
+features="$(curl --version | sed -n 's/^Features: //p')"
+compression="gzip, deflate"
+[[ " $features " == *' brotli '* ]] && compression+=", br"
+[[ " $features " == *' zstd '* ]] && compression+=", zstd"
+printf 'Compression negotiation: ON (--compressed)\n'
+printf 'Encodings this curl can accept: %s\n' "$compression"
+printf 'The server selects an encoding from that list; ENC shows its response choice. WIRE is the compressed bytes actually transferred. curl decompresses bodies locally after receipt.\n\n'
+printf 'Sitemap transport baseline (same host, not a rendered page):\n'
+SITEMAP_BASELINE="$(curl --silent --show-error --location --compressed --max-time "$CURL_MAX_TIME" \
+    --user-agent "$CURL_USER_AGENT" \
+    --output /dev/null \
+    --write-out $'  HTTP %{http_code}, %{time_total}s total, %{time_starttransfer}s TTFB, %{size_download} wire bytes, enc=%header{content-encoding}\n' "$SITEMAP_URL" \
+    --output /dev/null "$SITEMAP_URL")"
+printf '%s\n' "$SITEMAP_BASELINE"
+printf '\n'
 printf 'Measuring %s page URLs (first request and same-connection repeat)...\n\n' "$(wc -l <"$WORK_DIR/urls.txt" | tr -d ' ')"
+printf '%-30s | %-7s | %-13s | %11s | %11s | %8s\n' 'PATH (live)' 'HTTP' 'ENC' 'TTFB ms 1/2' 'TOTAL ms 1/2' 'WIRE'
+printf '%-30s-+-%-7s-+-%-13s-+-%11s-+-%11s-+-%8s\n' '------------------------------' '-------' '-------------' '-----------' '-----------' '--------'
+
+format_ms() { awk -v seconds="$1" 'BEGIN { if (seconds == "") printf "—"; else printf "%.1f", seconds * 1000 }'; }
+format_wire() { awk -v bytes="$1" 'BEGIN { if (bytes == "") printf "—"; else if (bytes >= 1048576) printf "%.1f MiB", bytes / 1048576; else if (bytes >= 1024) printf "%.0f KiB", bytes / 1024; else printf "%.0f B", bytes }'; }
 
 : >"$WORK_DIR/results.tsv"
 while IFS= read -r url; do
@@ -166,20 +186,29 @@ while IFS= read -r url; do
     if ! curl --silent --show-error --location --compressed --max-time "$CURL_MAX_TIME" \
         --user-agent "$CURL_USER_AGENT" \
         --output /dev/null \
-        --write-out $'%{http_code}\t%{time_starttransfer}\t%{time_total}\t%{size_download}\n' "$url" \
+        --write-out $'%{http_code}\t%{time_starttransfer}\t%{time_total}\t%{size_download}\t%header{content-encoding}\n' "$url" \
         --output /dev/null "$url" >"$result_file"; then
-        printf '%s\tCURL_ERROR\t\t\tCURL_ERROR\t\t\t\n' "$url" >>"$WORK_DIR/results.tsv"
+        printf '%s\tCURL_ERROR\t\t\t\t\tCURL_ERROR\t\t\t\t\n' "$url" >>"$WORK_DIR/results.tsv"
+        printf '%-30.30s | %-7s | %-13s | %11s | %11s | %8s\n' "${url#*://*/}" 'ERROR' '—' '—' '—' '—'
         continue
     fi
     mapfile -t measurements <"$result_file"
     if ((${#measurements[@]} < 2)); then
-        printf '%s\tCURL_ERROR\t\t\tCURL_ERROR\t\t\t\n' "$url" >>"$WORK_DIR/results.tsv"
+        printf '%s\tCURL_ERROR\t\t\t\t\tCURL_ERROR\t\t\t\t\n' "$url" >>"$WORK_DIR/results.tsv"
+        printf '%-30.30s | %-7s | %-13s | %11s | %11s | %8s\n' "${url#*://*/}" 'ERROR' '—' '—' '—' '—'
         continue
     fi
     printf '%s\t%s\t%s\n' "$url" "${measurements[0]}" "${measurements[1]}" >>"$WORK_DIR/results.tsv"
+    IFS=$'\t' read -r first_status first_ttfb first_total first_bytes first_encoding <<<"${measurements[0]}"
+    IFS=$'\t' read -r repeat_status repeat_ttfb repeat_total repeat_bytes repeat_encoding <<<"${measurements[1]}"
+    path="$(python3 -c 'import sys,urllib.parse; p=urllib.parse.urlsplit(sys.argv[1]); print((p.path or "/") + (("?" + p.query) if p.query else ""))' "$url")"
+    printf '%-30.30s | %-7s | %-13.13s | %5s/%-5s | %5s/%-5s | %8s\n' \
+        "$path" "$first_status/$repeat_status" "${first_encoding:-identity}/${repeat_encoding:-identity}" \
+        "$(format_ms "$first_ttfb")" "$(format_ms "$repeat_ttfb")" \
+        "$(format_ms "$first_total")" "$(format_ms "$repeat_total")" "$(format_wire "$repeat_bytes")"
 done <"$WORK_DIR/urls.txt"
 
-python3 - "$WORK_DIR/results.tsv" "$SITEMAP_URL" "$CURL_USER_AGENT" "$EXPORT_PATH" <<'PY'
+python3 - "$WORK_DIR/results.tsv" "$SITEMAP_URL" "$CURL_USER_AGENT" "$EXPORT_PATH" "$compression" "$SITEMAP_BASELINE" <<'PY'
 from collections import Counter
 from datetime import datetime
 import os
@@ -191,19 +220,21 @@ import urllib.parse
 
 def parse_row(row):
     fields = row.rstrip("\n").split("\t")
-    if len(fields) != 9:
+    if len(fields) != 11:
         return None
-    url, first_status, first_ttfb, first_total, first_bytes, repeat_status, repeat_ttfb, repeat_total, repeat_bytes = fields
+    url, first_status, first_ttfb, first_total, first_bytes, first_encoding, repeat_status, repeat_ttfb, repeat_total, repeat_bytes, repeat_encoding = fields
     return {
         "url": url,
         "first_status": first_status,
         "first_ttfb": float(first_ttfb) * 1000 if first_ttfb else None,
         "first_total": float(first_total) * 1000 if first_total else None,
         "first_bytes": first_bytes,
+        "first_encoding": first_encoding.strip() or "identity",
         "repeat_status": repeat_status,
         "repeat_ttfb": float(repeat_ttfb) * 1000 if repeat_ttfb else None,
         "repeat_total": float(repeat_total) * 1000 if repeat_total else None,
         "repeat_bytes": repeat_bytes,
+        "repeat_encoding": repeat_encoding.strip() or "identity",
     }
 
 with open(sys.argv[1], encoding="utf-8") as source:
@@ -212,6 +243,8 @@ with open(sys.argv[1], encoding="utf-8") as source:
 sitemap_host = urllib.parse.urlsplit(sys.argv[2]).netloc
 user_agent = sys.argv[3]
 export_path = sys.argv[4]
+compression = sys.argv[5]
+baseline = sys.argv[6]
 for row in rows:
     parsed = urllib.parse.urlsplit(row["url"])
     row["label"] = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
@@ -247,6 +280,9 @@ summaries = [
     summary("Repeat hit TTFB", "repeat_ttfb"),
 ]
 print(paint(f"Pages measured: {len(rows)}", "bold"))
+first_encodings = Counter(row["first_encoding"] for row in rows)
+repeat_encodings = Counter(row["repeat_encoding"] for row in rows)
+print(f"Server Content-Encoding: first={dict(first_encodings)}; repeat={dict(repeat_encodings)}")
 for line in summaries:
     label, values = line.split(":", 1)
     print(f"{paint(label, 'cyan')}:{values}")
@@ -291,13 +327,14 @@ def compact_bytes(value):
 
 def markdown_table():
     lines = [
-        "| Path | HTTP first/repeat | TTFB ms first/repeat | Total ms first/repeat | HTML |",
-        "|---|---:|---:|---:|---:|",
+        "| Path | HTTP first/repeat | ENC first/repeat | TTFB ms first/repeat | Total ms first/repeat | WIRE |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for row in rows:
         size = compact_bytes(row["repeat_bytes"] or row["first_bytes"])
         lines.append(
             f"| `{row['label']}` | {row['first_status']}/{row['repeat_status']} "
+            f"| {row['first_encoding']}/{row['repeat_encoding']} "
             f"| {milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])} "
             f"| {milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])} | {size} |"
         )
@@ -305,10 +342,10 @@ def markdown_table():
 
 if tty:
     terminal_width = shutil.get_terminal_size((100, 24)).columns
-    path_width = max(8, min(42, terminal_width - 59))
-    headers = ["PATH", "HTTP 1/2", "TTFB ms 1/2", "TOTAL ms 1/2", "HTML"]
-    widths = [path_width, 8, 14, 14, 8]
-    if terminal_width < 75:
+    path_width = max(8, min(42, terminal_width - 68))
+    headers = ["PATH", "HTTP 1/2", "ENC 1/2", "TTFB ms 1/2", "TOTAL ms 1/2", "WIRE"]
+    widths = [path_width, 8, 10, 14, 14, 8]
+    if terminal_width < 83:
         print()
         for row in rows:
             label = row["label"]
@@ -320,26 +357,29 @@ if tty:
             status_text = paint(status, status_color(row["repeat_status"]))
             total_text = paint(total, time_color(row["repeat_total"], repeat=True))
             print(paint(label, "bold"))
-            print(f"  HTTP {status_text}  TTFB {ttfb} ms  Total {total_text} ms  HTML {compact_bytes(row['repeat_bytes'] or row['first_bytes'])}")
-        raise SystemExit(0)
-    rule = "+" + "+".join("-" * (width + 2) for width in widths) + "+"
-    print()
-    print(paint(rule, "dim"))
-    print("| " + " | ".join(paint(header.ljust(width), "bold") for header, width in zip(headers, widths)) + " |")
-    print(paint(rule, "dim"))
-    for row in rows:
-        statuses = f"{row['first_status']}/{row['repeat_status']}"
-        ttfb = f"{milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])}"
-        total = f"{milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])}"
-        size = compact_bytes(row["repeat_bytes"] or row["first_bytes"])
-        print(
-            f"| {cell(row['label'], widths[0])} | "
-            f"{cell(statuses, widths[1], status_color(row['repeat_status']), 'right')} | "
-            f"{cell(ttfb, widths[2], 'blue', 'right')} | "
-            f"{cell(total, widths[3], time_color(row['repeat_total'], repeat=True), 'right')} | "
-            f"{cell(size, widths[4], None, 'right')} |"
-        )
-    print(paint(rule, "dim"))
+            encodings = f"{row['first_encoding']}/{row['repeat_encoding']}"
+            print(f"  HTTP {status_text}  ENC {encodings}  TTFB {ttfb} ms  Total {total_text} ms  Wire {compact_bytes(row['repeat_bytes'] or row['first_bytes'])}")
+    else:
+        rule = "+" + "+".join("-" * (width + 2) for width in widths) + "+"
+        print()
+        print(paint(rule, "dim"))
+        print("| " + " | ".join(paint(header.ljust(width), "bold") for header, width in zip(headers, widths)) + " |")
+        print(paint(rule, "dim"))
+        for row in rows:
+            statuses = f"{row['first_status']}/{row['repeat_status']}"
+            encodings = f"{row['first_encoding']}/{row['repeat_encoding']}"
+            ttfb = f"{milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])}"
+            total = f"{milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])}"
+            size = compact_bytes(row["repeat_bytes"] or row["first_bytes"])
+            print(
+                f"| {cell(row['label'], widths[0])} | "
+                f"{cell(statuses, widths[1], status_color(row['repeat_status']), 'right')} | "
+                f"{cell(encodings, widths[2], 'magenta', 'right')} | "
+                f"{cell(ttfb, widths[3], 'blue', 'right')} | "
+                f"{cell(total, widths[4], time_color(row['repeat_total'], repeat=True), 'right')} | "
+                f"{cell(size, widths[5], None, 'right')} |"
+            )
+        print(paint(rule, "dim"))
 else:
     print()
     print("\n".join(markdown_table()))
@@ -353,7 +393,13 @@ if export_path:
         f"Generated: {generated}",
         f"Sitemap: {sys.argv[2]}",
         f"User-Agent: {user_agent}",
-        "Method: gzip/deflate/brotli negotiation enabled; each page was requested twice in one curl process, reusing the connection for the repeat hit.",
+        f"Compression: curl --compressed; encodings accepted by this curl: {compression}; each row reports the server-selected Content-Encoding.",
+        "Sitemap transport baseline, same host but not a rendered page:",
+        *baseline.splitlines(),
+        f"First hit Content-Encoding: {dict(first_encodings)}",
+        f"Repeat hit Content-Encoding: {dict(repeat_encodings)}",
+        "Method: each page was requested twice; the repeat reuses the same curl connection.",
+        "Why: curl advertises its supported encodings in Accept-Encoding, then the server chooses one. WIRE counts compressed response bytes; curl decompresses locally. Brotli is used only when the server returns Content-Encoding: br.",
         "Scope: HTML response only; linked images, stylesheets and scripts are not requested.",
         f"Pages measured: {len(rows)}",
         f"First hit HTTP statuses: {dict(first_codes)}",

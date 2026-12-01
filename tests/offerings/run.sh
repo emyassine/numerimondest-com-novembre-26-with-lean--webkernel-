@@ -4,6 +4,7 @@ set -eu
 test_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 php "$test_dir/catalog_migration.php"
 php "$test_dir/explicit_initialization.php"
+php "$test_dir/practice_area_migration.php"
 php "$test_dir/home_render.php"
 php "$test_dir/services_render.php"
 php "$test_dir/api_render.php"
