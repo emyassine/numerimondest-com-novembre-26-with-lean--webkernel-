@@ -44,10 +44,10 @@
             'action' => simple_site('studio', 'services'),
             'recommendationsAction' => simple_site('studio', 'services/recommendations'),
             'stepImages' => [
-                'business-structure' => 'services/business-structure-workspace.jpg',
-                'industry' => 'services/operations-team.jpg',
-                'need' => 'services/business-need-planning.jpg',
-                'journey' => 'services/business-journey-workshop.jpg',
+                'business-structure' => 'market-fit/business-structure-workspace.jpg',
+                'industry' => 'market-fit/operations-team.jpg',
+                'need' => 'market-fit/business-need-planning.jpg',
+                'journey' => 'market-fit/business-journey-workshop.jpg',
             ],
             'stepImageAlts' => [
                 'business-structure' => 'A shared business workspace with people working at laptops',
