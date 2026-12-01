@@ -261,6 +261,7 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
             --exclude='account/'
             --exclude='/.yas-deploy-once.json'
             --exclude='/web-sync.config.json'
+            --exclude='/deploy-measure-EXPORT.txt'
             --exclude='/deploy.sh'
         )
     fi

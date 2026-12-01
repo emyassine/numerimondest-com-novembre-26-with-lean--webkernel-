@@ -12,6 +12,7 @@ platform-cache.lock
 /config/partners.php
 
 web-sync.config.json
+/deploy-measure-EXPORT.txt
 
 /runtime/sessions/
 /public/sitemap.xml

@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: ./deploy-measure.sh <sitemap.xml URL>
+Usage: ./deploy-measure.sh [--export] <sitemap.xml URL>
 
 Measures each page URL from a sitemap with curl and a Firefox-style Mozilla
 User-Agent. For every URL it records a first request on a new connection and
@@ -13,21 +13,54 @@ TTFB, total time, and response size for the HTML response.
 Optional environment variables:
   CURL_USER_AGENT  Override the User-Agent string.
   CURL_MAX_TIME    Per-request timeout in seconds (default: 30).
+
+Options:
+  --export         Write a plain-text report beside this script as
+                   deploy-measure-EXPORT.txt.
 EOF
 }
 
-if [[ "${1:-}" == '--help' || "${1:-}" == '-h' ]]; then
-    usage
-    exit 0
-fi
-if [[ $# -ne 1 ]]; then
+EXPORT_REPORT=false
+SITEMAP_URL=''
+while (($#)); do
+    case "$1" in
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        --export)
+            EXPORT_REPORT=true
+            ;;
+        --*)
+            printf 'Unknown option: %s\n' "$1" >&2
+            usage >&2
+            exit 2
+            ;;
+        *)
+            if [[ -n "$SITEMAP_URL" ]]; then
+                printf 'Only one sitemap URL may be supplied.\n' >&2
+                usage >&2
+                exit 2
+            fi
+            SITEMAP_URL=$1
+            ;;
+    esac
+    shift
+done
+if [[ -z "$SITEMAP_URL" ]]; then
     usage >&2
     exit 2
 fi
 
-SITEMAP_URL=$1
 CURL_USER_AGENT="${CURL_USER_AGENT:-Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0}"
 CURL_MAX_TIME="${CURL_MAX_TIME:-30}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
+SCRIPT_STEM="${SCRIPT_NAME%.*}"
+EXPORT_PATH=''
+if [[ "$EXPORT_REPORT" == true ]]; then
+    EXPORT_PATH="$SCRIPT_DIR/${SCRIPT_STEM}-EXPORT.txt"
+fi
 
 for dependency in curl python3; do
     command -v "$dependency" >/dev/null 2>&1 || {
@@ -146,11 +179,14 @@ while IFS= read -r url; do
     printf '%s\t%s\t%s\n' "$url" "${measurements[0]}" "${measurements[1]}" >>"$WORK_DIR/results.tsv"
 done <"$WORK_DIR/urls.txt"
 
-python3 - "$WORK_DIR/results.tsv" "$SITEMAP_URL" <<'PY'
+python3 - "$WORK_DIR/results.tsv" "$SITEMAP_URL" "$CURL_USER_AGENT" "$EXPORT_PATH" <<'PY'
+from collections import Counter
+from datetime import datetime
 import os
 import shutil
 import statistics
 import sys
+from datetime import timezone
 import urllib.parse
 
 def parse_row(row):
@@ -174,6 +210,8 @@ with open(sys.argv[1], encoding="utf-8") as source:
     rows = [parsed for line in source if (parsed := parse_row(line)) is not None]
 
 sitemap_host = urllib.parse.urlsplit(sys.argv[2]).netloc
+user_agent = sys.argv[3]
+export_path = sys.argv[4]
 for row in rows:
     parsed = urllib.parse.urlsplit(row["url"])
     row["label"] = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
@@ -196,18 +234,22 @@ def paint(value, style):
 def summary(label, key):
     values = [row[key] for row in rows if row[key] is not None]
     if not values:
-        print(f"{paint(label, 'cyan')}: no successful measurements")
-        return
-    line = (
-        f"n={len(values)}  median={statistics.median(values):.1f} ms  "
+        return f"{label}: no successful measurements"
+    return (
+        f"{label}: n={len(values)}  median={statistics.median(values):.1f} ms  "
         f"mean={statistics.fmean(values):.1f} ms  min={min(values):.1f} ms  max={max(values):.1f} ms"
     )
-    print(f"{paint(label, 'cyan')}: {line}")
 
-summary("First hit total", "first_total")
-summary("Repeat hit total", "repeat_total")
-summary("First hit TTFB", "first_ttfb")
-summary("Repeat hit TTFB", "repeat_ttfb")
+summaries = [
+    summary("First hit total", "first_total"),
+    summary("Repeat hit total", "repeat_total"),
+    summary("First hit TTFB", "first_ttfb"),
+    summary("Repeat hit TTFB", "repeat_ttfb"),
+]
+print(paint(f"Pages measured: {len(rows)}", "bold"))
+for line in summaries:
+    label, values = line.split(":", 1)
+    print(f"{paint(label, 'cyan')}:{values}")
 
 def status_color(status):
     try:
@@ -247,6 +289,20 @@ def compact_bytes(value):
         return f"{size / 1024:.0f} KiB"
     return f"{size:.0f} B"
 
+def markdown_table():
+    lines = [
+        "| Path | HTTP first/repeat | TTFB ms first/repeat | Total ms first/repeat | HTML |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for row in rows:
+        size = compact_bytes(row["repeat_bytes"] or row["first_bytes"])
+        lines.append(
+            f"| `{row['label']}` | {row['first_status']}/{row['repeat_status']} "
+            f"| {milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])} "
+            f"| {milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])} | {size} |"
+        )
+    return lines
+
 if tty:
     terminal_width = shutil.get_terminal_size((100, 24)).columns
     path_width = max(8, min(42, terminal_width - 59))
@@ -285,13 +341,32 @@ if tty:
         )
     print(paint(rule, "dim"))
 else:
-    print("\n| Path | HTTP 1st/repeat | TTFB ms 1st/repeat | Total ms 1st/repeat | HTML |")
-    print("|---|---:|---:|---:|---:|")
-    for row in rows:
-        size = compact_bytes(row["repeat_bytes"] or row["first_bytes"])
-        print(
-            f"| `{row['label']}` | {row['first_status']}/{row['repeat_status']} "
-            f"| {milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])} "
-            f"| {milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])} | {size} |"
-        )
+    print()
+    print("\n".join(markdown_table()))
+
+if export_path:
+    generated = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    first_codes = Counter(row["first_status"] for row in rows)
+    repeat_codes = Counter(row["repeat_status"] for row in rows)
+    report = [
+        "Deploy measurement report",
+        f"Generated: {generated}",
+        f"Sitemap: {sys.argv[2]}",
+        f"User-Agent: {user_agent}",
+        "Method: each page was requested twice in one curl process; the first hit opens a connection and the repeat hit reuses it.",
+        "Scope: HTML response only; linked images, stylesheets and scripts are not requested.",
+        f"Pages measured: {len(rows)}",
+        f"First hit HTTP statuses: {dict(first_codes)}",
+        f"Repeat hit HTTP statuses: {dict(repeat_codes)}",
+        "",
+        *summaries,
+        "",
+        *markdown_table(),
+        "",
+    ]
+    with open(export_path, "w", encoding="utf-8") as destination:
+        destination.write("\n".join(report))
 PY
+if [[ "$EXPORT_REPORT" == true ]]; then
+    printf '\nExport written: %s\n' "$EXPORT_PATH"
+fi
