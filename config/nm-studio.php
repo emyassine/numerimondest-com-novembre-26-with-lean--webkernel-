@@ -10,6 +10,7 @@ return [
         'background' => '#f1f5f9',
     ],
     'currencies' => [
+        'base_currency' => 'MAD',
         'default' => 'MAD',
         'cookie' => 'numerimondes_currency',
         'show_symbol' => false,
@@ -54,6 +55,12 @@ return [
             'MAD' => ['label' => 'Moroccan Dirham', 'flag' => 'ma', 'symbol' => 'د.م.'],
             'CAD' => ['label' => 'Canadian Dollar', 'flag' => 'ca', 'symbol' => '$'],
             'CHF' => ['label' => 'Swiss Franc', 'flag' => 'ch', 'symbol' => 'CHF'],
+        ],
+        'number_locales' => [
+            'USD' => 'en_US', 'AUD' => 'en_AU', 'NZD' => 'en_NZ', 'AED' => 'en_AE',
+            'SAR' => 'en_SA', 'QAR' => 'en_QA', 'GBP' => 'en_GB', 'EUR' => 'fr_FR',
+            'SGD' => 'en_SG', 'HKD' => 'en_HK', 'MYR' => 'en_MY', 'INR' => 'en_IN',
+            'MAD' => 'fr_FR', 'CAD' => 'en_CA', 'CHF' => 'de_CH',
         ],
     ],
     'contact' => [

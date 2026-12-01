@@ -10,6 +10,25 @@ use Webkernel\Utilities\Arr;
 use Webkernel\Utilities\Collection;
 use Webkernel\Utilities\HigherOrderTapProxy;
 
+if (! function_exists('is_env')) {
+    /** Check the application environment; supports pipe-separated values such as "prod|staging". */
+    function is_env(string $environments): bool
+    {
+        $current = strtolower(trim((string) config('app.env', 'production')));
+        $aliases = ['prod' => 'production', 'dev' => 'development'];
+        $current = $aliases[$current] ?? $current;
+        foreach (explode('|', strtolower($environments)) as $environment) {
+            $environment = trim($environment);
+            $environment = $aliases[$environment] ?? $environment;
+            if ($environment !== '' && hash_equals($environment, $current)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
 if (! function_exists('collect')) {
     /**
      * Create a collection from the given value.

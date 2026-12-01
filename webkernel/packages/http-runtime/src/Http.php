@@ -35,6 +35,7 @@ final class Http
 
     public static function run(): void
     {
+        $GLOBALS['webkernel_request_started_at'] ??= hrtime(true);
         $profile_request = (\getenv('WEBKERNEL_PROFILE_REQUEST') ?: '') === '1';
         $phase_started_at = \hrtime(true);
         $phases = [];

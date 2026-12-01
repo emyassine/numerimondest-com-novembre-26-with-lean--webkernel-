@@ -5,23 +5,80 @@
 //> For the full copyright and license information, please view the LICENSE
 //> file that was distributed with this source code.
 
+use Composer\InstalledVersions;
+use Webkernel\Filesystem\Filesystem;
 use Webkernel\I18n\Catalog;
+use Webkernel\I18n\FileLoader;
 use Webkernel\I18n\I18nContext;
 use Webkernel\I18n\Support\LocaleDirection;
 use Webkernel\I18n\Support\TranslatedValue;
+use Webkernel\I18n\Translator;
+
+if (! \function_exists('webkernel_translator')) {
+    /** Resolve namespaced package translations through the package language directories. */
+    function webkernel_translator(?string $locale = null): Translator
+    {
+        static $translators = [];
+        $locale ??= I18nContext::get_locale();
+        $locale = $locale !== '' ? $locale : 'en';
+        if (isset($translators[$locale])) {
+            return $translators[$locale];
+        }
+
+        $loader = new FileLoader(new Filesystem(), []);
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            if (! \str_starts_with($package, 'webkernel/')) {
+                continue;
+            }
+
+            try {
+                $package_path = InstalledVersions::getInstallPath($package);
+            } catch (\OutOfBoundsException) {
+                continue;
+            }
+
+            $language_path = \is_string($package_path) ? $package_path.'/resources/lang' : '';
+            if ($language_path !== '' && \is_dir($language_path)) {
+                $namespace = $package === 'webkernel/platform-support'
+                    ? 'webkernel'
+                    : 'webkernel-'.\substr($package, \strlen('webkernel/'));
+                $loader->addNamespace($namespace, $language_path);
+            }
+        }
+
+        return $translators[$locale] = new Translator($loader, $locale);
+    }
+}
+
+if (! \function_exists('__')) {
+    /** Translate a package key or a key from the active file catalog. */
+    function __(string|\Stringable $key, array $replace = [], ?string $locale = null): string
+    {
+        $key = (string) $key;
+        if (\str_contains($key, '::')) {
+            return webkernel_translator($locale)->string($key, $replace, $locale);
+        }
+
+        return \function_exists('lang') ? lang($key, $replace, $locale) : $key;
+    }
+}
 
 if (! \function_exists('__t')) {
     /**
      * Resolves inline translations in the active page locale.
      *
-     * @param $translations string|array<string, string>
+     * @param $translations string|array<string, string>|null
      * @param $replace array<string, string|int|float>
      * @param $locale string|null
      *
      * @return string
      */
-    function __t(string|array $translations, array $replace = [], ?string $locale = null): string
+    function __t(string|array|null $translations, array $replace = [], ?string $locale = null): string
     {
+        if ($translations === null) {
+            return '';
+        }
+
         $text = is_string($translations)
             ? $translations
             : (string) ($translations[$locale ?? I18nContext::get_locale()]

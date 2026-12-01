@@ -13,7 +13,8 @@
     "webkernel/package-assets": "self.version",
     "webkernel/route": "self.version",
     "webkernel/service-provider": "self.version",
-    "webkernel/view": "self.version"
+    "webkernel/view": "self.version",
+    "webkernel/utilities": "self.version"
   },
   "autoload": {
     "psr-4": { "Webkernel\\SimpleSite\\": "src/" },

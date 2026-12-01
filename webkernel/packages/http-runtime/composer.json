@@ -18,6 +18,7 @@
     "webkernel/view": "self.version"
   },
   "autoload": {
+    "files": ["src/helpers.php"],
     "classmap": ["src/Http.php"],
     "psr-4": {
       "Webkernel\\Codebase\\Http\\": "src/",

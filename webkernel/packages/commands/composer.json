@@ -10,6 +10,7 @@
     "webkernel/config": "^0.12.0",
     "webkernel/console": "self.version",
     "webkernel/http-security-csrf": "^0.12.0",
+    "webkernel/lifecycle": "^0.12.0",
     "webkernel/route": "self.version",
     "webkernel/service-provider": "self.version"
   },

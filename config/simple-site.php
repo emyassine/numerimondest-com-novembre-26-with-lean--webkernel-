@@ -20,6 +20,7 @@ return [
                 'language' => 'en',
             ],
             'currency_config' => 'nm-studio.currencies',
+            'currency_rates_path' => 'storage/private/pricing/currency-rates.json',
             'ui' => ['header' => ['contrast' => 'sections']],
             'og_image' => [
                 [

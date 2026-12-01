@@ -4,7 +4,7 @@ namespace App\Studio\Http;
 
 use App\Studio\Partners\PartnerAccess;
 use App\Studio\Partners\PartnerSettlementPolicy;
-use App\Studio\Pricing\CurrencyRates;
+use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;

@@ -1,39 +1,44 @@
 <?php declare(strict_types=1);
 
-namespace App\Studio\Pricing;
+namespace Webkernel\SimpleSite\Pricing;
 
 use DateTimeImmutable;
 use RuntimeException;
+use Webkernel\SimpleSite\Site\SiteRegistry;
 
-/** Reads and refreshes the public reference-rate snapshot used for display prices. */
+/** Reads and refreshes the current site's public reference-rate snapshot. */
 final class CurrencyRates
 {
-    private const API_URL = 'https://api.frankfurter.dev/v2/rates?base=MAD';
+    /** @var array<string, array{rates: array<string, float>, dates: array<string, string>, checked_at: array<string, string>, sources: array<string, string>}> */
+    private static array $pricingCache = [];
 
+    /** @return array{rates: array<string, float>, dates: array<string, string>, checked_at: array<string, string>, sources: array<string, string>} */
     /** @return array{rates: array<string, float>, dates: array<string, string>, checked_at: array<string, string>, sources: array<string, string>} */
     public static function forPricing(): array
     {
-        static $cached = null;
-        if (is_array($cached)) {
-            return $cached;
+        $currencyConfig = self::configuration();
+        $snapshotPath = self::snapshotPath();
+        $snapshotModifiedAt = is_file($snapshotPath) ? filemtime($snapshotPath) : false;
+        $cacheKey = hash('sha256', serialize([$currencyConfig, $snapshotPath, $snapshotModifiedAt]));
+        if (isset(self::$pricingCache[$cacheKey])) {
+            return self::$pricingCache[$cacheKey];
         }
 
-        $config = self::config();
-        $currencyConfig = $config['currencies'] ?? [];
-        $fallbackUsd = is_array($currencyConfig['per_usd'] ?? null) ? $currencyConfig['per_usd'] : [];
-        $usdMad = (float) ($fallbackUsd['MAD'] ?? 0);
-        $rates = ['MAD' => 1.0];
-        $dates = ['MAD' => ''];
-        $checkedAt = ['MAD' => ''];
-        $sources = ['MAD' => 'base currency'];
+        $baseCurrency = strtoupper((string) ($currencyConfig['base_currency'] ?? 'USD'));
+        $perUsd = is_array($currencyConfig['per_usd'] ?? null) ? $currencyConfig['per_usd'] : [];
+        $usdBase = (float) ($perUsd[$baseCurrency] ?? 0);
+        $rates = [$baseCurrency => 1.0];
+        $dates = [$baseCurrency => ''];
+        $checkedAt = [$baseCurrency => ''];
+        $sources = [$baseCurrency => 'base currency'];
 
         foreach (($currencyConfig['options'] ?? []) as $currency => $_option) {
-            if ($currency === 'MAD') {
+            if ($currency === $baseCurrency) {
                 continue;
             }
 
-            $rate = $usdMad > 0 && isset($fallbackUsd[$currency])
-                ? (float) $fallbackUsd[$currency] / $usdMad
+            $rate = $usdBase > 0 && isset($perUsd[$currency])
+                ? (float) $perUsd[$currency] / $usdBase
                 : 0.0;
             if ($rate > 0) {
                 $rates[$currency] = $rate;
@@ -43,8 +48,13 @@ final class CurrencyRates
             }
         }
 
-        $snapshot = self::readSnapshot();
-        foreach (($snapshot['rates_per_mad'] ?? []) as $currency => $rate) {
+        $snapshot = self::readSnapshot($baseCurrency);
+        $snapshotRates = is_array($snapshot['rates_per_base'] ?? null)
+            ? $snapshot['rates_per_base']
+            : ($baseCurrency === 'MAD' && is_array($snapshot['rates_per_mad'] ?? null)
+                ? $snapshot['rates_per_mad']
+                : []);
+        foreach ($snapshotRates as $currency => $rate) {
             if (is_string($currency) && is_numeric($rate) && (float) $rate > 0) {
                 $rates[$currency] = (float) $rate;
                 $dates[$currency] = (string) ($snapshot['rate_dates'][$currency] ?? '');
@@ -53,9 +63,12 @@ final class CurrencyRates
             }
         }
 
-        $cached = ['rates' => $rates, 'dates' => $dates, 'checked_at' => $checkedAt, 'sources' => $sources];
-
-        return $cached;
+        return self::$pricingCache[$cacheKey] = [
+            'rates' => $rates,
+            'dates' => $dates,
+            'checked_at' => $checkedAt,
+            'sources' => $sources,
+        ];
     }
 
     /** @return array{rate_date: string, checked_at: string, source: string} */
@@ -74,7 +87,7 @@ final class CurrencyRates
     /**
      * Keep the default currency first, then sort the rest strongest first.
      *
-     * Rates are quoted as units of the selected currency per MAD, so a lower
+     * Rates are quoted as units of the selected currency per base currency, so a lower
      * quote represents a stronger currency. Currencies with no known rate are
      * kept at the end in their configured order.
      *
@@ -114,20 +127,21 @@ final class CurrencyRates
     /** Fetch once for cron; missing quote currencies keep their last configured/snapshot value. */
     public static function refresh(): array
     {
-        $config = self::config();
-        $currencyConfig = $config['currencies'] ?? [];
+        $currencyConfig = self::configuration();
+        $baseCurrency = strtoupper((string) ($currencyConfig['base_currency'] ?? 'USD'));
         $options = is_array($currencyConfig['options'] ?? null) ? $currencyConfig['options'] : [];
-        $quotes = array_values(array_filter(array_keys($options), static fn ($currency): bool => $currency !== 'MAD'));
+        $quotes = array_values(array_filter(array_keys($options), static fn ($currency): bool => $currency !== $baseCurrency));
         $context = stream_context_create([
             'http' => [
                 'method' => 'GET',
                 'timeout' => 8,
                 'ignore_errors' => true,
-                'header' => "Accept: application/json\r\nUser-Agent: Numerimondes-Pricing/1.0\r\n",
+                'header' => "Accept: application/json\r\nUser-Agent: Webkernel-Simple-Site/1.0\r\n",
             ],
             'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
         ]);
-        $body = @file_get_contents(self::API_URL, false, $context);
+        $providerUrl = 'https://api.frankfurter.dev/v2/rates?base='.rawurlencode($baseCurrency);
+        $body = @file_get_contents($providerUrl, false, $context);
         $status = $http_response_header[0] ?? '';
         if (! is_string($body) || $body === '' || preg_match('/\s2\d\d\s/', $status) !== 1) {
             throw new RuntimeException('FX provider request failed; existing rates were left unchanged.');
@@ -138,8 +152,12 @@ final class CurrencyRates
             throw new RuntimeException('FX provider returned no usable rates; existing rates were left unchanged.');
         }
 
-        $snapshot = self::readSnapshot();
-        $rates = is_array($snapshot['rates_per_mad'] ?? null) ? $snapshot['rates_per_mad'] : [];
+        $snapshot = self::readSnapshot($baseCurrency);
+        $rates = is_array($snapshot['rates_per_base'] ?? null)
+            ? $snapshot['rates_per_base']
+            : ($baseCurrency === 'MAD' && is_array($snapshot['rates_per_mad'] ?? null)
+                ? $snapshot['rates_per_mad']
+                : []);
         $dates = is_array($snapshot['rate_dates'] ?? null) ? $snapshot['rate_dates'] : [];
         $checkedAt = is_array($snapshot['rate_checked_at'] ?? null) ? $snapshot['rate_checked_at'] : [];
         $sources = is_array($snapshot['rate_sources'] ?? null) ? $snapshot['rate_sources'] : [];
@@ -153,7 +171,7 @@ final class CurrencyRates
             $quote = strtoupper((string) ($row['quote'] ?? ''));
             $rate = $row['rate'] ?? null;
             $date = $row['date'] ?? null;
-            if (strtoupper((string) ($row['base'] ?? '')) !== 'MAD'
+            if (strtoupper((string) ($row['base'] ?? '')) !== $baseCurrency
                 || ! in_array($quote, $quotes, true)
                 || ! is_numeric($rate)
                 || (float) $rate <= 0
@@ -174,33 +192,39 @@ final class CurrencyRates
         }
 
         $payload = [
-            'base_currency' => 'MAD',
+            'base_currency' => $baseCurrency,
             'provider' => 'Frankfurter API v2',
             'refreshed_at_utc' => $refreshedAt,
             'updated_currencies' => array_values(array_unique($updated)),
-            'rates_per_mad' => $rates,
+            'rates_per_base' => $rates,
             'rate_dates' => $dates,
             'rate_checked_at' => $checkedAt,
             'rate_sources' => $sources,
         ];
         self::writeSnapshot($payload);
+        self::$pricingCache = [];
 
         return $payload;
     }
 
     /** @return array<string, mixed> */
-    private static function config(): array
+    public static function configuration(): array
     {
-        $path = base_path('/config/nm-studio.php');
-        $config = is_file($path) ? require $path : [];
+        $site = SiteRegistry::forCurrentRequest();
+        $key = $site['currency_config'] ?? null;
+        if (! is_string($key) || $key === '') {
+            return [];
+        }
 
-        return is_array($config) ? $config : [];
+        $configuration = config($key, []);
+
+        return is_array($configuration) ? $configuration : [];
     }
 
     /** @return array<string, mixed> */
-    private static function readSnapshot(): array
+    private static function readSnapshot(string $baseCurrency): array
     {
-        $path = base_path('/storage/private/pricing/currency-rates.json');
+        $path = self::snapshotPath();
         if (! is_file($path)) {
             return [];
         }
@@ -210,17 +234,17 @@ final class CurrencyRates
         }
         $data = json_decode($contents, true);
 
-        return is_array($data) && ($data['base_currency'] ?? null) === 'MAD' ? $data : [];
+        return is_array($data) && ($data['base_currency'] ?? null) === $baseCurrency ? $data : [];
     }
 
     /** @param array<string, mixed> $payload */
     private static function writeSnapshot(array $payload): void
     {
-        $directory = base_path('/storage/private/pricing');
+        $path = self::snapshotPath();
+        $directory = dirname($path);
         if (! is_dir($directory) && ! @mkdir($directory, 0770, true) && ! is_dir($directory)) {
             throw new RuntimeException('Unable to create the private FX cache directory.');
         }
-        $path = $directory.'/currency-rates.json';
         $temporary = $path.'.'.bin2hex(random_bytes(6)).'.tmp';
         $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).PHP_EOL;
         if (file_put_contents($temporary, $json, LOCK_EX) === false || ! @rename($temporary, $path)) {
@@ -228,6 +252,14 @@ final class CurrencyRates
             throw new RuntimeException('Unable to publish FX snapshot; existing rates were left unchanged.');
         }
         @chmod($path, 0660);
+    }
+
+    private static function snapshotPath(): string
+    {
+        $site = SiteRegistry::forCurrentRequest();
+        $relativePath = $site['currency_rates_path'] ?? 'storage/private/pricing/currency-rates.json';
+
+        return base_path(ltrim(is_string($relativePath) ? $relativePath : 'storage/private/pricing/currency-rates.json', '/'));
     }
 
     private static function isDate(string $date): bool

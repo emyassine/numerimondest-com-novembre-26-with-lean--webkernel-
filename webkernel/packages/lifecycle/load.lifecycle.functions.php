@@ -52,6 +52,41 @@ if (! function_exists('vendor_path')) {
     }
 }
 
+if (! function_exists('tmp_path')) {
+    /** Resolve a temporary path inside the configured application runtime directory. */
+    function tmp_path(string $path = ''): string
+    {
+        $temporary_path = config('paths.temporary', 'runtime/tmp');
+        if (! is_string($temporary_path) || $temporary_path === '' || str_contains($temporary_path, "\0")) {
+            throw new RuntimeException('The configured temporary path is invalid.');
+        }
+
+        $segments = explode('/', str_replace('\\', '/', $temporary_path));
+        if (str_starts_with($temporary_path, '/') || in_array('..', $segments, true)) {
+            throw new RuntimeException('The configured temporary path must stay inside the application root.');
+        }
+
+        $directory = base_path($temporary_path);
+        if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
+            throw new RuntimeException('Unable to create the configured temporary directory: '.$directory);
+        }
+        if (! is_writable($directory)) {
+            throw new RuntimeException('The configured temporary directory is not writable: '.$directory);
+        }
+
+        if ($path === '') {
+            return $directory;
+        }
+
+        $relative_path = str_replace('\\', '/', $path);
+        if (str_starts_with($relative_path, '/') || in_array('..', explode('/', $relative_path), true)) {
+            throw new InvalidArgumentException('Temporary file paths must stay inside the configured temporary directory.');
+        }
+
+        return $directory.'/'.$relative_path;
+    }
+}
+
 if (! function_exists('webkernel_package')) {
     /**
      * Absolute path inside a webkernel/* package registered with Composer.

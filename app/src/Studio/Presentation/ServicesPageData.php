@@ -3,7 +3,7 @@
 namespace App\Studio\Presentation;
 
 use App\Studio\Presentation\ServiceFitFlow;
-use App\Studio\Pricing\CurrencyRates;
+use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Numerimondes\Offerings\Catalog\Taxonomy\BusinessNeed;
 use Numerimondes\Offerings\Catalog\Taxonomy\Industry;

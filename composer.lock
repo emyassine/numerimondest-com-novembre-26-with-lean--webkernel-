@@ -1806,11 +1806,16 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/commands",
-                "reference": "ecf54e5e27aad870c2fb6336bb62c7e41944a460"
+                "reference": "f09c69db611c61754208389b751c262a4b849ab7"
             },
             "require": {
                 "php": ">=8.5.12",
-                "webkernel/console": "^0.12.0"
+                "webkernel/config": "^0.12.0",
+                "webkernel/console": "self.version",
+                "webkernel/http-security-csrf": "^0.12.0",
+                "webkernel/lifecycle": "^0.12.0",
+                "webkernel/route": "self.version",
+                "webkernel/service-provider": "self.version"
             },
             "type": "library",
             "autoload": {
@@ -1821,7 +1826,7 @@
             "license": [
                 "proprietary"
             ],
-            "description": "Local development server command for Webkernel sites.",
+            "description": "Console commands for Webkernel sites.",
             "transport-options": {
                 "symlink": false,
                 "relative": true
@@ -2124,7 +2129,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/http-runtime",
-                "reference": "d885e7fba33a455dde296c60fdc31468a1f9c26c"
+                "reference": "2346124cc66931ce646eab208ffa4cb0ea05f8da"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2146,6 +2151,9 @@
                 }
             },
             "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
                 "classmap": [
                     "src/Http.php"
                 ],
@@ -2670,7 +2678,7 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/simple-site",
-                "reference": "4c8f10e1392463888e29d7f2d825ef7a95fb098b"
+                "reference": "f7cc340867a959d7c2cbac2faa5b57435729c098"
             },
             "require": {
                 "php": ">=8.5.12",
@@ -2680,6 +2688,7 @@
                 "webkernel/package-assets": "self.version",
                 "webkernel/route": "self.version",
                 "webkernel/service-provider": "self.version",
+                "webkernel/utilities": "self.version",
                 "webkernel/view": "self.version"
             },
             "type": "library",

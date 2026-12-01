@@ -1,5 +1,5 @@
 <?php
-use App\Studio\Pricing\CurrencyRates;
+use Webkernel\SimpleSite\Pricing\CurrencyRates;
 ?>
 @props([
     'currency' => 'MAD',

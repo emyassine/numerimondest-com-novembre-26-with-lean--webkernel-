@@ -6,7 +6,7 @@ use App\Studio\Analytics\MarketFitAnalytics;
 use App\Studio\Catalog\ProjectCatalog;
 use App\Studio\Integration\Perfex\PerfexAccountSession;
 use App\Studio\Integration\Perfex\PerfexLeadGateway;
-use App\Studio\Pricing\CurrencyRates;
+use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use App\Studio\Shortlist\ServiceShortlist;
 use DateTimeImmutable;
 use DateTimeZone;
