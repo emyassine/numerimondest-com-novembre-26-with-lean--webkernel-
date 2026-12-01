@@ -7,12 +7,14 @@
 
 namespace Webkernel\Commands;
 
+use Composer\InstalledVersions;
 use RuntimeException;
 use Webkernel\Console\Attribute\ConsoleCommand;
 use Webkernel\ServiceProvider\Deployment\ArtifactBuildContext;
 use Webkernel\ServiceProvider\Deployment\ArtifactBuilder;
 use Webkernel\ServiceProvider\Deployment\ArtifactPublisher;
 use Webkernel\ServiceProvider\Deployment\DeploymentLock;
+use Webkernel\ServiceProvider\PackageMetadata;
 
 /** Prepares package-owned runtime artifacts and atomically activates their generation. */
 final class DeployCommand
@@ -63,14 +65,7 @@ final class DeployCommand
         $published = false;
         try {
             $this->refreshDeclarations($root_path);
-            $manifest_path = $root_path.'/runtime/cache/declarations/webkernel_build_artifacts.php';
-            if (! is_file($manifest_path)) {
-                throw new RuntimeException('The Composer declaration compiler did not publish the build artifact manifest.');
-            }
-            $builders = require $manifest_path;
-            if (! is_array($builders) || ! array_is_list($builders)) {
-                throw new RuntimeException('The build artifact manifest is invalid.');
-            }
+            $builders = $this->discoverArtifactBuilders();
 
             DeploymentLock::beginBuild();
             $context = new ArtifactBuildContext($root_path, $generation_path);
@@ -187,6 +182,48 @@ final class DeployCommand
         if ($exit_code !== 0) {
             throw new RuntimeException(sprintf('Composer declaration compilation failed with exit code %d.', $exit_code));
         }
+    }
+
+    /** @return list<class-string<ArtifactBuilder>> */
+    private function discoverArtifactBuilders(): array
+    {
+        $builders = [];
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            $installPath = InstalledVersions::getInstallPath($package);
+            if (! is_string($installPath)) {
+                continue;
+            }
+
+            $manifestPath = $installPath.'/composer.json';
+            if (! is_file($manifestPath)) {
+                continue;
+            }
+
+            $manifest = json_decode((string) file_get_contents($manifestPath), true, 512, JSON_THROW_ON_ERROR);
+            $declaration = $manifest['extra']['webkernel']['package-declaration'] ?? null;
+            if (! is_string($declaration)
+                || ! class_exists($declaration)
+                || ! is_subclass_of($declaration, PackageMetadata::class)
+            ) {
+                continue;
+            }
+
+            foreach ($declaration::metadata()['artifacts'] ?? [] as $builder) {
+                if (! is_string($builder)
+                    || ! class_exists($builder)
+                    || ! is_subclass_of($builder, ArtifactBuilder::class)
+                ) {
+                    throw new RuntimeException('Invalid artifact builder declared by '.$package.'.');
+                }
+                $builders[$builder] = $builder;
+            }
+        }
+
+        if ($builders === []) {
+            throw new RuntimeException('No Webkernel artifact builders are declared by installed Composer packages.');
+        }
+
+        return array_values($builders);
     }
 
     private function binaryPath(string $binary): ?string

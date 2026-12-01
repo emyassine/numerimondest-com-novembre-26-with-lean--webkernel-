@@ -54,11 +54,6 @@
       "app/helpers.php"
     ]
   },
-  "scripts": {
-    "post-autoload-dump": [
-      "@php scripts/compile-webkernel-artifact-manifest.php"
-    ]
-  },
   "extra": {
     "webkernel": {
       "$schema": "https://webkernelphp.com/schemas/webkernel/lifecycle/extra-webkernel.v1.json",

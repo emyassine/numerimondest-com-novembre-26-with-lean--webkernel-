@@ -247,6 +247,8 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
     ARGS=(rsync "${RSYNC_OPTIONS[@]}" --exclude='/.git/' --exclude='node_modules/')
     if [[ "$TYPE" == webkernel ]]; then
         ARGS+=(
+            # Composer owns installed dependencies; rsync only package sources and project inputs.
+            --exclude='/internal/dependencies/'
             --exclude='/.env'
             --exclude='/.env.*'
             --exclude='/node_modules/'

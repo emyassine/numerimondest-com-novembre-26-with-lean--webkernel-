@@ -26,7 +26,6 @@ Updated 2026-11-24. “Verified” means exercised by the named test or actual l
 - PHP lint across Studio, migration scripts, offering tests, client package and reference storefront: no syntax errors.
 - All nine inline scripts in the rendered services page pass `node --check`.
 - The Services render test verifies the page shell without an intrusive first-visit modal; the modal markup, launch script, and associated analytics event have been removed.
-- `./platform deploy:test`: fails after successful Composer autoload dump because it expects missing `runtime/cache/declarations/webkernel_build_artifacts.php`; `./platform route:list` still resolves current route declarations. This points to the local Webkernel declaration/build artifact generation, outside the catalogue changes.
 - Independent completion audit found actionable gaps in selector behavior, event counters, practice grouping, gateway duplicate data, and related partner detail. Corrections were retested; deployment and production integrations remain external acceptance items.
 
 ## Deployment steps
