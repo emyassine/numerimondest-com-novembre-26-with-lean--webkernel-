@@ -5,6 +5,7 @@
     'locale' => 'en',
     'favicon' => 'brand/pwa-icon-192.png',
     'site_ui' => [],
+    'page_path' => '',
     'site_prefix' => '/',
     'preload_images' => [],
 ])
@@ -52,6 +53,7 @@
     }
     $sitePrefix = rtrim($site_prefix, '/');
     $home = $sitePrefix.'/';
+    $isServicesIndex = trim($page_path, '/') === 'services';
     $headerContrast = ($site_ui['header']['contrast'] ?? 'sections') === 'sections';
 @endphp
 <!doctype html>
@@ -117,6 +119,9 @@
           if ($loadWebkernelPlatformTheme) {
               $stylesheets[] = GetAsset::url('numerimondes/website', 'app/resources/assets/webkernel/platform/theme.css');
           }
+          if ($isServicesIndex) {
+              $stylesheets[] = GetAsset::url('numerimondes/website', 'app/resources/css/pages/services.css');
+          }
           $stylesheets = array_values(array_unique($stylesheets));
       @endphp
       @foreach ($stylesheets as $stylesheet)
@@ -150,6 +155,9 @@
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.js') }}"></script>
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/dependable-ui.themes.js') }}"></script>
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/shortlist.js') }}"></script>
+  @if ($isServicesIndex)
+      <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/services.js') }}"></script>
+  @endif
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/pwa.js') }}"></script>
   @if ($forceLightMode)
       <script>

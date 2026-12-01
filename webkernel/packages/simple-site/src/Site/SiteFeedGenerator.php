@@ -65,9 +65,11 @@ final class SiteFeedGenerator
                     ? $props['title']
                     : self::titleFromPath($page['path'], (string) ($currentSite['name'] ?? $title));
                 $pageDescription = is_string($props['description'] ?? null) ? $props['description'] : '';
+                $file = is_string($page['file'] ?? null) ? $page['file'] : '';
+                $fileTimestamp = $file !== '' && is_file($file) ? filemtime($file) : false;
                 $timestamp = is_string($props['updated_at'] ?? null)
                     ? strtotime($props['updated_at'])
-                    : (filemtime($page['file']) ?: time());
+                    : ($fileTimestamp ?: time());
                 $items[] = '<item><title>'.self::xml($pageTitle).'</title><link>'.self::xml($url).'</link><guid isPermaLink="true">'.self::xml($url).'</guid><description>'.self::xml($pageDescription).'</description><pubDate>'.gmdate(DATE_RSS, $timestamp ?: time()).'</pubDate></item>';
             }
         }

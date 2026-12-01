@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace App\Studio\Presentation;
+namespace App\Studio\Site;
 
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Webkernel\SimpleSite\Site\PageProvider;
@@ -10,7 +10,11 @@ final class ServiceMandatePageProvider implements PageProvider
     public static function pages(array $site): array
     {
         $offerings = OfferingCatalog::all();
-        $viewFile = base_path('app/resources/views/pages/services/inc/service-detail.inc.view.php');
+        $namespace = trim((string) ($site['view_namespace'] ?? ''), ':');
+        $prefix = trim((string) ($site['view_prefix'] ?? 'pages'), '.');
+        $view = ($namespace !== '' ? $namespace.'::' : '')
+            .($prefix !== '' ? $prefix.'.' : '')
+            .'services.inc.mandate.service-detail.inc';
         $pages = [];
 
         foreach ($offerings as $slug => $offering) {
@@ -21,8 +25,7 @@ final class ServiceMandatePageProvider implements PageProvider
             $description = self::text($offering['summary'] ?? $offering['description'] ?? [], '');
             $pages[] = [
                 'path' => 'services/'.$slug,
-                'view' => $viewFile,
-                'file' => $viewFile,
+                'view' => $view,
                 'props' => [
                     'title' => $name.' — Numerimondes',
                     'description' => $description,

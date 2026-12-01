@@ -53,7 +53,7 @@ final class ShortlistController
         $returnTo = is_string($values['return_to'] ?? null) ? $values['return_to'] : '/shortlist';
         $path = parse_url($returnTo, PHP_URL_PATH);
         $safePath = is_string($path)
-            && preg_match('/\A\/(?:shortlist|service-inquiry|services(?:\/[a-z0-9-]+)?|projects(?:\/[a-z0-9-]+)?|about|contact)?\/?\z/i', $path) === 1;
+            && preg_match('/\A\/(?:shortlist|services(?:\/(?:inquiry|request-received|[a-z0-9-]+))?|projects(?:\/[a-z0-9-]+)?|about|contact)?\/?\z/i', $path) === 1;
         if (! $safePath) {
             $path = '/shortlist';
         }

@@ -177,7 +177,7 @@ use App\Studio\Presentation\ImagenPreloads;
             @endif
             <div class="nm-service-detail-actions">
                 <x-studio::shortlist-button :service="$service" />
-                @include('studio::pages.services.inc.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
+                @include('studio::pages.services.inc.inquiry.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
             </div>
         </header>
 
@@ -231,7 +231,7 @@ use App\Studio\Presentation\ImagenPreloads;
         @if ($relatedServices !== [])
             <section class="nm-service-detail-related" aria-labelledby="nm-service-related-title">
                 <h2 id="nm-service-related-title">Services that work alongside this offer</h2>
-                @include('studio::pages.services.inc.marketplace-list.inc', [
+                @include('studio::pages.services.inc.catalogue.marketplace-list.inc', [
                     'services' => $relatedServices,
                     'id' => 'related-'.$service['slug'],
                     'label' => 'Related services for '.__t($service['name'] ?? ''),
@@ -242,7 +242,7 @@ use App\Studio\Presentation\ImagenPreloads;
         <section class="nm-service-detail-close">
             <h2>A considered next step</h2>
             <p>Yassine, Numerimondes’ founder, and the account manager personally review each request. They will contact you to understand your priorities and identify the right next step.</p>
-            @include('studio::pages.services.inc.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
+            @include('studio::pages.services.inc.inquiry.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
         </section>
     </main>
 </x-studio::page>

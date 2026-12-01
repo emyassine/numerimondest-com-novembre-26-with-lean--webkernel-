@@ -101,20 +101,23 @@ final class PageDiscovery
                 $view = $page['view'] ?? null;
                 $file = $page['file'] ?? null;
                 if ($path === '' || str_contains($path, "\0") || preg_match('#(?:^|/)\.\.?(?:/|$)#', $path)
-                    || ! is_string($view) || $view === '' || ! is_string($file) || ! is_file($file)
+                    || ! is_string($view) || $view === ''
+                    || ($file !== null && (! is_string($file) || ($file !== '' && ! is_file($file))))
                 ) {
                     throw new RuntimeException(sprintf('Page provider %s returned an invalid page.', $providerClass));
                 }
 
                 if (isset($pages[$path])) {
-                    throw new RuntimeException(sprintf('Duplicate simple-site URL "%s" from %s and %s.', $path, $pages[$path]['file'], $file));
+                    $existingSource = $pages[$path]['file'] !== '' ? $pages[$path]['file'] : $pages[$path]['view'];
+                    $newSource = is_string($file) && $file !== '' ? $file : $view;
+                    throw new RuntimeException(sprintf('Duplicate simple-site URL "%s" from %s and %s.', $path, $existingSource, $newSource));
                 }
 
                 $pages[$path] = [
                     'path' => $path,
                     'view' => $view,
                     'props' => is_array($page['props'] ?? null) ? $page['props'] : [],
-                    'file' => $file,
+                    'file' => is_string($file) ? $file : '',
                     'provider' => $providerClass,
                 ];
             }

@@ -28,7 +28,7 @@
   }
   </style>
     @foreach ($services as $service)
-        @include('studio::pages.services.inc.marketplace-card.inc', [
+        @include('studio::pages.services.inc.catalogue.marketplace-card.inc', [
             'service' => $service,
             'card_class' => 'nm-marketplace-card-item-'.$loop->iteration,
         ])

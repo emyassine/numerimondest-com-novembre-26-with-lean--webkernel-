@@ -155,6 +155,11 @@ final class ServicesPageData
         $fitAttempted = array_intersect(array_keys($query), array_merge(['industry', 'business_need', 'business_structure'], array_keys($journeyOptions))) !== [];
         $servicesByPractice = [];
         foreach ($all as $service) $servicesByPractice[$slugify((string) $service['practice_name'])][] = $service;
+        $searchQuery = is_string($query['q'] ?? null) ? trim($query['q']) : '';
+        $ownerOnly = ($query['owner'] ?? null) === '1';
+        $selectedPractice = array_key_exists($requestedPractice, $practiceMap) ? $requestedPractice : '';
+        $selectedEngagement = array_key_exists($requestedEngagement, $engagementMap) ? $requestedEngagement : '';
+        $fitQualified = $fitCategoryCount >= 2;
 
         return [
             'allServices' => $all, 'mandateCount' => count($all) + ($revenueForce !== [] ? 1 : 0), 'services' => $all, 'servicesByPractice' => $servicesByPractice,
@@ -164,12 +169,31 @@ final class ServicesPageData
             'fitQualified' => $fitCategoryCount >= 2, 'fitAttempted' => $fitAttempted,
             'currencyOptions' => $currencyOptions,
             'displayCurrency' => $selectedCurrency, 'rateMetadata' => CurrencyRates::displayMetadata($selectedCurrency),
-            'searchQuery' => is_string($query['q'] ?? null) ? trim($query['q']) : '',
-            'ownerOnly' => ($query['owner'] ?? null) === '1', 'practiceMap' => $practiceMap, 'engagementMap' => $engagementMap,
-            'selectedPractice' => array_key_exists($requestedPractice, $practiceMap) ? $requestedPractice : '',
-            'selectedEngagement' => array_key_exists($requestedEngagement, $engagementMap) ? $requestedEngagement : '',
+            'searchQuery' => $searchQuery,
+            'ownerOnly' => $ownerOnly, 'practiceMap' => $practiceMap, 'engagementMap' => $engagementMap,
+            'selectedPractice' => $selectedPractice,
+            'selectedEngagement' => $selectedEngagement,
             'threeColumnGrid' => (new ComponentAttributeBag())->grid(['default' => 1, 'md' => 2, 'lg' => 3])->style('gap: 1rem'),
             'fourColumnGrid' => (new ComponentAttributeBag())->grid(['default' => 1, 'md' => 2, 'lg' => 4])->style('gap: 1rem'),
+            'selector' => [
+                'industries' => Industry::options(),
+                'business_needs' => BusinessNeed::options(),
+                'action' => simple_site('studio', 'services'),
+                'recommendationsAction' => simple_site('studio', 'services/recommendations'),
+                'method' => 'get',
+                'minCategories' => 2,
+                'initialAnswers' => $initialAnswers,
+                'showMinError' => $fitAttempted && ! $fitQualified,
+                'qualified' => $fitQualified,
+                'services' => $all,
+                'practiceMap' => $practiceMap,
+                'servicesByPractice' => $servicesByPractice,
+                'engagementMap' => $engagementMap,
+                'searchQuery' => $searchQuery,
+                'selectedPractice' => $selectedPractice,
+                'selectedEngagement' => $selectedEngagement,
+                'ownerOnly' => $ownerOnly,
+            ],
         ];
     }
 

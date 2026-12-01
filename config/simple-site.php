@@ -1,5 +1,7 @@
 <?php declare(strict_types=1);
 
+use App\Studio\Site\ServiceMandatePageProvider;
+
 return [
     'sites' => [
         'studio' => [
@@ -7,7 +9,7 @@ return [
             'prefix' => '/',
             'canonical_url' => 'https://numerimondes.com',
             'pages' => base_path('app/resources/views/pages'),
-            'page_providers' => [\App\Studio\Presentation\ServiceMandatePageProvider::class],
+            'page_providers' => [ServiceMandatePageProvider::class],
             'view_namespace' => 'studio',
             'view_prefix' => 'pages',
             'llm' => base_path('public/llms.txt'),

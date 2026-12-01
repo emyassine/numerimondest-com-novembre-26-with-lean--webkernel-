@@ -43,7 +43,7 @@ return [
     ],
     'call_to_action' => [
         'label' => 'Discuss a remote hiring need',
-        'href' => 'service-inquiry',
+        'href' => 'services/inquiry',
         'service_slug' => 'the-best-recruit',
     ],
     'related' => [],

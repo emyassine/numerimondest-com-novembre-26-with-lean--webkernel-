@@ -77,7 +77,7 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
 
         <div class="nm-inquiry-offer-grid" id="nm-shortlist-services" data-shortlist-grid aria-label="Your saved service offers">
             @foreach ($shortlistedServices as $shortlistedService)
-                @include('studio::pages.services.inc.inquiry-offer-card.inc', ['service' => $shortlistedService])
+                @include('studio::pages.services.inc.inquiry.inquiry-offer-card.inc', ['service' => $shortlistedService])
             @endforeach
         </div>
         @if ($shortlistedServices !== [])
@@ -91,7 +91,7 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
             </x-webkernel-platform::section>
         @endif
         <div data-shortlist-cta @if ($shortlistedServices === []) hidden @endif>
-            @include('studio::pages.services.inc.inquiry-request-form.inc', ['services' => $shortlistedServices, 'class' => 'nm-shortlist-action nm-shortlist-cta', 'label' => 'Request a private discussion', 'arrow' => true])
+            @include('studio::pages.services.inc.inquiry.inquiry-request-form.inc', ['services' => $shortlistedServices, 'class' => 'nm-shortlist-action nm-shortlist-cta', 'label' => 'Request a private discussion', 'arrow' => true])
         </div>
         <div class="nm-shortlist-empty" data-shortlist-empty @if ($shortlistedServices !== []) hidden @endif>
             <p>Your shortlist is empty. Save an offer that feels relevant, and we can consider it together.</p>

@@ -16,10 +16,6 @@
     'initialAnswers' => [],
     'showMinError' => false,
     'qualified' => false,
-    'image' => 'services/img/operations-team.jpg',
-    'imageAlt' => 'A team collaborating around a table',
-    'stepImages' => [],
-    'stepImageAlts' => [],
     'services' => [],
     'practiceMap' => [],
     'servicesByPractice' => [],
@@ -83,9 +79,8 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
         <div class="nm-fit__visuals">
             @foreach ($steps as $i => $step)
                 @php
-                    $stepKey = $step['key'];
-                    $stepImage = $stepImages[$stepKey] ?? ($stepKey === 'need' ? ($stepImages['business-need'] ?? $image) : $image);
-                    $stepImageAlt = $stepImageAlts[$stepKey] ?? ($stepKey === 'need' ? ($stepImageAlts['business-need'] ?? $imageAlt) : $imageAlt);
+                    $stepImage = $step['image'];
+                    $stepImageAlt = $step['image_alt'];
                 @endphp
                 <div class="nm-fit__visual" data-nm-step-visual data-step-image="{{ $i }}" @if ($i !== 0) hidden @endif>
                     <img src="/{{ ltrim($stepImage, '/') }}" alt="{{ $stepImageAlt }}" loading="eager">
@@ -247,7 +242,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
             </p>
         </div>
         {{-- PART [5] : RECOMMENDED OFFERS --}}
-@include('studio::pages.services.inc.personalization-recommendations.inc', [
+@include('studio::pages.services.inc.personalization.personalization-recommendations.inc', [
             'practiceMap' => $practiceMap,
             'engagementMap' => $engagementMap,
             'searchQuery' => $searchQuery,

@@ -182,7 +182,7 @@ use Webkernel\Session\Session;
             <p>These offers are synced with your shortlist. Remove any that you do not want included in this request.</p>
             <div class="nm-inquiry-offer-grid" id="nm-service-inquiry-selected" data-inquiry-selected-grid aria-label="Offers selected for this enquiry">
                 @foreach ($selectedServices as $selectedOffer)
-                    @include('studio::pages.services.inc.inquiry-offer-card.inc', ['service' => $selectedOffer])
+                    @include('studio::pages.services.inc.inquiry.inquiry-offer-card.inc', ['service' => $selectedOffer])
                 @endforeach
             </div>
             <a href="{{ simple_site('studio', 'shortlist') }}">View your shortlist</a>
@@ -212,7 +212,7 @@ use Webkernel\Session\Session;
                 <p>Add an offer to your shortlist and it will be included in this request. You can choose more than one.</p>
                 <div class="nm-inquiry-offer-grid" id="nm-service-inquiry-recommended" data-inquiry-recommended-grid aria-label="Recommended services to add">
                     @foreach ($recommendedServices as $recommendedOffer)
-                        @include('studio::pages.services.inc.inquiry-offer-card.inc', ['service' => $recommendedOffer])
+                        @include('studio::pages.services.inc.inquiry.inquiry-offer-card.inc', ['service' => $recommendedOffer])
                     @endforeach
                 </div>
                 <p><a href="{{ simple_site('studio', 'services') }}">Browse all services</a></p>

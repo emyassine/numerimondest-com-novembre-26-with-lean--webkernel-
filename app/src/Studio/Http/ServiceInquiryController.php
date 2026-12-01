@@ -84,7 +84,7 @@ final class ServiceInquiryController
         Session::put(self::PROJECTS_SESSION_KEY, array_slice($selectedProjects, 0, 30));
         Session::forget(self::ERROR_SESSION_KEY);
 
-        return new RedirectResponse(simple_site('studio', 'service-inquiry'), 303);
+        return new RedirectResponse(simple_site('studio', 'services/inquiry'), 303);
     }
 
     public static function removeProject(Request $request): RedirectResponse
@@ -97,7 +97,7 @@ final class ServiceInquiryController
         ));
         Session::put(self::PROJECTS_SESSION_KEY, $selected);
 
-        return new RedirectResponse(simple_site('studio', 'service-inquiry'), 303);
+        return new RedirectResponse(simple_site('studio', 'services/inquiry'), 303);
     }
 
     public static function submit(Request $request, ?callable $leadCreator = null): RedirectResponse
@@ -120,13 +120,13 @@ final class ServiceInquiryController
 
         if (count($selectedServices) > 30) {
             Session::flash(self::ERROR_SESSION_KEY, 'invalid');
-            return new RedirectResponse(simple_site('studio', 'service-inquiry'), 303);
+            return new RedirectResponse(simple_site('studio', 'services/inquiry'), 303);
         }
 
         if (self::stringValue($values['website'] ?? null) !== '') {
             Session::forget(self::SELECTION_SESSION_KEY);
             Session::forget(self::PROJECTS_SESSION_KEY);
-            return new RedirectResponse(simple_site('studio', 'service-request-received'), 303);
+            return new RedirectResponse(simple_site('studio', 'services/request-received'), 303);
         }
 
         $name = trim(self::stringValue($values['name'] ?? null));
@@ -266,7 +266,7 @@ final class ServiceInquiryController
         Session::forget(self::ERROR_SESSION_KEY);
 
         return new RedirectResponse(
-            simple_site('studio', 'service-request-received'),
+            simple_site('studio', 'services/request-received'),
             303,
         );
     }
@@ -275,7 +275,7 @@ final class ServiceInquiryController
     {
         Session::flash(self::ERROR_SESSION_KEY, $error);
 
-        return new RedirectResponse(simple_site('studio', 'service-inquiry'), 303);
+        return new RedirectResponse(simple_site('studio', 'services/inquiry'), 303);
     }
 
     /** @param list<array<string,mixed>> $selectedServices */

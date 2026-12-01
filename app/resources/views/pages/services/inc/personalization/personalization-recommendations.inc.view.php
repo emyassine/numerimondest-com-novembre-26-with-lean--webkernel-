@@ -19,9 +19,9 @@
 <p class="nm-fit__result-note" data-nm-result-note></p>
 <div class="nm-marketplace-layout" id="nm-services-catalogue" hidden>
     <section class="nm-marketplace-main" aria-label="Recommended mandates">
-        @include('studio::pages.services.inc.filters.inc', ['practiceMap' => $practiceMap, 'engagementMap' => $engagementMap, 'searchQuery' => $searchQuery, 'selectedPractice' => $selectedPractice, 'selectedEngagement' => $selectedEngagement, 'ownerOnly' => $ownerOnly])
+        @include('studio::pages.services.inc.catalogue.filters.inc', ['practiceMap' => $practiceMap, 'engagementMap' => $engagementMap, 'searchQuery' => $searchQuery, 'selectedPractice' => $selectedPractice, 'selectedEngagement' => $selectedEngagement, 'ownerOnly' => $ownerOnly])
         <p class="nm-marketplace-results" id="services-results" role="status" aria-live="polite"></p>
-        @include('studio::pages.services.inc.catalogue-grid.inc', ['services' => $services, 'practiceMap' => $practiceMap, 'servicesByPractice' => $servicesByPractice])
+        @include('studio::pages.services.inc.catalogue.catalogue-grid.inc', ['services' => $services, 'practiceMap' => $practiceMap, 'servicesByPractice' => $servicesByPractice])
         <div class="nm-marketplace-empty" id="services-empty" hidden>
             <h2>No matching mandate was found.</h2>
             <p>Adjust the filters or add more details to your answers.</p>

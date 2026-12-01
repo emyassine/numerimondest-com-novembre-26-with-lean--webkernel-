@@ -79,6 +79,7 @@
     :locale="$locale"
     :site-ui="$siteUi"
     :preload-images="$preloadImages"
+    :page-path="$pagePath"
     :site-prefix="$sitePrefix">
     <x-slot name="subheader">
         {{ $subheader }}
