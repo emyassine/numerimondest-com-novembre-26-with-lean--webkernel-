@@ -79,7 +79,7 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
 
         <div class="nm-inquiry-offer-grid" id="nm-shortlist-services" data-shortlist-grid aria-label="Your saved service offers">
             @foreach ($shortlistedServices as $shortlistedService)
-                <x-studio::inquiry-offer-card :service="$shortlistedService" />
+                @include('studio::pages.services.inc.inquiry-offer-card.inc', ['service' => $shortlistedService])
             @endforeach
         </div>
         @if ($shortlistedServices !== [])

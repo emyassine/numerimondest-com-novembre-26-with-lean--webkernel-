@@ -2,23 +2,7 @@
 use App\Studio\Presentation\ServiceFitFlow;
 use Webkernel\Csrf;
 ?>
-{{--
-    Service fit selector for tailored catalogue recommendations.
-
-    Usage:
-        <x-...service-fit-selector :industries="$industries" :business-needs="$business_needs" />
-
-    Extending:
-        - Add a step: push an entry to $steps below (types: "choice" or "fields").
-        - Change featured options: :featured-industries="['retail', ...]" or :featured-needs-limit="6".
-        - Replace the optional fields: :journey="[...]" (see $defaultJourney for the shape).
-        - Async mode: :async="true" posts via fetch and expects JSON:
-              { "summary": "optional string", "recommendations": [ { "title": "", "url": "", "description": "" } ] }
-          Any failure falls back to a normal form submit.
-        - Events (bubble from the root): "nm-fit:change" and "nm-fit:result", both with detail.values.
-
-    Without JavaScript every step is visible and the form submits normally.
---}}
+{{-- Service fit questionnaire and catalogue recommendations for the services page. --}}
 @props([
     'industries' => [],
     'business_needs' => [],

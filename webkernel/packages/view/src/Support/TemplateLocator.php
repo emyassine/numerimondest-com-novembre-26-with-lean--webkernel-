@@ -45,13 +45,16 @@ final class TemplateLocator
         if (isset($this->aliases[$template])) { return $this->aliases[$template]; }
         if (isset($this->resolved[$template])) { return $this->resolved[$template]; }
         [$namespace, $name] = $this->split($template);
+        $is_partial = str_ends_with($name, '.inc');
+        if ($is_partial) { $name = substr($name, 0, -4); }
         $name_path = str_replace('.', '/', $name);
+        $suffix = $is_partial ? '.inc.view.php' : '.view.php';
         $relative = str_contains($name, '/')
-            ? [$name]
+            ? [$is_partial ? $name.'.inc.view.php' : $name]
             : [
-                $name_path.'.view.php',
-                $name_path.'/'.basename($name_path).'.view.php',
-                $name_path.'/index.view.php',
+                $name_path.$suffix,
+                $name_path.'/'.basename($name_path).$suffix,
+                $name_path.'/index'.$suffix,
             ];
         foreach ($relative as $candidate) {
             foreach ($this->directories($namespace) as $directory) {
@@ -65,13 +68,16 @@ final class TemplateLocator
     public function explain(string $template): string
     {
         [$namespace, $name] = $this->split($template);
+        $is_partial = str_ends_with($name, '.inc');
+        if ($is_partial) { $name = substr($name, 0, -4); }
         $name_path = str_replace('.', '/', $name);
+        $suffix = $is_partial ? '.inc.view.php' : '.view.php';
         $relative = str_contains($name, '/')
-            ? [$name]
+            ? [$is_partial ? $name.'.inc.view.php' : $name]
             : [
-                $name_path.'.view.php',
-                $name_path.'/'.basename($name_path).'.view.php',
-                $name_path.'/index.view.php',
+                $name_path.$suffix,
+                $name_path.'/'.basename($name_path).$suffix,
+                $name_path.'/index'.$suffix,
             ];
         $paths = [];
         foreach ($relative as $candidate) {
