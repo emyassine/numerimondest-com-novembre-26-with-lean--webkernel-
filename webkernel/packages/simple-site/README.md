@@ -23,3 +23,18 @@ Directory and filename order prefixes like `01-services/02-executive-desk/index.
 Simple Site registers each configured site's root, catch-all page, `sitemap.xml`, and `llms.txt` routes. It also registers one root `robots.txt`, which lists configured AI crawler restrictions, preserves general crawler access, and links the configured sitemaps. These rules express crawler preferences and do not authenticate requests.
 
 Canonical URLs are generated from `app.url` (or a site's optional `canonical_url`), the site prefix, and the discovered path. Site `locales` and `fallback_locale` control request locale selection; the package also registers a language preference endpoint at `/{site-prefix}/language`. A site may set `currency_config` to a configuration path containing `base_currency`, `cookie`, `default`, `options`, and optional `per_usd` seed rates; the package then registers `/{site-prefix}/currency` to persist an allowed currency preference and supplies the currency conversion helpers. The package does not infer a visitor's country. An `og_image` array supplies the default Open Graph/Twitter image set; a page can supply its own `ogImage` metadata array. Google Search Console's site verification value is available to the website component through `google.site_verification`.
+
+### Currency reference refresh
+
+Sites opt in through their `simple-site.sites` entry:
+
+```php
+'currency_config' => 'shop.currencies',
+'currency_rates_path' => 'storage/private/shop-rates.json',
+'currency_refresh' => [
+    'enabled' => true,
+    'minimum_interval_seconds' => 14400,
+],
+```
+
+Simple Site provides `./platform simple-site:currencies-refresh` and registers `GET /cron` under each opted-in site's prefix. The route invokes the same command operation for that site. A filesystem lock prevents overlapping refreshes, and the configured interval throttles failed attempts as well as successful ones. The endpoint returns a generic result without provider responses or rate data.

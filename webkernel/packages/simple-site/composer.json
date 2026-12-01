@@ -8,6 +8,7 @@
   "require": {
     "php": ">=8.5.12",
     "webkernel/config": "self.version",
+    "webkernel/console": "self.version",
     "webkernel/http-runtime": "self.version",
     "webkernel/lifecycle": "self.version",
     "webkernel/package-assets": "self.version",

@@ -30,12 +30,14 @@ put the hook token in browser code or a public config file.
 
 Service prices are authored in MAD. Non-MAD display prices use indicative
 conversions with a 2% buffer and cosmetic rounding. Refresh the private
-reference-rate snapshot once a day with `php scripts/refresh-currency-rates.php`.
+reference-rate snapshot with `./platform simple-site:currencies-refresh`. Sites opt in through their `simple-site.sites.{site}.currency_refresh` configuration. The configured minimum interval applies to failed attempts too.
 For cron, use a deployment-specific absolute project path, for example:
 
 ```cron
-0 2 * * * cd /path/to/numerimondes && /usr/bin/php scripts/refresh-currency-rates.php >> storage/private/fx-rates.log 2>&1
+0 2 * * * cd /path/to/numerimondes && ./platform simple-site:currencies-refresh >> storage/private/fx-rates.log 2>&1
 ```
+
+Hosting providers that can only call a URL may request `GET /cron` on an opted-in site. It invokes the same Simple Site command for that site; overlapping or too-frequent requests are skipped. The endpoint returns a generic result and exposes no provider response or currency data.
 
 The refresh leaves the existing snapshot untouched if the provider is
 unavailable. Currencies not supplied by the provider keep their last known

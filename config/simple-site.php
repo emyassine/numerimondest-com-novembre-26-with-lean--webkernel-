@@ -23,6 +23,10 @@ return [
             ],
             'currency_config' => 'nm-studio.currencies',
             'currency_rates_path' => 'storage/private/pricing/currency-rates.json',
+            'currency_refresh' => [
+                'enabled' => true,
+                'minimum_interval_seconds' => 14400,
+            ],
             'ui' => ['header' => ['contrast' => 'sections']],
             'og_image' => [
                 [

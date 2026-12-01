@@ -2726,11 +2726,12 @@
             "dist": {
                 "type": "path",
                 "url": "webkernel/packages/simple-site",
-                "reference": "f7cc340867a959d7c2cbac2faa5b57435729c098"
+                "reference": "08f9e6c0940b94a5e68099b3274b715a82161ecd"
             },
             "require": {
                 "php": ">=8.5.12",
                 "webkernel/config": "self.version",
+                "webkernel/console": "self.version",
                 "webkernel/http-runtime": "self.version",
                 "webkernel/lifecycle": "self.version",
                 "webkernel/package-assets": "self.version",

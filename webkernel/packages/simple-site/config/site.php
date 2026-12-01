@@ -3,4 +3,5 @@
 return [
     'routes' => [__DIR__.'/../routes.php'],
     'configs' => [__DIR__.'/simple-site.php'],
+    'commands' => [Webkernel\SimpleSite\Console\CurrencyRatesRefreshCommand::class],
 ];

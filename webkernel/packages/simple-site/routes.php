@@ -3,6 +3,7 @@
 use Webkernel\Config\Config;
 use Webkernel\Route\Route;
 use Webkernel\SimpleSite\Http\SiteController;
+use Webkernel\SimpleSite\Http\CurrencyRatesCronController;
 use Webkernel\SimpleSite\Site\PageDiscovery;
 
 $sites = Config::get('simple-site.sites', []);
@@ -47,6 +48,10 @@ foreach ($sites as $siteKey => $site) {
     Route::post($routePath('language'), [SiteController::class, 'setLocale']);
     Route::get($routePath('currency'), [SiteController::class, 'currencyLanding']);
     Route::post($routePath('currency'), [SiteController::class, 'setCurrency']);
+    $currencyRefresh = $site['currency_refresh'] ?? null;
+    if (is_array($currencyRefresh) && ($currencyRefresh['enabled'] ?? false) === true) {
+        Route::get($routePath('cron'), [CurrencyRatesCronController::class, 'run']);
+    }
     if ($routeBase !== '') {
         Route::get($routePath('sitemap.xml'), [SiteController::class, 'sitemap']);
         Route::get($routePath('rss.xml'), [SiteController::class, 'rss']);

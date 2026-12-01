@@ -125,9 +125,9 @@ final class CurrencyRates
     }
 
     /** Fetch once for cron; missing quote currencies keep their last configured/snapshot value. */
-    public static function refresh(): array
+    public static function refresh(?string $siteId = null): array
     {
-        $currencyConfig = self::configuration();
+        $currencyConfig = self::configuration($siteId);
         $baseCurrency = strtoupper((string) ($currencyConfig['base_currency'] ?? 'USD'));
         $options = is_array($currencyConfig['options'] ?? null) ? $currencyConfig['options'] : [];
         $quotes = array_values(array_filter(array_keys($options), static fn ($currency): bool => $currency !== $baseCurrency));
@@ -152,7 +152,7 @@ final class CurrencyRates
             throw new RuntimeException('FX provider returned no usable rates; existing rates were left unchanged.');
         }
 
-        $snapshot = self::readSnapshot($baseCurrency);
+        $snapshot = self::readSnapshot($baseCurrency, $siteId);
         $rates = is_array($snapshot['rates_per_base'] ?? null)
             ? $snapshot['rates_per_base']
             : ($baseCurrency === 'MAD' && is_array($snapshot['rates_per_mad'] ?? null)
@@ -201,16 +201,16 @@ final class CurrencyRates
             'rate_checked_at' => $checkedAt,
             'rate_sources' => $sources,
         ];
-        self::writeSnapshot($payload);
+        self::writeSnapshot($payload, $siteId);
         self::$pricingCache = [];
 
         return $payload;
     }
 
     /** @return array<string, mixed> */
-    public static function configuration(): array
+    public static function configuration(?string $siteId = null): array
     {
-        $site = SiteRegistry::forCurrentRequest();
+        $site = $siteId === null ? SiteRegistry::forCurrentRequest() : SiteRegistry::byId($siteId);
         $key = $site['currency_config'] ?? null;
         if (! is_string($key) || $key === '') {
             return [];
@@ -222,9 +222,9 @@ final class CurrencyRates
     }
 
     /** @return array<string, mixed> */
-    private static function readSnapshot(string $baseCurrency): array
+    private static function readSnapshot(string $baseCurrency, ?string $siteId = null): array
     {
-        $path = self::snapshotPath();
+        $path = self::snapshotPath($siteId);
         if (! is_file($path)) {
             return [];
         }
@@ -238,9 +238,9 @@ final class CurrencyRates
     }
 
     /** @param array<string, mixed> $payload */
-    private static function writeSnapshot(array $payload): void
+    private static function writeSnapshot(array $payload, ?string $siteId = null): void
     {
-        $path = self::snapshotPath();
+        $path = self::snapshotPath($siteId);
         $directory = dirname($path);
         if (! is_dir($directory) && ! @mkdir($directory, 0770, true) && ! is_dir($directory)) {
             throw new RuntimeException('Unable to create the private FX cache directory.');
@@ -254,9 +254,9 @@ final class CurrencyRates
         @chmod($path, 0660);
     }
 
-    private static function snapshotPath(): string
+    public static function snapshotPath(?string $siteId = null): string
     {
-        $site = SiteRegistry::forCurrentRequest();
+        $site = $siteId === null ? SiteRegistry::forCurrentRequest() : SiteRegistry::byId($siteId);
         $relativePath = $site['currency_rates_path'] ?? 'storage/private/pricing/currency-rates.json';
 
         return base_path(ltrim(is_string($relativePath) ? $relativePath : 'storage/private/pricing/currency-rates.json', '/'));
