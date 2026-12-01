@@ -2,4 +2,4 @@
 use App\Studio\Catalog\ProjectCatalog;
 ?>
 @php $project = ProjectCatalog::find('the-best-recruit'); @endphp
-<x-studio::project-detail :project="$project" />
+@include('studio::pages.projects.inc.project-detail.inc', ['project' => $project])

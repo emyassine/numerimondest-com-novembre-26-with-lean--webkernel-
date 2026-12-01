@@ -44,12 +44,12 @@ use App\Studio\Catalog\ProjectCatalog;
 	        }
         </style>
 
-        <x-studio::showcase-list
-            :cards="$projects"
-            variant="grid"
-            card-type="project"
-            modifier="nm-projects--listing"
-            label="Numerimondes projects"
-        />
+        @include('studio::pages.projects.inc.showcase-list.inc', [
+            'cards' => $projects,
+            'variant' => 'grid',
+            'card_type' => 'project',
+            'modifier' => 'nm-projects--listing',
+            'label' => 'Numerimondes projects',
+        ])
     </main>
 </x-studio::page>

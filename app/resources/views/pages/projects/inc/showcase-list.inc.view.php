@@ -79,9 +79,9 @@
 >
     @foreach ($cards as $card)
         @if ($card_type === 'project')
-            <x-studio::project-card :project="$card" :heading-level="$heading_level" />
+            @include('studio::pages.projects.inc.project-card.inc', ['project' => $card, 'heading_level' => $heading_level])
         @else
-            <x-studio::showcase-card :card="$card" :heading-level="$heading_level" />
+            @include('studio::pages.projects.inc.showcase-card.inc', ['card' => $card, 'heading_level' => $heading_level])
         @endif
     @endforeach
 </section>

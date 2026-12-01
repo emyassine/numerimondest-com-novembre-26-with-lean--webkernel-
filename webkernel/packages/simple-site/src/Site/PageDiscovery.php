@@ -50,7 +50,11 @@ final class PageDiscovery
         $files = [];
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, RecursiveDirectoryIterator::SKIP_DOTS));
         foreach ($iterator as $entry) {
-            if ($entry instanceof SplFileInfo && $entry->isFile() && str_ends_with($entry->getFilename(), '.view.php')) {
+            if ($entry instanceof SplFileInfo
+                && $entry->isFile()
+                && str_ends_with($entry->getFilename(), '.view.php')
+                && ! str_ends_with($entry->getFilename(), '.inc.view.php')
+            ) {
                 $files[] = $entry->getPathname();
             }
         }
@@ -141,6 +145,9 @@ final class PageDiscovery
         $file = rtrim($root, '/\\').'/'.($requestedPath === '' ? 'index.view.php' : $requestedPath.'.view.php');
         if (! is_file($file) && $requestedPath !== '') {
             $file = rtrim($root, '/\\').'/'.$requestedPath.'/index.view.php';
+        }
+        if (str_ends_with($file, '.inc.view.php')) {
+            return null;
         }
         if (is_file($file)) {
             $relative = substr($file, strlen(rtrim($root, '/\\')) + 1);

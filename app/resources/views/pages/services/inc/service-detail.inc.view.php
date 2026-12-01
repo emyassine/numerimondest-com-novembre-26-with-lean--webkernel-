@@ -88,11 +88,11 @@ use App\Studio\Presentation\ImagenPreloads;
         @if ($relatedServices !== [])
             <section class="nm-service-detail-related" aria-labelledby="nm-service-related-title">
                 <h2 id="nm-service-related-title">Services that work alongside this offer</h2>
-                <x-studio::marketplace-list
-                    :services="$relatedServices"
-                    :id="'related-'.$service['slug']"
-                    :label="'Related services for '.__t($service['name'] ?? '')"
-                />
+                @include('studio::pages.services.inc.marketplace-list.inc', [
+                    'services' => $relatedServices,
+                    'id' => 'related-'.$service['slug'],
+                    'label' => 'Related services for '.__t($service['name'] ?? ''),
+                ])
             </section>
         @endif
 

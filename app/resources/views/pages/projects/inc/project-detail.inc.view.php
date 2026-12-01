@@ -119,14 +119,14 @@ use App\Studio\Presentation\ImagenPreloads;
             <section class="nm-next-project" aria-labelledby="nm-related-projects-title">
                 <h2 id="nm-related-projects-title">Other projects</h2>
 
-                <x-studio::showcase-list
-                    :cards="$relatedProjects"
-                    card-type="project"
-                    variant="grid"
-                    modifier="nm-projects--related"
-                    label="Other projects"
-                    heading-level="3"
-                />
+                @include('studio::pages.projects.inc.showcase-list.inc', [
+                    'cards' => $relatedProjects,
+                    'card_type' => 'project',
+                    'variant' => 'grid',
+                    'modifier' => 'nm-projects--related',
+                    'label' => 'Other projects',
+                    'heading_level' => 3,
+                ])
             </section>
         @endif
     </main>

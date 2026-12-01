@@ -10,7 +10,7 @@ final class ServiceMandatePageProvider implements PageProvider
     public static function pages(array $site): array
     {
         $offerings = OfferingCatalog::all();
-        $viewFile = base_path('app/resources/components/service-detail/service-detail.view.php');
+        $viewFile = base_path('app/resources/views/pages/services/inc/service-detail.inc.view.php');
         $pages = [];
 
         foreach ($offerings as $slug => $offering) {

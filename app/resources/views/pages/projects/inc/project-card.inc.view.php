@@ -20,4 +20,4 @@
     ];
 @endphp
 
-<x-studio::showcase-card :card="$card" :heading-level="$heading_level" />
+@include('studio::pages.projects.inc.showcase-card.inc', ['card' => $card, 'heading_level' => $heading_level])

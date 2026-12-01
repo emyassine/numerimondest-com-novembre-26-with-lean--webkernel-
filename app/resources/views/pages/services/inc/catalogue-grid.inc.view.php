@@ -17,7 +17,7 @@
                     <h2 id="nm-marketplace-practice-{{ $practiceSlug }}">{{ $practiceName }}</h2>
                     <span data-practice-count>{{ count($servicesByPractice[$practiceSlug]) }} {{ count($servicesByPractice[$practiceSlug]) === 1 ? 'offer' : 'offers' }}</span>
                 </header>
-                @include('studio::marketplace-list', ['services' => $practiceServices, 'id' => $marketplaceId, 'label' => $marketplaceLabel])
+                @include('studio::pages.services.inc.marketplace-list.inc', ['services' => $practiceServices, 'id' => $marketplaceId, 'label' => $marketplaceLabel])
             </section>
         @endif
     @endforeach

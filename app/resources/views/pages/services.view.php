@@ -39,9 +39,9 @@ use App\Studio\Presentation\ServicesPageData;
     </style>
 
     <main class="nm-page nm-services-marketplace">
-      @include('studio::partials.offerings.catalogue.introduction', ['mandate_count' => $mandateCount])
+      @include('studio::pages.services.inc.introduction.inc', ['mandate_count' => $mandateCount])
 
-      @include('studio::partials.offerings.catalogue.personalization.selector', [
+      @include('studio::pages.services.inc.personalization-selector.inc', [
             'industries' => $industryOptions,
             'business_needs' => $businessNeedOptions,
             'action' => simple_site('studio', 'services'),

@@ -28,6 +28,9 @@
   }
   </style>
     @foreach ($services as $service)
-        <x-studio::marketplace-card :service="$service" :card-class="'nm-marketplace-card-item-'.$loop->iteration" />
+        @include('studio::pages.services.inc.marketplace-card.inc', [
+            'service' => $service,
+            'card_class' => 'nm-marketplace-card-item-'.$loop->iteration,
+        ])
     @endforeach
 </section>

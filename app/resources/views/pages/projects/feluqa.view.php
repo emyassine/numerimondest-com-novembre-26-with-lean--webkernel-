@@ -5,6 +5,4 @@ use App\Studio\Catalog\ProjectCatalog;
     $project = ProjectCatalog::find('feluqa');
 @endphp
 
-<x-studio::project-detail
-    :project="$project"
-></x-studio::project-detail>
+@include('studio::pages.projects.inc.project-detail.inc', ['project' => $project])

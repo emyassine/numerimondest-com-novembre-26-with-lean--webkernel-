@@ -265,7 +265,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
             </p>
         </div>
         {{-- PART [5] : RECOMMENDED OFFERS --}}
-@include('studio::partials.offerings.catalogue.personalization.recommendations', [
+@include('studio::pages.services.inc.personalization-recommendations.inc', [
             'practiceMap' => $practiceMap,
             'engagementMap' => $engagementMap,
             'searchQuery' => $searchQuery,
