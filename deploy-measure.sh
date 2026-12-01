@@ -146,9 +146,12 @@ while IFS= read -r url; do
     printf '%s\t%s\t%s\n' "$url" "${measurements[0]}" "${measurements[1]}" >>"$WORK_DIR/results.tsv"
 done <"$WORK_DIR/urls.txt"
 
-python3 - "$WORK_DIR/results.tsv" <<'PY'
+python3 - "$WORK_DIR/results.tsv" "$SITEMAP_URL" <<'PY'
+import os
+import shutil
 import statistics
 import sys
+import urllib.parse
 
 def parse_row(row):
     fields = row.rstrip("\n").split("\t")
@@ -170,28 +173,125 @@ def parse_row(row):
 with open(sys.argv[1], encoding="utf-8") as source:
     rows = [parsed for line in source if (parsed := parse_row(line)) is not None]
 
+sitemap_host = urllib.parse.urlsplit(sys.argv[2]).netloc
+for row in rows:
+    parsed = urllib.parse.urlsplit(row["url"])
+    row["label"] = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
+    if parsed.netloc and parsed.netloc != sitemap_host:
+        row["label"] = parsed.netloc + row["label"]
+
+tty = sys.stdout.isatty()
+use_color = tty and "NO_COLOR" not in os.environ and os.environ.get("CLICOLOR", "1") != "0"
+colors = {
+    "reset": "\033[0m", "bold": "\033[1m", "dim": "\033[2m",
+    "red": "\033[31m", "green": "\033[32m", "yellow": "\033[33m",
+    "blue": "\033[34m", "cyan": "\033[36m", "magenta": "\033[35m",
+}
+
+def paint(value, style):
+    if not use_color:
+        return str(value)
+    return f"{colors[style]}{value}{colors['reset']}"
+
 def summary(label, key):
     values = [row[key] for row in rows if row[key] is not None]
     if not values:
-        print(f"{label}: no successful measurements")
+        print(f"{paint(label, 'cyan')}: no successful measurements")
         return
-    print(
-        f"{label}: n={len(values)}, median={statistics.median(values):.1f} ms, "
-        f"mean={statistics.fmean(values):.1f} ms, min={min(values):.1f} ms, max={max(values):.1f} ms"
+    line = (
+        f"n={len(values)}  median={statistics.median(values):.1f} ms  "
+        f"mean={statistics.fmean(values):.1f} ms  min={min(values):.1f} ms  max={max(values):.1f} ms"
     )
+    print(f"{paint(label, 'cyan')}: {line}")
 
 summary("First hit total", "first_total")
 summary("Repeat hit total", "repeat_total")
 summary("First hit TTFB", "first_ttfb")
 summary("Repeat hit TTFB", "repeat_ttfb")
-print("\n| URL | First status | First TTFB | First total | Repeat status | Repeat TTFB | Repeat total | HTML bytes |")
-print("|---|---:|---:|---:|---:|---:|---:|---:|")
-for row in rows:
-    def fmt(value):
-        return f"{value:.1f} ms" if value is not None else "—"
-    size = row["repeat_bytes"] or row["first_bytes"] or "—"
-    print(
-        f"| `{row['url']}` | {row['first_status']} | {fmt(row['first_ttfb'])} | {fmt(row['first_total'])} "
-        f"| {row['repeat_status']} | {fmt(row['repeat_ttfb'])} | {fmt(row['repeat_total'])} | {size} |"
-    )
+
+def status_color(status):
+    try:
+        code = int(status)
+    except ValueError:
+        return "red"
+    return "green" if 200 <= code < 300 else "yellow" if 300 <= code < 400 else "red"
+
+def time_color(value, repeat=False):
+    if value is None:
+        return "red"
+    if value <= (200 if repeat else 300):
+        return "green"
+    if value <= (500 if repeat else 700):
+        return "yellow"
+    return "red"
+
+def milliseconds(value):
+    return "—" if value is None else f"{value:.1f}"
+
+def cell(value, width, style=None, align="left"):
+    text = str(value)
+    if len(text) > width:
+        text = text[:max(1, width - 1)] + "…"
+    padding = " " * max(0, width - len(text))
+    text = padding + text if align == "right" else text + padding
+    return paint(text, style) if style else text
+
+def compact_bytes(value):
+    try:
+        size = float(value)
+    except (TypeError, ValueError):
+        return "—"
+    if size >= 1024 * 1024:
+        return f"{size / (1024 * 1024):.1f} MiB"
+    if size >= 1024:
+        return f"{size / 1024:.0f} KiB"
+    return f"{size:.0f} B"
+
+if tty:
+    terminal_width = shutil.get_terminal_size((100, 24)).columns
+    path_width = max(8, min(42, terminal_width - 59))
+    headers = ["PATH", "HTTP 1/2", "TTFB ms 1/2", "TOTAL ms 1/2", "HTML"]
+    widths = [path_width, 8, 14, 14, 8]
+    if terminal_width < 75:
+        print()
+        for row in rows:
+            label = row["label"]
+            if len(label) > terminal_width:
+                label = label[:max(1, terminal_width - 1)] + "…"
+            status = f"{row['first_status']}/{row['repeat_status']}"
+            ttfb = f"{milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])}"
+            total = f"{milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])}"
+            status_text = paint(status, status_color(row["repeat_status"]))
+            total_text = paint(total, time_color(row["repeat_total"], repeat=True))
+            print(paint(label, "bold"))
+            print(f"  HTTP {status_text}  TTFB {ttfb} ms  Total {total_text} ms  HTML {compact_bytes(row['repeat_bytes'] or row['first_bytes'])}")
+        raise SystemExit(0)
+    rule = "+" + "+".join("-" * (width + 2) for width in widths) + "+"
+    print()
+    print(paint(rule, "dim"))
+    print("| " + " | ".join(paint(header.ljust(width), "bold") for header, width in zip(headers, widths)) + " |")
+    print(paint(rule, "dim"))
+    for row in rows:
+        statuses = f"{row['first_status']}/{row['repeat_status']}"
+        ttfb = f"{milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])}"
+        total = f"{milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])}"
+        size = compact_bytes(row["repeat_bytes"] or row["first_bytes"])
+        print(
+            f"| {cell(row['label'], widths[0])} | "
+            f"{cell(statuses, widths[1], status_color(row['repeat_status']), 'right')} | "
+            f"{cell(ttfb, widths[2], 'blue', 'right')} | "
+            f"{cell(total, widths[3], time_color(row['repeat_total'], repeat=True), 'right')} | "
+            f"{cell(size, widths[4], None, 'right')} |"
+        )
+    print(paint(rule, "dim"))
+else:
+    print("\n| Path | HTTP 1st/repeat | TTFB ms 1st/repeat | Total ms 1st/repeat | HTML |")
+    print("|---|---:|---:|---:|---:|")
+    for row in rows:
+        size = compact_bytes(row["repeat_bytes"] or row["first_bytes"])
+        print(
+            f"| `{row['label']}` | {row['first_status']}/{row['repeat_status']} "
+            f"| {milliseconds(row['first_ttfb'])}/{milliseconds(row['repeat_ttfb'])} "
+            f"| {milliseconds(row['first_total'])}/{milliseconds(row['repeat_total'])} | {size} |"
+        )
 PY
