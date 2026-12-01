@@ -32,7 +32,7 @@
     'initialAnswers' => [],
     'showMinError' => false,
     'qualified' => false,
-    'image' => 'market-fit/operations-team.jpg',
+    'image' => 'services/operations-team.jpg',
     'imageAlt' => 'A team collaborating around a table',
     'stepImages' => [],
     'stepImageAlts' => [],
@@ -70,6 +70,7 @@
 	--nm-fit-muted: var(--text-secondary, var(--nm-muted));
 }
 .nm-fit [hidden], .nm-fit-section [hidden] { display: none !important; }
+html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 .nm-fit-section { margin: clamp(2rem, 5vw, 4rem) 0 3rem; }
 .nm-fit-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.12fr); align-items: center; gap: clamp(32px, 4vw, 64px); width: 100%; max-width: 1500px; margin-inline: auto; }
 .nm-fit__visuals, .nm-fit__content { min-width: 0; }
@@ -85,6 +86,7 @@
     .nm-fit__intro { margin-bottom: 1rem; font-size: .9rem; }
 }
 </style>
+<script>document.documentElement.classList.add('nm-fit-js');</script>
 <section class="nm-fit-section" data-nm-fit-component aria-labelledby="{{ $id }}-heading">
     <div class="nm-fit__main" data-nm-fit-main>
         <header class="nm-fit__section-intro">
@@ -100,7 +102,7 @@
                     $stepImageAlt = $stepImageAlts[$stepKey] ?? ($stepKey === 'need' ? ($stepImageAlts['business-need'] ?? $imageAlt) : $imageAlt);
                 @endphp
                 <div class="nm-fit__visual" data-nm-step-visual data-step-image="{{ $i }}" @if ($i !== 0) hidden @endif>
-                    <img src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/' . ltrim($stepImage, '/')) }}" alt="{{ $stepImageAlt }}" loading="lazy">
+                    <img src="/{{ ltrim($stepImage, '/') }}" alt="{{ $stepImageAlt }}" loading="eager">
                 </div>
             @endforeach
         </div>
@@ -678,6 +680,7 @@
         show(question, false, false);
         saveState();
         syncReset();
+        component.classList.add('is-ready');
     }
 
     document.querySelectorAll('[data-nm-fit]').forEach(init);
