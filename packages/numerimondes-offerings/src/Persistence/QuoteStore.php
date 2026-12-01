@@ -13,36 +13,12 @@ final class QuoteStore
     public function __construct(?string $path = null)
     {
         $path ??= OfferingStore::defaultPath();
-        if (!is_file($path)) throw new \RuntimeException('Offerings database is not initialized; run php scripts/migrate-offerings-database.php.');
+        if (!is_file($path)) throw new \RuntimeException('Offerings database is not initialized; run ./platform migrate:run.');
         $this->pdo = new PDO('sqlite:'.$path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $this->pdo->exec('PRAGMA foreign_keys = ON');
         if (!$this->tableExists('quote_snapshots') || !$this->tableExists('quote_settlements')) {
-            throw new \RuntimeException('Quote database schema is incomplete; run php scripts/migrate-offerings-database.php.');
+            throw new \RuntimeException('Quote database schema is incomplete; run ./platform migrate:run.');
         }
-    }
-
-    /** Creates immutable quote and settlement tables during deployment migration. */
-    public static function initialize(?string $path = null): void
-    {
-        $path ??= OfferingStore::defaultPath();
-        OfferingStore::initialize($path);
-        $pdo = new PDO('sqlite:'.$path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        $pdo->exec('PRAGMA foreign_keys = ON');
-        $pdo->exec('CREATE TABLE IF NOT EXISTS quote_snapshots (
-            quote_id TEXT PRIMARY KEY,
-            partner_id TEXT NOT NULL,
-            catalog_revision TEXT NOT NULL,
-            pricing_revision TEXT NOT NULL,
-            currency TEXT NOT NULL CHECK(length(currency) = 3),
-            lines_json TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            expires_at TEXT NOT NULL
-        )');
-        $pdo->exec('CREATE TABLE IF NOT EXISTS quote_settlements (
-            quote_id TEXT PRIMARY KEY REFERENCES quote_snapshots(quote_id) ON DELETE CASCADE,
-            settlement_json TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        )');
     }
 
     private function tableExists(string $name): bool

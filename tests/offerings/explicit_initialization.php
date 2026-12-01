@@ -8,17 +8,17 @@ $root = dirname(__DIR__, 2);
 $database = sys_get_temp_dir().'/nm-explicit-catalogue-'.bin2hex(random_bytes(6)).'.sqlite';
 putenv('NM_OFFERINGS_DATABASE='.$database);
 require $root.'/internal/dependencies/autoload.php';
+require __DIR__.'/support/initialize_schema.php';
 
 try {
     try {
         OfferingCatalog::all();
         throw new RuntimeException('A public catalogue read silently initialized a new database.');
     } catch (RuntimeException $error) {
-        if (!str_contains($error->getMessage(), 'scripts/migrate-offerings-database.php')) throw $error;
+        if (!str_contains($error->getMessage(), './platform migrate:run')) throw $error;
     }
     if (is_file($database)) throw new RuntimeException('A catalogue read created a database file.');
-    OfferingStore::initialize();
-    QuoteStore::initialize();
+    initializeNumerimondesSchema($database, $root);
     $store = new OfferingStore();
     if ($store->current('published') !== null) throw new RuntimeException('A fresh database unexpectedly contained a publication.');
     try {

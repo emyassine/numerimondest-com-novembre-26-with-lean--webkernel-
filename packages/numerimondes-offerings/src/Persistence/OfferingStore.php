@@ -21,37 +21,9 @@ final class OfferingStore
     public function __construct(?string $path = null)
     {
         $path ??= self::defaultPath();
-        if (!is_file($path)) throw new RuntimeException('Offerings database is not initialized; run php scripts/migrate-offerings-database.php.');
+        if (!is_file($path)) throw new RuntimeException('Offerings database is not initialized; run ./platform migrate:run.');
         $this->pdo = new PDO('sqlite:'.$path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $this->pdo->exec('PRAGMA foreign_keys = ON');
-    }
-
-    /** Creates or updates the persistent catalogue schema during an explicit deployment migration. */
-    public static function initialize(?string $path = null): void
-    {
-        $path ??= self::defaultPath();
-        $directory = dirname($path);
-        if (!is_dir($directory) && !mkdir($directory, 0770, true) && !is_dir($directory)) {
-            throw new RuntimeException('Cannot create offerings database directory.');
-        }
-        $pdo = new PDO('sqlite:'.$path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        $pdo->exec('PRAGMA foreign_keys = ON');
-        $pdo->exec('PRAGMA journal_mode = WAL');
-        $pdo->exec('CREATE TABLE IF NOT EXISTS offering_revisions (
-            revision INTEGER PRIMARY KEY AUTOINCREMENT,
-            status TEXT NOT NULL CHECK(status IN (\'draft\', \'published\')),
-            catalogue_json TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            created_by TEXT NOT NULL DEFAULT \'system\'
-        )');
-        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS one_published_offerings ON offering_revisions(status) WHERE status = \'published\'');
-        $pdo->exec('CREATE TABLE IF NOT EXISTS offering_publication_history (
-            revision INTEGER PRIMARY KEY,
-            catalogue_json TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            created_by TEXT NOT NULL
-        )');
-        $pdo->exec("INSERT OR IGNORE INTO offering_publication_history(revision,catalogue_json,created_at,created_by) SELECT revision,catalogue_json,created_at,created_by FROM offering_revisions WHERE status = 'published'");
     }
 
     /** @return array{revision:int,catalogue:array}|null */

@@ -2,6 +2,7 @@
 
 $root = dirname(__DIR__, 5);
 require $root.'/internal/dependencies/autoload.php';
+require $root.'/tests/offerings/support/initialize_schema.php';
 require dirname(__DIR__, 3).'/src/SnapshotStore.php';
 require dirname(__DIR__, 3).'/src/CatalogueClient.php';
 require dirname(__DIR__).'/Storefront.php';
@@ -24,8 +25,7 @@ file_put_contents($registry, '<?php return '.var_export([[
     'offering_ids' => ['service-parent', 'x-addon'],
 ]], true).';');
 try {
-    OfferingStore::initialize($temp.'/catalogue.sqlite');
-    QuoteStore::initialize($temp.'/catalogue.sqlite');
+    initializeNumerimondesSchema($temp.'/catalogue.sqlite', $root);
     $store = new OfferingStore($temp.'/catalogue.sqlite');
     $store->saveDraft(['offerings' => [
         ['id' => 'service-parent', 'type' => 'service', 'name' => ['en' => 'Parent service'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'base', 'amount_mad' => 10000, 'billing' => 'one_time', 'unit' => 'project']], 'relations' => [['offering_id' => 'x-addon', 'type' => 'extension', 'optional' => true, 'visibility' => 'detail_only']], 'active' => true, 'visibility' => 'catalog'],

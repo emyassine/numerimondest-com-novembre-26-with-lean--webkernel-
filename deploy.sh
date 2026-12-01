@@ -334,6 +334,7 @@ if [[ -n "$WEBKERNEL_TARGETS" ]]; then
         else
             REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q composer dump-autoload --no-dev --optimize --no-interaction"
         fi
+        REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform migrate:run"
         REMOTE_COMMAND+="; DEPLOY_OK=0; for ATTEMPT in 1 2; do if NO_COLOR=1 TERM=dumb APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform deploy:prod; then DEPLOY_OK=1; break; fi; echo \"Artifact build failed for $DEPLOY_NAME on attempt \$ATTEMPT; retrying from the last active generation.\" >&2; done; if [ \"\$DEPLOY_OK\" -ne 1 ]; then echo 'Artifact build failed after retry; the previous active generation remains in place.' >&2; exit 22; fi; mkdir -p runtime/cache/deploy; VERSION=\$(date -u +%Y%m%dT%H%M%S)-\$(od -An -N6 -tx1 /dev/urandom | tr -d ' \\n'); printf '%s\\n' \"\$VERSION\" > runtime/cache/deploy/site-version.tmp; mv runtime/cache/deploy/site-version.tmp runtime/cache/deploy/site-version; printf 'Deploy version: %s\\n' \"\$VERSION\""
         REMOTE_LOG="$LOG_DIR/$(printf '%s' "$DEPLOY_NAME" | tr -cs '[:alnum:]_.-' '_').build.log"
         if ! run_with_spinner "Running $DEPLOY_NAME build actions..." "$REMOTE_LOG" ssh_remote "$REMOTE_COMMAND"; then

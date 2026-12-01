@@ -4,12 +4,14 @@ $root = dirname(__DIR__, 2);
 define('BASEPATH', true);
 define('FCPATH', $root.'/account/');
 require $root.'/packages/numerimondes-offerings/src/Persistence/OfferingStore.php';
+require $root.'/internal/dependencies/autoload.php';
+require __DIR__.'/support/initialize_schema.php';
 require $root.'/account/modules/nm_offerings/libraries/Nm_offerings_catalog.php';
 
 use Numerimondes\Offerings\Persistence\OfferingStore;
 
 $path = sys_get_temp_dir().'/nm-perfex-offerings-'.bin2hex(random_bytes(8)).'.sqlite';
-OfferingStore::initialize($path);
+initializeNumerimondesSchema($path, $root);
 $catalogue = [
     'practice_areas' => [
         ['id' => 'operations-advisory', 'name' => ['en' => 'Operations Advisory'], 'description' => ['en' => 'Research, market intelligence, and structural execution.']],

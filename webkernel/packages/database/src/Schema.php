@@ -20,6 +20,7 @@ final class Schema
         $blueprint = new Blueprint($connection, $table);
         $define($blueprint);
         $connection->exec($blueprint->toSql());
+        foreach ($blueprint->indexStatements() as $index) $connection->exec($index);
     }
 
     public static function dropIfExists(string $table): void

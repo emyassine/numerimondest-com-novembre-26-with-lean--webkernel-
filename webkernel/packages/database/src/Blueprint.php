@@ -16,6 +16,9 @@ final class Blueprint
     /** @var list<string> */
     private array $definitions = [];
 
+    /** @var list<string> */
+    private array $indexes = [];
+
     private ?string $pending_foreign_id = null;
 
     /** @param PDO $connection */
@@ -128,6 +131,55 @@ final class Blueprint
         return $this;
     }
 
+    public function foreign(string $column, string $table, string $referencedColumn = 'id', ?string $onDelete = null): self
+    {
+        $definition = 'FOREIGN KEY ('.$this->quote($column).') REFERENCES '.$this->quote($table).' ('.$this->quote($referencedColumn).')';
+        if ($onDelete !== null) {
+            if (!in_array(strtoupper($onDelete), ['CASCADE', 'RESTRICT', 'SET NULL', 'NO ACTION'], true)) {
+                throw new InvalidArgumentException('Unsupported foreign-key delete action.');
+            }
+            $definition .= ' ON DELETE '.strtoupper($onDelete);
+        }
+        $this->definitions[] = $definition;
+        return $this;
+    }
+
+    /** Adds a trusted SQL check expression to this table migration. */
+    public function check(string $expression): self
+    {
+        $expression = trim($expression);
+        if ($expression === '' || str_contains($expression, ';')) {
+            throw new InvalidArgumentException('Check constraints must be one non-empty SQL expression.');
+        }
+        $this->definitions[] = 'CHECK ('.$expression.')';
+        return $this;
+    }
+
+    /** @param string|list<string> $columns */
+    public function uniqueIndex(string $name, string|array $columns, ?string $where = null): self
+    {
+        self::assertIdentifier($name);
+        $columns = is_array($columns) ? $columns : [$columns];
+        if ($columns === []) throw new InvalidArgumentException('Indexes must contain at least one column.');
+        $columnList = implode(', ', array_map($this->quote(...), $columns));
+        $sql = 'CREATE UNIQUE INDEX '.$this->quote($name).' ON '.$this->quote($this->table).' ('.$columnList.')';
+        if ($where !== null) {
+            $where = trim($where);
+            if ($where === '' || str_contains($where, ';') || !in_array($this->driver(), ['sqlite', 'pgsql'], true)) {
+                throw new InvalidArgumentException('This SQL driver cannot create the declared partial unique index.');
+            }
+            $sql .= ' WHERE '.$where;
+        }
+        $this->indexes[] = $sql;
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function indexStatements(): array
+    {
+        return $this->indexes;
+    }
+
     public function cascadeOnDelete(): self
     {
         $index = array_key_last($this->definitions);
@@ -168,7 +220,7 @@ final class Blueprint
         $columns = [];
         $constraints = [];
         foreach ($this->definitions as $definition) {
-            if (str_starts_with($definition, 'FOREIGN KEY ') || str_starts_with($definition, 'PRIMARY KEY ')) {
+            if (str_starts_with($definition, 'FOREIGN KEY ') || str_starts_with($definition, 'PRIMARY KEY ') || str_starts_with($definition, 'CHECK (')) {
                 $constraints[] = $definition;
             } else {
                 $columns[] = $definition;

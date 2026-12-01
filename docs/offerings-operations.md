@@ -2,9 +2,9 @@
 
 ## Initialize the catalogue
 
-The application never creates or publishes catalogue data during a web request. The published SQLite file is the required deployment artifact; deploy it with the application and preserve the production copy on later code updates. If the database is missing, initialize its schema with `php scripts/migrate-offerings-database.php`, then restore the approved SQLite catalogue backup before routing traffic. Runtime routes fail explicitly when no publication exists.
+The application never creates or publishes catalogue data during a web request. The published SQLite catalogue is persistent production data and is excluded from ordinary code synchronization. On first installation, restore the approved catalogue backup and run `./platform migrate:run`; normal deployments run pending versioned migrations before activating the new site artifact. Runtime routes fail explicitly when no publication exists.
 
-Set `NM_OFFERINGS_DATABASE` to an absolute persistent path when the default `storage/databases/offerings.sqlite` is not suitable. Keep the database directory writable by PHP-FPM and outside the document root.
+Set `NM_OFFERINGS_DATABASE` to the shared SQLite path when the default `storage/databases/offerings.sqlite` is not suitable. The Webkernel database configuration accepts an absolute path only when explicitly supplied through this environment variable. Keep the database directory writable by PHP-FPM and outside the document root.
 
 ## Administration
 
@@ -22,7 +22,7 @@ The reference integration under `packages/numerimondes-offerings/examples/partne
 
 ## Backups
 
-The canonical `storage/databases/offerings.sqlite` is source controlled and includes the published offers and projects. Do not replace a production database with the repository copy after initial deployment. Perfex publications write to the configured database and preserve publication history.
+The repository includes a local SQLite snapshot for development and initial provisioning. Deployments preserve the configured production database; Perfex publications write to that same database and preserve publication history. Never replace it with the repository copy after initial provisioning.
 
 Back up the SQLite database using SQLite's online backup command so the WAL is checkpointed consistently:
 

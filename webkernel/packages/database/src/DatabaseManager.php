@@ -78,11 +78,22 @@ final class DatabaseManager
         $password = $driver === 'sqlite' ? null : $this->optionalString($connection, 'password');
 
         try {
-            return $this->connections[$name] = new PDO($dsn, $username, $password, [
+            $pdo = new PDO($dsn, $username, $password, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
+            if ($driver === 'sqlite') {
+                $pdo->exec('PRAGMA foreign_keys = ON');
+                $journalMode = strtoupper((string) ($connection['journal_mode'] ?? ''));
+                if ($journalMode !== '') {
+                    if (!in_array($journalMode, ['DELETE', 'TRUNCATE', 'PERSIST', 'MEMORY', 'WAL', 'OFF'], true)) {
+                        throw new InvalidArgumentException('The SQLite journal mode is invalid.');
+                    }
+                    $pdo->exec('PRAGMA journal_mode = '.$journalMode);
+                }
+            }
+            return $this->connections[$name] = $pdo;
         } catch (PDOException $exception) {
             throw new RuntimeException('The configured database connection could not be opened.', previous: $exception);
         }
@@ -119,16 +130,15 @@ final class DatabaseManager
         if ($database === ':memory:') {
             return 'sqlite::memory:';
         }
-        if (
-            str_starts_with($database, '/')
-            || preg_match('~(?:\A|/)\.\.(?:/|\z)|\A[A-Za-z]:~', $database) === 1
-        ) {
+        $absolutePath = str_starts_with($database, '/');
+        if (($absolutePath && ($connection['allow_absolute_path'] ?? false) !== true)
+            || (!$absolutePath && preg_match('~(?:\A|/)\.\.(?:/|\z)|\A[A-Za-z]:~', $database) === 1)) {
             throw new InvalidArgumentException('SQLite database paths must remain within the application root.');
         }
 
-        $path = base_path($database);
+        $path = $absolutePath ? $database : base_path($database);
         $directory = dirname($path);
-        if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
+        if (! is_dir($directory) && ! mkdir($directory, 0770, true) && ! is_dir($directory)) {
             throw new RuntimeException('The SQLite database directory could not be created.');
         }
 

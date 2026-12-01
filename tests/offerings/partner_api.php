@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 require dirname(__DIR__, 2).'/internal/dependencies/autoload.php';
+require __DIR__.'/support/initialize_schema.php';
 
 use App\Studio\Http\PartnerOfferingController;
 use Numerimondes\Offerings\Persistence\OfferingStore;
@@ -25,7 +26,7 @@ file_put_contents($configPath, '<?php return '.var_export([[
     'settlement_default' => ['mode' => 'share_percent', 'partner_share_percent' => 15],
 ]], true).';');
 try {
-    OfferingStore::initialize($temporary.'/catalog.sqlite');
+    initializeNumerimondesSchema($temporary.'/catalog.sqlite', dirname(__DIR__, 2));
     $store = new OfferingStore($temporary.'/catalog.sqlite');
     $store->saveDraft(['offerings' => [
         ['id' => 'catalog-offer', 'type' => 'service', 'name' => ['en' => 'Catalog'], 'description' => ['en' => ''], 'industries' => [], 'business_needs' => [], 'prices' => [['id' => 'fee', 'amount_mad' => 10000, 'billing' => 'one_time', 'unit' => 'workflow', 'internal' => ['cost_mad' => 8000]]], 'relations' => [['offering_id' => 'hidden-offer', 'type' => 'extension', 'optional' => true, 'visibility' => 'detail_only'], ['offering_id' => 'maintenance-plan', 'type' => 'maintenance', 'optional' => true, 'visibility' => 'detail_only']], 'category' => 'Business systems', 'practice' => 'digital', 'format' => 'Mandate', 'engagement' => 'Project', 'cat' => 'old-category', 'fmt' => 'oneoff', 'tier' => 'old-tier', 'card_description' => 'Legacy copy', 'related_slugs' => ['hidden-offer'], 'active' => true, 'visibility' => 'catalog', 'internal' => ['commission' => 1000], 'source' => ['client_secret' => 'must not be exposed']],
@@ -72,7 +73,7 @@ try {
     $cached = PartnerOfferingController::index($request(['authorization' => 'Bearer '.$token, 'if-none-match' => $etag]), $store);
     verify($cached->getStatusCode() === 304, 'Matching ETag must return not modified.');
     $post = static fn (array $body): Request => new Request('POST', '/api/v1/quotes', headers: ['authorization' => 'Bearer '.$token, 'origin' => 'https://shop.example.test'], body: $body);
-    QuoteStore::initialize($temporary.'/quotes.sqlite');
+    initializeNumerimondesSchema($temporary.'/quotes.sqlite', dirname(__DIR__, 2));
     $quotes = new QuoteStore($temporary.'/quotes.sqlite');
     $legacyPayload = PartnerOfferingController::quote($post(['partner_id' => 'partner-test', 'offering_ids' => ['catalog-offer']]), $store, $quotes);
     verify($legacyPayload->getStatusCode() === 422, 'The retired offering_ids quote request shape must not be accepted.');

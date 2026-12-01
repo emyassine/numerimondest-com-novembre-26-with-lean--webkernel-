@@ -5,6 +5,7 @@ ini_set('session.save_path', sys_get_temp_dir());
 $catalogDatabase = sys_get_temp_dir().'/nm-inquiry-catalog-'.bin2hex(random_bytes(6)).'.sqlite';
 putenv('NM_OFFERINGS_DATABASE='.$catalogDatabase);
 require $base_path.'/internal/dependencies/autoload.php';
+require __DIR__.'/support/initialize_schema.php';
 require __DIR__.'/initialize_test_catalogue.php';
 initializeTestCatalogue($base_path);
 
@@ -26,7 +27,7 @@ if ($quantityValidator->invoke(null, ['sales-desk' => '2'], $nonUnitSelection) !
 $method = new ReflectionMethod(ServiceInquiryController::class, 'createQuoteSnapshot');
 $quote = $method->invoke(null, $selected, 'MAD', 10000.0, 'MAD', ['x-sprint-flow' => 3]);
 $path = sys_get_temp_dir().'/nm-quote-flow-'.bin2hex(random_bytes(8)).'.sqlite';
-QuoteStore::initialize($path);
+initializeNumerimondesSchema($path, $base_path);
 $store = new QuoteStore($path);
 $store->save($quote);
 $saved = $store->find($quote->quoteId);

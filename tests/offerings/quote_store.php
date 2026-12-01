@@ -1,13 +1,14 @@
 <?php declare(strict_types=1);
 
 require dirname(__DIR__, 2).'/internal/dependencies/autoload.php';
+require __DIR__.'/support/initialize_schema.php';
 
 use Numerimondes\Offerings\Persistence\QuoteStore;
 use Numerimondes\Offerings\Pricing\QuoteSnapshot;
 
 $path = sys_get_temp_dir().'/nm-quotes-'.bin2hex(random_bytes(6)).'.sqlite';
 try {
-    QuoteStore::initialize($path);
+    initializeNumerimondesSchema($path, dirname(__DIR__, 2));
     $store = new QuoteStore($path);
     $created = new DateTimeImmutable('2026-11-24T10:00:00+00:00');
     $quote = new QuoteSnapshot('quote-a', 'partner-a', '41', 'pricing-7', 'MAD', [

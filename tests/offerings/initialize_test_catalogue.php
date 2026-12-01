@@ -1,14 +1,13 @@
 <?php declare(strict_types=1);
 
 use Numerimondes\Offerings\Persistence\OfferingStore;
-use Numerimondes\Offerings\Persistence\QuoteStore;
 
 /** Initializes an isolated test database explicitly, as deployment initialization does. */
 function initializeTestCatalogue(string $projectRoot): void
 {
     require_once $projectRoot.'/internal/dependencies/autoload.php';
-    OfferingStore::initialize();
-    QuoteStore::initialize();
+    require_once __DIR__.'/support/initialize_schema.php';
+    initializeNumerimondesSchema(OfferingStore::defaultPath(), $projectRoot);
     $store = new OfferingStore();
     if ($store->current('published') !== null) return;
     $published = (new OfferingStore($projectRoot.'/storage/databases/offerings.sqlite'))->current('published');

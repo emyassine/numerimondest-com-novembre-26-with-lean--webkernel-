@@ -27,9 +27,18 @@ final class Migrator
         $batch = $rows === [] ? 1 : 1 + max(array_map(static fn (array $row): int => (int) $row['batch'], $rows));
         $completed = [];
         foreach ($pending as $id => $migration) {
-            $migration->up();
-            Database::table('migrations')->insert(['migration' => $id, 'batch' => $batch]);
-            $completed[] = $id;
+            $connection = Database::connection();
+            $transactional = in_array($connection->getAttribute(\PDO::ATTR_DRIVER_NAME), ['sqlite', 'pgsql'], true);
+            if ($transactional) $connection->beginTransaction();
+            try {
+                $migration->up();
+                Database::table('migrations')->insert(['migration' => $id, 'batch' => $batch]);
+                if ($transactional) $connection->commit();
+                $completed[] = $id;
+            } catch (\Throwable $error) {
+                if ($transactional && $connection->inTransaction()) $connection->rollBack();
+                throw $error;
+            }
         }
         return $completed;
     }
@@ -53,9 +62,18 @@ final class Migrator
             if (! isset($classes[$id])) {
                 throw new RuntimeException('Cannot find migration '.$id.' to roll it back.');
             }
-            $classes[$id]->down();
-            Database::table('migrations')->where('migration', $id)->delete();
-            $rolled_back[] = $id;
+            $connection = Database::connection();
+            $transactional = in_array($connection->getAttribute(\PDO::ATTR_DRIVER_NAME), ['sqlite', 'pgsql'], true);
+            if ($transactional) $connection->beginTransaction();
+            try {
+                $classes[$id]->down();
+                Database::table('migrations')->where('migration', $id)->delete();
+                if ($transactional) $connection->commit();
+                $rolled_back[] = $id;
+            } catch (\Throwable $error) {
+                if ($transactional && $connection->inTransaction()) $connection->rollBack();
+                throw $error;
+            }
         }
         return $rolled_back;
     }

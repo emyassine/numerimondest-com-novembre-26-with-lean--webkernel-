@@ -8,8 +8,8 @@ ini_set('session.save_path', sys_get_temp_dir());
 $database = sys_get_temp_dir().'/nm-related-offering-'.bin2hex(random_bytes(6)).'.sqlite';
 putenv('NM_OFFERINGS_DATABASE='.$database);
 require $root.'/internal/dependencies/autoload.php';
-OfferingStore::initialize($database);
-QuoteStore::initialize($database);
+require __DIR__.'/support/initialize_schema.php';
+initializeNumerimondesSchema($database, $root);
 $store = new OfferingStore($database);
 $store->saveDraft(['offerings' => [
     [
