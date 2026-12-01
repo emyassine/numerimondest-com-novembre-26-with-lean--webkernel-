@@ -5,8 +5,6 @@
     $servicesByPractice = $pageData['servicesByPractice'];
     $industryOptions = $pageData['industryOptions'];
     $businessNeedOptions = $pageData['businessNeedOptions'];
-    $currencyOptions = $pageData['currencyOptions'];
-    $displayCurrency = $pageData['displayCurrency'];
     $searchQuery = $pageData['searchQuery'];
     $ownerOnly = $pageData['ownerOnly'];
     $practiceMap = $pageData['practiceMap'];
@@ -71,41 +69,6 @@
             'selectedEngagement' => $selectedEngagement,
             'ownerOnly' => $ownerOnly,
         ])
-        <style>
-            .nm-welcome-dialog { width:min(92vw,640px); max-height:88vh; padding:0; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); color:var(--nm-ink); background:var(--surface-panel,#fff); box-shadow:0 24px 80px rgba(15,23,42,.24); }
-            .nm-welcome-dialog::backdrop { background:rgba(15,23,42,.48); }
-            .nm-welcome-content { padding:clamp(22px,5vw,40px); }
-            .nm-welcome-content h2 { margin:0 0 10px; font:400 clamp(25px,4vw,36px)/1.12 var(--nm-title); }
-            .nm-welcome-content p { margin:0 0 20px; }
-            .nm-welcome-intents { display:grid; gap:9px; margin:0 0 20px; }
-            .nm-welcome-intents button { min-height:48px; padding:12px 14px; border:1px solid var(--border-default,#cbd5e1); border-radius:var(--radius-md,.375rem); color:inherit; background:#fff; text-align:left; cursor:pointer; }
-            .nm-welcome-intents button:focus-visible,.nm-welcome-content select:focus-visible { outline:3px solid #2563eb; outline-offset:2px; }
-            .nm-welcome-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-        </style>
-        <dialog class="nm-welcome-dialog" id="nm-welcome-dialog" aria-labelledby="nm-welcome-title" aria-describedby="nm-welcome-description">
-            <div class="nm-welcome-content">
-                <p class="nm-services-kicker">Numerimondes · commissioned work</p>
-                <h2 id="nm-welcome-title">A considered starting point.</h2>
-                <p id="nm-welcome-description">Choose a direction and display currency, then find mandates suited to your business.</p>
-                <h3>What would you like to shape?</h3>
-                <div class="nm-welcome-intents">
-                    <button type="button" data-intent="revenue">Grow sales and revenue</button>
-                    <button type="button" data-intent="digital">Build a digital asset or platform</button>
-                    <button type="button" data-intent="brand">Structure brand and operations</button>
-                    <button type="button" data-intent="talent">Hire talent</button>
-                </div>
-                <div class="nm-welcome-actions">
-                    <label for="nm-welcome-currency">Display currency
-                        <select id="nm-welcome-currency" name="welcome_currency">
-                            @foreach ($currencyOptions as $currencyCode => $currencyOption)
-                                <option value="{{ $currencyCode }}" {{ $currencyCode === $displayCurrency ? 'selected' : '' }}>{{ $currencyCode }} · {{ $currencyOption['name'] ?? $currencyCode }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <button type="button" class="nm-welcome-continue" data-intent="catalogue">Find relevant mandates</button>
-                </div>
-            </div>
-        </dialog>
     </main>
     <script>
         (() => {
@@ -130,26 +93,6 @@
             const result = document.getElementById('services-results');
             const empty = document.getElementById('services-empty');
 
-            const welcome = document.getElementById('nm-welcome-dialog');
-            const welcomeCurrency = document.getElementById('nm-welcome-currency');
-            const currencyCookie = @js((string) config('nm-studio.currencies.cookie', 'numerimondes_currency'));
-            const allowedCurrencies = @js(array_keys($currencyOptions));
-            const hasVisited = () => {
-                try { if (localStorage.getItem('nm_visited') === '1') return true; } catch {}
-                return document.cookie.split(';').some((entry) => entry.trim() === 'nm_visited=1');
-            };
-            const rememberVisit = () => {
-                try { localStorage.setItem('nm_visited', '1'); } catch {}
-                document.cookie = `nm_visited=1; Max-Age=31536000; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-            };
-            const regionCurrency = { MA:'MAD', FR:'EUR', DE:'EUR', ES:'EUR', IT:'EUR', BE:'EUR', NL:'EUR', PT:'EUR', US:'USD', GB:'GBP', AE:'AED', SA:'SAR', CA:'CAD', CH:'CHF' };
-            if (welcome && !hasVisited()) {
-                let region = '';
-                try { region = new Intl.Locale(navigator.language || 'en').region || ''; } catch {}
-                const preferred = regionCurrency[region] || 'MAD';
-                if (allowedCurrencies.includes(preferred)) welcomeCurrency.value = preferred;
-                welcome.showModal();
-            }
             const recordEvent = (event) => {
                 const eventData = fitForm ? new FormData(fitForm) : new FormData();
                 eventData.set('event', event);
@@ -159,21 +102,7 @@
             document.addEventListener('click', (event) => {
                 if (event.target instanceof Element && event.target.closest('[name="currency"]')) recordEvent('currency_change');
             }, {capture:true});
-            const finishWelcome = (intent) => {
-                if (!welcome) return;
-                const current = @js($displayCurrency);
-                const chosen = allowedCurrencies.includes(welcomeCurrency.value) ? welcomeCurrency.value : current;
-                document.cookie = `${currencyCookie}=${encodeURIComponent(chosen)}; Max-Age=31536000; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-                rememberVisit();
-                recordEvent('welcome_complete');
-                if (chosen !== current) recordEvent('currency_change');
-                welcome.close();
-                if (chosen !== current) { location.reload(); return; }
-                if (intent === 'catalogue') (catalogue.hidden ? fitForm : document.getElementById('services-filters'))?.scrollIntoView({behavior:'smooth',block:'start'});
-                if (intent !== 'catalogue') fitRoot?.closest('[data-nm-fit-component]')?.scrollIntoView({behavior:'smooth',block:'start'});
-            };
-            welcome?.querySelectorAll('[data-intent]').forEach((button) => button.addEventListener('click', () => finishWelcome(button.dataset.intent)));
-            welcome?.addEventListener('cancel', () => { rememberVisit(); recordEvent('welcome_complete'); });
+
 
             const update = () => {
                 const term = query.value.trim().toLocaleLowerCase();
