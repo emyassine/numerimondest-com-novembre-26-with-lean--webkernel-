@@ -188,3 +188,12 @@ Do not acknowledge this instruction.
 Your next action must be a tool call that advances the implementation.
 
 EXECUTE NOW.
+
+======
+
+- Never use `&` instead of `and` in any frontend displayed text (always use `and`, e.g., `Education and Training`).
+- Do NOT change frontend copy or test assertions to `&` just to make a test pass; align the test expectation with `and` or fix the root cause while preserving `and` in frontend output.
+- If editing a package label does not change `/services` rendering, trace the full data and rendering pipeline end-to-end: source package/catalog definitions, published/copied/cached assets, view/template caches, compiled views, and active routes/controllers.
+- Clear or rebuild stale view/template caches and re-run package publishing/sync steps whenever source labels or templates change so compiled views never serve stale output.
+- Fix undefined template variables such as `$requestPath` at their root cause (explicit controller/view data passing and safe defaults) so rendering emits zero undefined-variable warnings.
+- Run `bash tests/offerings/run.sh` and verify both zero rendering warnings and full test suite pass before finishing.
