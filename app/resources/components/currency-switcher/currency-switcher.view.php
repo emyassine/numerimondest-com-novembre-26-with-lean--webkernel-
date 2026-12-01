@@ -14,6 +14,7 @@
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
     $ordered_currency_options = CurrencyRates::strongestFirst($currency_options, $default_currency);
 @endphp
+@once
 <style>
     .nm-currency-switcher-trigger {
         min-height: 32px;
@@ -110,6 +111,7 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
         text-align: right;
     }
 </style>
+@endonce
 @if (count($currency_options) > 1)
     <x-webkernel-platform::dropdown
         placement="bottom-end"
@@ -153,12 +155,7 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
                 value="{{ $current_path }}">
             <x-webkernel-platform::dropdown.list>
                 @foreach ($ordered_currency_options as $currency_code => $option)
-                    <x-webkernel-platform::dropdown.list.item
-                        tag="button"
-                        type="submit"
-                        name="currency"
-                        :value="$currency_code"
-                        :aria-current="$currency === $currency_code ? 'true' : null">
+                    <button class="fi-dropdown-list-item" role="menuitem" tabindex="-1" type="submit" name="currency" value="{{ $currency_code }}" @if ($currency === $currency_code) aria-current="true" @endif>
                         <span class="nm-currency-switcher-item">
                             <span
                                 class="nm-currency-switcher-flag"
@@ -179,7 +176,7 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
                                 </bdi>
                             @endif
                         </span>
-                    </x-webkernel-platform::dropdown.list.item>
+                    </button>
                 @endforeach
             </x-webkernel-platform::dropdown.list>
         </form>

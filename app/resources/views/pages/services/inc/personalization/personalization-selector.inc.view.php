@@ -122,6 +122,10 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 						.nm-fit__option-icon { display: inline-flex; flex: 0 0 auto; color: var(--nm-option-accent); }
 						.nm-fit__choice-actions { display: flex; align-items: center; gap: .35rem 1rem; flex-wrap: wrap; margin-top: .55rem; }
 						.nm-fit__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .65rem; }
+.nm-fit__inline-action { padding:0; border:0; color:var(--primary-600,#2563eb); background:transparent; font:inherit; cursor:pointer; }
+.nm-fit__inline-action--muted { color:var(--text-secondary,var(--nm-muted)); }
+.nm-fit__submit { min-height:38px; padding:9px 14px; border:1px solid var(--primary-600,#2563eb); border-radius:var(--radius-md,.375rem); color:#fff; background:var(--primary-600,#2563eb); font:500 10px/1.3 var(--nm-body); cursor:pointer; }
+.nm-fit__all-close { display:inline-flex; align-items:center; justify-content:center; padding:.4rem; border:0; color:var(--nm-fit-muted); background:transparent; cursor:pointer; }
 						.nm-fit__field { display: grid; gap: .25rem; font-size: .78rem; }
 						.nm-fit__step + .nm-fit__step { margin-top: 1.75rem; }
 						.nm-fit__step:first-of-type { margin-top: 0; }
@@ -147,8 +151,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 						                                @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
 						                                @php $optionStyle = $step['optionStyles'][$slug]; $optionIcon = $optionStyle['icon']; $optionColor = $optionStyle['color']; @endphp
 						                                <label for="{{ $oid }}" class="nm-fit__option" style="--nm-option-accent:{{ $optionColor }}">
-						                                    <x-webkernel-platform::input.radio :id="$oid" :name="$step['name']" :value="$slug" :required="$step['required']" :checked="($initialAnswers[$step['name']] ?? '') === $slug"></x-webkernel-platform::input.radio>
-						                                    <span class="nm-fit__option-icon" aria-hidden="true">{!! icon($optionIcon, '', '', 'lucide', 17, 17, ['aria_hidden' => true]) !!}</span>
+						                                    <input class="fi-radio-input" type="radio" id="{{ $oid }}" name="{{ $step['name'] }}" value="{{ $slug }}" @if ($step['required']) required @endif @if (($initialAnswers[$step['name']] ?? '') === $slug) checked @endif>
 						                                    <span data-nm-text>{{ $label }}</span>
 						                                </label>
 						                            @endforeach
@@ -157,17 +160,17 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 						                            <div hidden aria-hidden="true">
 						                                @foreach ($step['more'] as $slug => $label)
 						                                    @php $oid = $id . '-' . $step['key'] . '-' . $slug; @endphp
-						                                    <x-webkernel-platform::input.radio :id="$oid" :name="$step['name']" :value="$slug" :checked="($initialAnswers[$step['name']] ?? '') === $slug"></x-webkernel-platform::input.radio>
+						                                    <input class="fi-radio-input" type="radio" id="{{ $oid }}" name="{{ $step['name'] }}" value="{{ $slug }}" @if (($initialAnswers[$step['name']] ?? '') === $slug) checked @endif>
 						                                @endforeach
 						                            </div>
 						                        @endif
 
 						                        <div class="nm-fit__choice-actions">
 						                            @if ($step['more'] !== [])
-						                                <x-webkernel-platform::link tag="button" type="button" color="primary" size="sm" :data-nm-show-all="$step['key']">{{ $step['more_label'] }}</x-webkernel-platform::link>
+						                                <button class="nm-fit__inline-action" type="button" data-nm-show-all="{{ $step['key'] }}">{{ $step['more_label'] }}</button>
 						                            @endif
 						                            @if ($i < count($steps) - 1 && $step['key'] !== 'business-structure')
-						                                <x-webkernel-platform::link tag="button" type="button" color="gray" size="sm" data-nm-skip-question>Skip for now</x-webkernel-platform::link>
+						                                <button class="nm-fit__inline-action nm-fit__inline-action--muted" type="button" data-nm-skip-question>Skip for now</button>
 						                            @endif
 						                        </div>
 						                    @elseif ($step['type'] === 'fields')
@@ -194,9 +197,9 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 						.nm-fit__actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 						</style>
 						<div class="nm-fit__actions">
-                <x-webkernel-platform::button type="button" color="gray" outlined data-nm-back hidden>Back</x-webkernel-platform::button>
-                <x-webkernel-platform::button type="submit" color="primary" data-nm-submit>Show tailored offers</x-webkernel-platform::button>
-                <x-webkernel-platform::button type="button" color="gray" outlined data-nm-reset hidden>Reset</x-webkernel-platform::button>
+                <button class="nm-fit__inline-action nm-fit__inline-action--muted" type="button" data-nm-back hidden>Back</button>
+                <button class="nm-fit__submit" type="submit" data-nm-submit>Show tailored offers</button>
+                <button class="nm-fit__inline-action nm-fit__inline-action--muted" type="button" data-nm-reset hidden>Reset</button>
             </div>
             <p class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Choose an industry, a business need, or a business profile.</p>
         </form>
@@ -263,10 +266,9 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 .nm-fit__all-close { position: absolute; top: 0; right: 0; }
 .nm-fit__all-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(14px, 3.5cqw, 48px); }
 .nm-fit__all-column { display: grid; min-width: 0; align-content: start; }
-.nm-fit-section .fi-link.nm-fit__all-option { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: flex-start; min-height: 44px; height: auto; padding: .65rem 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--nm-option-accent) 24%, #d6d6d6); border-radius: 0; color: var(--nm-option-accent); background: transparent !important; background-image: none !important; box-shadow: none !important; font-size: .86rem; font-weight: 500; text-align: left; white-space: normal; }
-.nm-fit-section .nm-fit__all-option .fi-link-label { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: .55rem; width: 100%; color: inherit; text-align: left; }
+.nm-fit-section .nm-fit__all-option { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: flex-start; min-height: 44px; height: auto; padding: .65rem 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--nm-option-accent) 24%, #d6d6d6); border-radius: 0; color: var(--nm-option-accent); background: transparent; font-size: .86rem; font-weight: 500; text-align: left; white-space: normal; }
 .nm-fit-section .nm-fit__all-option svg { flex: 0 0 17px; }
-.nm-fit-section .fi-link.nm-fit__all-option:hover { color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 5%, transparent) !important; }
+.nm-fit-section .nm-fit__all-option:hover { color: var(--nm-option-accent); background: color-mix(in srgb, var(--nm-option-accent) 5%, transparent); }
 @container (max-width: 760px) { .nm-fit__all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; } }
 @container (max-width: 480px) { .nm-fit__all-view { padding-right: 2rem; } .nm-fit__all-grid { grid-template-columns: minmax(0, 1fr); column-gap: 0; } }
 </style>
@@ -277,19 +279,18 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
                     <header class="nm-fit__all-header">
                         <h3 class="nm-fit__all-title">All {{ strtolower(str_replace('View all ', '', $step['more_label'])) }}</h3>
                     </header>
-                    <x-webkernel-platform::link tag="button" type="button" color="gray" size="sm" class="nm-fit__all-close" aria-label="Close all options" data-nm-close-all>
+                    <button type="button" class="nm-fit__all-close" aria-label="Close all options" data-nm-close-all>
                         <x-webkernel::icon icon="x" set="lucide" width="20" height="20" aria-hidden="true" />
-                    </x-webkernel-platform::link>
+                    </button>
                     <div class="nm-fit__all-grid">
                         @foreach ($step['all_columns'] as $column)
                             <div class="nm-fit__all-column">
                                 @foreach ($column as $slug => $label)
                                     @php $allOptionId = $id . '-' . $step['key'] . '-' . $slug; @endphp
                                     @php $optionStyle = $step['optionStyles'][$slug] ?? $step['moreStyles'][$slug] ?? ['color' => '#64748b', 'icon' => 'circle-help']; $optionIcon = $optionStyle['icon']; $optionStyleCss = '--nm-option-accent:' . $optionStyle['color']; @endphp
-                                    <x-webkernel-platform::link tag="button" type="button" class="nm-fit__all-option" :data-nm-select-id="$allOptionId" :style="$optionStyleCss">
-                                        {!! icon($optionIcon, '', '', 'lucide', 17, 17, ['aria_hidden' => true]) !!}
+                                    <button type="button" class="nm-fit__all-option" data-nm-select-id="{{ $allOptionId }}" style="{{ $optionStyleCss }}">
                                         {{ $label }}
-                                    </x-webkernel-platform::link>
+                                    </button>
                                 @endforeach
                             </div>
                         @endforeach

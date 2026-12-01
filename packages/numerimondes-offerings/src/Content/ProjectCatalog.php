@@ -2,7 +2,7 @@
 
 namespace Numerimondes\Offerings\Content;
 
-use Numerimondes\Offerings\Persistence\OfferingStore;
+use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use RuntimeException;
 
 /** Published project read model sharing the offerings publication revision. */
@@ -13,7 +13,7 @@ final class ProjectCatalog
     {
         static $projects = null;
         if (is_array($projects)) return $projects;
-        $revision = (new OfferingStore())->current('published');
+        $revision = OfferingCatalog::snapshot('published');
         $projects = $revision['catalogue']['projects'] ?? null;
         if (!is_array($projects)) throw new RuntimeException('The published catalogue has no project content.');
         foreach ($projects as $slug => $project) {

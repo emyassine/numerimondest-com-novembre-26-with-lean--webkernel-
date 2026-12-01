@@ -21,11 +21,26 @@
     <section class="nm-marketplace-main" aria-label="Recommended mandates">
         @include('studio::pages.services.inc.catalogue.filters.inc', ['practiceMap' => $practiceMap, 'engagementMap' => $engagementMap, 'searchQuery' => $searchQuery, 'selectedPractice' => $selectedPractice, 'selectedEngagement' => $selectedEngagement, 'ownerOnly' => $ownerOnly])
         <p class="nm-marketplace-results" id="services-results" role="status" aria-live="polite"></p>
-        @include('studio::pages.services.inc.catalogue.catalogue-grid.inc', ['services' => $services, 'practiceMap' => $practiceMap, 'servicesByPractice' => $servicesByPractice])
+        <div id="nm-marketplace-practices" data-nm-marketplace-groups data-shortlist-action="{{ simple_site('studio', 'shortlist/toggle') }}"></div>
         <div class="nm-marketplace-empty" id="services-empty" hidden>
             <h2>No matching mandate was found.</h2>
             <p>Adjust the filters or add more details to your answers.</p>
         </div>
     </section>
 </div>
+@php
+    $browserOfferings = [];
+    foreach ($services as $service) {
+        $browserOffering = array_intersect_key($service, array_flip([
+            'id', 'name', 'category', 'summary', 'description', 'format', 'status', 'href', 'price_mad', 'price_display',
+            'image', 'image_alt', 'image_width', 'image_height', 'industries', 'business_needs', 'practice', 'practice_name', 'engagement',
+        ]));
+        $browserOffering['extensions'] = array_map(
+            static fn (array $extension): array => array_intersect_key($extension, array_flip(['id', 'name', 'description', 'price_display'])),
+            array_filter($service['extensions'] ?? [], 'is_array'),
+        );
+        $browserOfferings[] = $browserOffering;
+    }
+@endphp
+<script type="application/json" id="nm-services-offerings">{!! json_encode($browserOfferings, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) !!}</script>
 <x-webkernel-platform::button type="button" color="gray" outlined size="sm" data-nm-reset-result>Start over</x-webkernel-platform::button>

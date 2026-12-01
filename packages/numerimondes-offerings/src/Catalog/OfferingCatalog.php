@@ -9,13 +9,28 @@ final class OfferingCatalog
 {
     /** @var array<string,Offering> */
     private static array $models = [];
+    /** @var array<string,array{revision:int,catalogue:array}|null> */
+    private static array $snapshots = [];
+    /** @var array<string,array<string,mixed>> */
+    private static array $questionnaires = [];
+    /** @var array<string,Questionnaire> */
+    private static array $surveys = [];
+
+    /** Returns one revisioned snapshot per request, shared by all package readers. */
+    public static function snapshot(string $status = 'published'): ?array
+    {
+        if (!array_key_exists($status, self::$snapshots)) {
+            self::$snapshots[$status] = (new OfferingStore())->current($status);
+        }
+        return self::$snapshots[$status];
+    }
+
     /** @return array<string,array<string,mixed>> */
     public static function all(string $status = 'published'): array
     {
         static $cache = [];
         if (isset($cache[$status])) return $cache[$status];
-        $store = new OfferingStore();
-        $revision = $store->current($status);
+        $revision = self::snapshot($status);
         if ($revision === null && $status === 'published') {
             throw new \RuntimeException('No published catalogue exists; install the configured SQLite catalogue before serving requests.');
         }
@@ -51,16 +66,17 @@ final class OfferingCatalog
     /** @return array<string,mixed> */
     public static function questionnaire(string $status = 'published'): array
     {
-        $revision = (new OfferingStore())->current($status);
+        if (isset(self::$questionnaires[$status])) return self::$questionnaires[$status];
+        $revision = self::snapshot($status);
         $questionnaire = $revision['catalogue']['questionnaire'] ?? null;
         if (!is_array($questionnaire)) throw new \RuntimeException('The published catalogue has no questionnaire definition.');
         QuestionnaireValidator::validate($questionnaire);
-        return $questionnaire;
+        return self::$questionnaires[$status] = $questionnaire;
     }
 
     public static function survey(string $status = 'published'): Questionnaire
     {
-        return new Questionnaire(self::questionnaire($status));
+        return self::$surveys[$status] ??= new Questionnaire(self::questionnaire($status));
     }
 
     /** @return array<string,mixed>|null */

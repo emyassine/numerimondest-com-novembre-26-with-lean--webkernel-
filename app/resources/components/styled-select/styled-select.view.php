@@ -15,6 +15,7 @@
     $firstStyle = $optionStyles[$selected] ?? ['color' => '#64748b', 'icon' => 'circle-help'];
 @endphp
 
+@once
 <style>
 .nm-color-select { position: relative; display: inline-block; min-width: 0; max-width: 100%; vertical-align: middle; --nm-color-select-accent: #64748b; }
 .nm-color-select__native { min-width: 0; max-width: 100%; }
@@ -29,6 +30,7 @@
 .nm-color-select__option-icon, .nm-color-select__current-icon { display: inline-flex; flex: 0 0 auto; color: var(--nm-option-accent, var(--nm-color-select-accent)); }
 .nm-color-select__option { --nm-option-accent: var(--option-accent, #64748b); }
 </style>
+@endonce
 
 @once
 <script>
@@ -146,14 +148,12 @@ window.NMStyledSelect = window.NMStyledSelect || (function () {
     <div class="nm-color-select__menu" role="listbox" data-nm-color-menu hidden>
         @if (! $hasEmptyOption && $placeholder)
             <button class="nm-color-select__option" type="button" role="option" data-value="" aria-selected="false" style="--option-accent:#64748b">
-                <span class="nm-color-select__option-icon" aria-hidden="true"><x-webkernel::icon icon="circle-help" set="lucide" width="17" height="17" /></span>
                 <span>{{ $placeholder }}</span>
             </button>
         @endif
         @foreach ($options as $value => $label)
             @php $style = $optionStyles[$value] ?? $firstStyle; @endphp
             <button class="nm-color-select__option" type="button" role="option" data-value="{{ $value }}" data-color="{{ $style['color'] }}" data-icon="{{ $style['icon'] }}" aria-selected="{{ (string) $selected === (string) $value ? 'true' : 'false' }}" style="--option-accent:{{ $style['color'] }}">
-                <span class="nm-color-select__option-icon" aria-hidden="true"><x-webkernel::icon :icon="$style['icon']" set="lucide" width="17" height="17" /></span>
                 <span>{{ $label }}</span>
             </button>
         @endforeach
