@@ -22,87 +22,127 @@
             min-width: 0;
             height: 55vh;
             min-height: 380px;
+            overflow: hidden;
+            background: #ded9d1;
         }
         .nm-project::after {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(0deg, rgba(0, 0, 0, 0.48), transparent 58%);
+            background: linear-gradient(
+                180deg,
+                rgba(16, 15, 13, 0.22) 0%,
+                rgba(16, 15, 13, 0.08) 42%,
+                rgba(16, 15, 13, 0.66) 100%
+            );
             pointer-events: none;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .nm-project-link {
             position: relative;
+            z-index: 1;
             width: 100%;
             height: 100%;
-            padding: 35px;
+            padding: 32px;
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            overflow: hidden;
+            justify-content: space-between;
+            align-items: flex-start;
             color: #fffcf3;
             text-decoration: none;
         }
         .nm-project-image {
             position: absolute;
             inset: 0;
+            z-index: 0;
             width: 100%;
             height: 100%;
             display: block;
             object-fit: cover;
             background: #ded9d1;
-            transition: transform 0.5s ease;
+            transform: scale(1);
+            transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
-        .nm-project-link:hover .nm-project-image {
-            transform: scale(1.015);
-        }
-        .nm-project-info {
-            position: relative;
-            z-index: 1;
-            width: min(100%, 550px);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 30px;
-        }
-        .nm-project-info > div:first-child {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-        }
-        .nm-project-name {
-            margin: 0;
-            font: 400 16px/1.19 var(--nm-title);
-            letter-spacing: 0.19em;
-            text-transform: uppercase;
-        }
-        .nm-project-description {
-            max-width: 550px;
-            margin: 0;
-            font: 400 18px/1.22 var(--nm-body);
-            letter-spacing: 0.02em;
+        .nm-project-link:hover .nm-project-image,
+        .nm-project-link:focus-visible .nm-project-image {
+            transform: scale(1.035);
         }
         .nm-project-tags {
+            position: relative;
+            z-index: 2;
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-start;
-            gap: 10px;
+            align-items: center;
+            gap: 8px;
         }
         .nm-project-tags span {
             min-height: 28px;
-            padding: 8px 10px;
+            padding: 6px 12px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             border-radius: 999px;
+            border: 1px solid rgba(255, 252, 243, 0.24);
             color: #fffcf3;
-            background: rgba(145, 142, 133, 0.5);
-            font: 400 10px/1.2 var(--nm-body);
-            letter-spacing: 0.12em;
+            background: rgba(255, 252, 243, 0.14);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font: 400 10px/1 var(--nm-body);
+            letter-spacing: 0.14em;
             text-transform: uppercase;
+            transition: background-color 0.5s ease, border-color 0.5s ease;
+        }
+        .nm-project-link:hover .nm-project-tags span,
+        .nm-project-link:focus-visible .nm-project-tags span {
+            background: rgba(255, 252, 243, 0.2);
+            border-color: rgba(255, 252, 243, 0.38);
+        }
+        .nm-project-info {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 550px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .nm-project-link:hover .nm-project-info,
+        .nm-project-link:focus-visible .nm-project-info {
+            transform: translateY(-4px);
+        }
+        .nm-project-info > div:first-child {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .nm-project-name {
+            margin: 0;
+            font: 400 15px/1.25 var(--nm-title);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #fffcf3;
+        }
+        .nm-project-description {
+            max-width: 44ch;
+            margin: 0;
+            font: 400 16px/1.45 var(--nm-body);
+            letter-spacing: 0.015em;
+            color: rgba(255, 252, 243, 0.9);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
         @media (max-width: 1100px) {
             .nm-projects--grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .nm-project-link {
+                padding: 28px;
             }
         }
         @media (max-width: 700px) {
@@ -116,29 +156,44 @@
                 min-height: 360px;
             }
             .nm-project-link {
-                padding: 25px 20px;
+                padding: 22px;
             }
-            .nm-project-info {
-                gap: 25px;
+            .nm-project-info > div:first-child {
+                gap: 8px;
             }
             .nm-project-name {
-                font-size: 12px;
+                font-size: 13px;
+                letter-spacing: 0.18em;
             }
             .nm-project-description {
                 font-size: 15px;
+                line-height: 1.42;
+                -webkit-line-clamp: 4;
             }
             .nm-project-tags {
                 gap: 7px;
             }
             .nm-project-tags span {
-                min-height: 25px;
-                padding: 7px 9px;
-                font-size: 8px;
+                min-height: 26px;
+                padding: 6px 10px;
+                font-size: 9px;
+                letter-spacing: 0.12em;
             }
         }
         @media (prefers-reduced-motion: reduce) {
-            .nm-project-image {
+            .nm-project::after,
+            .nm-project-image,
+            .nm-project-info,
+            .nm-project-tags span {
                 transition: none;
+            }
+            .nm-project-link:hover .nm-project-image,
+            .nm-project-link:focus-visible .nm-project-image {
+                transform: none;
+            }
+            .nm-project-link:hover .nm-project-info,
+            .nm-project-link:focus-visible .nm-project-info {
+                transform: none;
             }
         }
     </style>
@@ -162,13 +217,13 @@
                         alt="{{ $project['card_image_alt'] ?? $project['name'] }}"
                         loading="lazy"
                     />
+                    <div class="nm-project-tags" aria-label="Project status and category">
+                        <span>{{ $project['status'] }}</span><span>{{ $project['category'] }}</span>
+                    </div>
                     <div class="nm-project-info">
                         <div>
                             <h2 class="nm-project-name">{{ $project['name'] }}</h2>
                             <p class="nm-project-description">{{ $project['card_description'] }}</p>
-                        </div>
-                        <div class="nm-project-tags" aria-label="Project status and category">
-                            <span>{{ $project['status'] }}</span><span>{{ $project['category'] }}</span>
                         </div>
                     </div>
                 </a>
