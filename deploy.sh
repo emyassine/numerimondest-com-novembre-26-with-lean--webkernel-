@@ -85,7 +85,9 @@ else
 fi
 unset SSH_PASSWORD
 
-RSYNC_OPTIONS=(-azc --no-owner --no-group --partial --info=progress2 --stats --timeout=30 --out-format='%i %n%L' -e "$SSH_REMOTE")
+# rsync's normal size/mtime quick check avoids reading every unchanged file on
+# both machines. Use --checksum only when content-based comparison is required.
+RSYNC_OPTIONS=(-az --no-owner --no-group --partial --info=progress2 --stats --timeout=30 --out-format='%i %n%L' -e "$SSH_REMOTE")
 CHANGED=false
 COMPOSER_CHANGED=false
 COMPOSER_PATH_REPOSITORIES=()
@@ -198,6 +200,57 @@ load_composer_path_repositories() {
     return 0
 }
 
+sync_composer_repository() {
+    local source_path=$1 destination_path=$2 log=$3 attempt
+    local -a args=(rsync "${RSYNC_OPTIONS[@]}" --exclude='/.git/' --exclude='/node_modules/')
+
+    for ((attempt = 1; attempt <= 3; attempt++)); do
+        if "${args[@]}" "$source_path/" "$HOST:$destination_path/" >"$log" 2>&1; then
+            return 0
+        fi
+        (( attempt < 3 )) && sleep 2
+    done
+    return 1
+}
+
+sync_composer_repositories_parallel() {
+    local destination=$1 name=$2 repository index=0 pid failed=0
+    local -a pids=() paths=() logs=()
+    local max_parallel=4
+
+    for repository in "${COMPOSER_PATH_REPOSITORIES[@]}"; do
+        # Repositories are independently configured Composer package roots.
+        # Keep the worker pool small to avoid saturating shared hosting.
+        if (( ${#pids[@]} >= max_parallel )); then
+            pid=${pids[0]}
+            if ! wait "$pid"; then failed=1; fi
+            pids=("${pids[@]:1}")
+        fi
+
+        paths+=("$repository")
+        logs+=("$LOG_DIR/$(printf '%s_%s' "$name" "$repository" | tr -cs '[:alnum:]_.-' '_').log")
+        sync_composer_repository "$ROOT/$repository" "$destination/$repository" "${logs[-1]}" &
+        pids+=("$!")
+        index=$((index + 1))
+    done
+
+    for pid in "${pids[@]}"; do
+        if ! wait "$pid"; then failed=1; fi
+    done
+
+    for index in "${!paths[@]}"; do
+        if grep -qE '^[<>ch*]' "${logs[index]}"; then PATH_REPOSITORIES_CHANGED=true; fi
+        if [[ ! -s "${logs[index]}" ]] || ! grep -q 'Number of files' "${logs[index]}"; then
+            failed=1
+            err "Composer source sync failed: ${paths[index]}"
+            while IFS= read -r line; do printf '      %s%s%s\n' "$RED" "$line" "$RESET" >&2; done <"${logs[index]}"
+        else
+            print_sync_summary "${logs[index]}"
+        fi
+    done
+    return "$failed"
+}
+
 print_sync_summary() {
     local log=$1 max=20 count=0 total code color label path line
     total="$(grep -cE '^[<>ch*]' "$log" || true)"
@@ -297,17 +350,10 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
     # Composer path repositories are build inputs. Transfer them explicitly and
     # verify them remotely before Composer is allowed to mutate installed deps.
     if [[ "$TYPE" == webkernel ]]; then
-        for REPOSITORY_PATH in "${COMPOSER_PATH_REPOSITORIES[@]}"; do
-            REPOSITORY_LOG="$LOG_DIR/$(printf '%s_%s' "$NAME" "$REPOSITORY_PATH" | tr -cs '[:alnum:]_.-' '_').log"
-            REPOSITORY_ARGS=(rsync "${RSYNC_OPTIONS[@]}" --exclude='/.git/' --exclude='/node_modules/')
-            if ! run_with_retries "Transferring Composer source $REPOSITORY_PATH..." "$REPOSITORY_LOG" "${REPOSITORY_ARGS[@]}" "$ROOT/$REPOSITORY_PATH/" "$HOST:$DESTINATION/$REPOSITORY_PATH/"; then
-                err "rsync failed for Composer path repository $REPOSITORY_PATH."
-                while IFS= read -r line; do printf '      %s%s%s\n' "$RED" "$line" "$RESET" >&2; done <"$REPOSITORY_LOG"
-                exit 1
-            fi
-            print_sync_summary "$REPOSITORY_LOG"
-            if grep -qE '^[<>ch*]' "$REPOSITORY_LOG"; then PATH_REPOSITORIES_CHANGED=true; fi
-        done
+        if ! sync_composer_repositories_parallel "$DESTINATION" "$NAME"; then
+            err "One or more Composer source syncs failed for $NAME."
+            exit 1
+        fi
     fi
 
     if grep -qE '^[<>ch*]' "$LOG"; then
