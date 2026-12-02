@@ -76,28 +76,6 @@
             align-items: center;
             gap: 8px;
         }
-        .nm-project-tags span {
-            min-height: 28px;
-            padding: 6px 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 252, 243, 0.24);
-            color: #fffcf3;
-            background: rgba(255, 252, 243, 0.14);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            font: 400 10px/1 var(--nm-body);
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            transition: background-color 0.5s ease, border-color 0.5s ease;
-        }
-        .nm-project-link:hover .nm-project-tags span,
-        .nm-project-link:focus-visible .nm-project-tags span {
-            background: rgba(255, 252, 243, 0.2);
-            border-color: rgba(255, 252, 243, 0.38);
-        }
         .nm-project-info {
             position: relative;
             z-index: 2;
@@ -124,14 +102,12 @@
             font: 400 15px/1.25 var(--nm-title);
             letter-spacing: 0.2em;
             text-transform: uppercase;
-            color: #fffcf3;
         }
         .nm-project-description {
             max-width: 44ch;
             margin: 0;
             font: 400 16px/1.45 var(--nm-body);
             letter-spacing: 0.015em;
-            color: rgba(255, 252, 243, 0.9);
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
@@ -173,18 +149,11 @@
             .nm-project-tags {
                 gap: 7px;
             }
-            .nm-project-tags span {
-                min-height: 26px;
-                padding: 6px 10px;
-                font-size: 9px;
-                letter-spacing: 0.12em;
-            }
         }
         @media (prefers-reduced-motion: reduce) {
             .nm-project::after,
             .nm-project-image,
-            .nm-project-info,
-            .nm-project-tags span {
+            .nm-project-info {
                 transition: none;
             }
             .nm-project-link:hover .nm-project-image,
@@ -218,12 +187,15 @@
                         loading="lazy"
                     />
                     <div class="nm-project-tags" aria-label="Project status and category">
-                        <span>{{ $project['status'] }}</span><span>{{ $project['category'] }}</span>
+                        <x-webkernel-platform::badge color="gray" size="sm">{{ $project['status'] }}</x-webkernel-platform::badge>
+                        <x-webkernel-platform::badge color="gray" size="sm">{{ $project['category'] }}</x-webkernel-platform::badge>
                     </div>
                     <div class="nm-project-info">
                         <div>
-                            <h2 class="nm-project-name">{{ $project['name'] }}</h2>
-                            <p class="nm-project-description">{{ $project['card_description'] }}</p>
+                          <x-webkernel-platform::section>
+                            <h2 class="nm-project-ame">{{ $project['name'] }}</h2>
+                            <p class="nm-projet-description">{{ $project['card_description'] }}</p>
+                          </x-webkernel-platform::section>
                         </div>
                     </div>
                 </a>
