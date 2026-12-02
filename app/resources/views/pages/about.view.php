@@ -129,8 +129,7 @@
             .nm-about-page .nm-team { padding:0 0 70px; }
             .nm-founder-profile { min-width:0; }
             .nm-founder-profile h2 { margin:0 0 2rem; }
-            .nm-founder-portrait { width:100%; aspect-ratio:1; background:#f1f5f9; }
-            .nm-founder-portrait .nm-imagen__image { object-position:center 35%; }
+            .nm-founder-portrait { display:block; width:100%; aspect-ratio:1; background:#f1f5f9; object-fit:cover; object-position:center 35%; }
             .nm-founder-profile h3 { margin:20px 0 7px; font:400 26px/1.2 Romie, Georgia, serif; letter-spacing:normal; text-transform:none; }
             .nm-founder-details { min-width:0; display:grid; gap:14px; }
             .nm-founder-section.fi-collapsed > .fi-section-content-ctn { display:none; }
@@ -157,7 +156,15 @@
                 @foreach ($about['team'] as $person)
                     <article class="nm-founder-profile">
                         <h2>Founder</h2>
-                        <x-studio::imagen :images="[$person['images'][1]]" storage-key="about-founder" class="nm-founder-portrait" />
+                        <img
+                            class="nm-founder-portrait"
+                            src="{{ $person['images'][1]['src'] }}"
+                            alt="{{ $person['images'][1]['alt'] }}"
+                            width="{{ $person['images'][1]['width'] }}"
+                            height="{{ $person['images'][1]['height'] }}"
+                            loading="lazy"
+                            decoding="async"
+                        >
                         <h3>{{ $person['name'] }}</h3>
                          <p class="bigger secondary-text uppercase">{{ $person['role'] }}</p>
                          <p class="bigger mt-4">{{ $person['bio'] }}</p>
