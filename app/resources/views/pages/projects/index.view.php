@@ -9,21 +9,14 @@
     :page-width="null"
 >
     <style>
-        .nm-projects-page > .nm-about-section {
-            padding-inline: 0;
-        }
         .nm-projects--grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
         }
         .nm-project {
-            position: relative;
-            min-width: 0;
             height: 55vh;
             min-height: 380px;
-            overflow: hidden;
-            background: #ded9d1;
         }
         .nm-project::after {
             content: "";
@@ -38,54 +31,27 @@
             pointer-events: none;
             transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .nm-project-link {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            height: 100%;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: flex-start;
-            color: #fffcf3;
-            text-decoration: none;
-        }
         .nm-project-image {
-            position: absolute;
-            inset: 0;
-            z-index: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-            background: #ded9d1;
             transform: scale(1);
             transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
+        }
+        .nm-project-tags {
+            gap: 8px;
+        }
+        .nm-project-info {
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .nm-project-link:hover .nm-project-image,
         .nm-project-link:focus-visible .nm-project-image {
             transform: scale(1.035);
         }
-        .nm-project-tags {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-        .nm-project-info {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 550px;
-            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-        }
         .nm-project-link:hover .nm-project-info,
         .nm-project-link:focus-visible .nm-project-info {
             transform: translateY(-4px);
+        }
+        .nm-project-link {
+            padding: 32px;
         }
         .nm-project-info .fi-section-header-heading,
         .nm-project-info .fi-section-header-description {
@@ -147,7 +113,7 @@
         }
     </style>
     <main class="nm-page nm-projects-page">
-        <section class="nm-about-section" style="margin-top: 5rem">
+        <section class="nm-about-section" style="margin-top: 5rem; padding-inline: 0">
             <div><h2>Ideas in development</h2></div>
             <div>
             Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.
@@ -155,22 +121,34 @@
         </section>
         <section class="nm-projects nm-projects--grid nm-projects--listing" aria-label="Numerimondes projects">
             @foreach ($projects as $project)
-            <article class="nm-project project--{{ $project['slug'] }}">
+            <article
+                class="nm-project project--{{ $project['slug'] }}"
+                style="position: relative; min-width: 0; overflow: hidden; background: #ded9d1"
+            >
                 <a
                     class="nm-project-link"
                     href="{{ simple_site('studio', (($project['kind'] ?? 'initiative') === 'service' ? 'services/' : 'projects/').$project['slug']) }}"
+                    style="position: relative; z-index: 1; display: flex; width: 100%; height: 100%; flex-direction: column; align-items: flex-start; justify-content: space-between; color: #fffcf3; text-decoration: none"
                 >
                     <img
                         class="nm-project-image"
                         src="{{ simple_site('studio', $project['card_image']) }}"
                         alt="{{ $project['card_image_alt'] ?? $project['name'] }}"
                         loading="lazy"
+                        style="position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #ded9d1"
                     />
-                    <div class="nm-project-tags" aria-label="Project status and category">
+                    <div
+                        class="nm-project-tags"
+                        aria-label="Project status and category"
+                        style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center"
+                    >
                         <x-webkernel-platform::badge color="gray" size="sm">{{ $project['status'] }}</x-webkernel-platform::badge>
                         <x-webkernel-platform::badge color="gray" size="sm">{{ $project['category'] }}</x-webkernel-platform::badge>
                     </div>
-                    <div class="nm-project-info">
+                    <div
+                        class="nm-project-info"
+                        style="position: relative; z-index: 2; width: 100%; max-width: 550px"
+                    >
                         <x-webkernel-platform::section
                             :heading="$project['name']"
                             :description="$project['card_description']"
