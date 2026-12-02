@@ -9,7 +9,6 @@
                 'bio' => 'His experience brings together operational management, project delivery, training, consulting and software engineering. Research into technology, markets and how organizations work informs a practical approach grounded in business realities.',
                 'images' => [
                     ['src' => 'about/yassine-el-moumen-founder-portrait-casablanca.jpg', 'alt' => 'Portrait of Yassine El Moumen, founder of Numerimondes, wearing a black shirt', 'width' => 4928, 'height' => 3264],
-                    ['src' => 'about/yassine-el-moumen-founder-portrait-grey-jacket.jpg', 'alt' => 'Portrait of Yassine El Moumen, founder of Numerimondes, wearing a grey jacket', 'width' => 4928, 'height' => 3264],
                 ],
             ],
         ],
@@ -102,7 +101,7 @@
     <main class="nm-page nm-about-page">
         <section class="nm-about-intro bleed-page" data-srs-header-tone="light">
             <x-studio::imagen :images="[$about['team'][0]['images'][0]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
-                <h1>Independent by design.<br>Curious by nature.</h1>
+                <h1>Independent thinking.<br>Practical work.</h1>
                 <p class="bigger">{{ $about['intro'] }}</p>
             </x-studio::imagen>
         </section>
@@ -158,10 +157,10 @@
                         <h2>Founder</h2>
                         <img
                             class="nm-founder-portrait"
-                            src="{{ $person['images'][1]['src'] }}"
-                            alt="{{ $person['images'][1]['alt'] }}"
-                            width="{{ $person['images'][1]['width'] }}"
-                            height="{{ $person['images'][1]['height'] }}"
+                            src="{{ $person['images'][0]['src'] }}"
+                            alt="{{ $person['images'][0]['alt'] }}"
+                            width="{{ $person['images'][0]['width'] }}"
+                            height="{{ $person['images'][0]['height'] }}"
                             loading="lazy"
                             decoding="async"
                         >
