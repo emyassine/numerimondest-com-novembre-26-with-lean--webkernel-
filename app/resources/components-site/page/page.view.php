@@ -128,6 +128,10 @@
             .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-tablet) + 100px); }
         }
     </style>
+    <style>
+        /* Full-bleed sections may extend beyond the layout viewport by the scrollbar width. */
+        #main { min-width:0; overflow-x:clip; }
+    </style>
     <div {{ $attributes->class([
         'studio-page-frame',
         'studio-page-frame--custom-width' => ! $isUnboundedWidth,

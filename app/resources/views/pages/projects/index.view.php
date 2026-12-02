@@ -146,10 +146,7 @@
         <section class="nm-about-section" style="margin-top: 5rem">
             <div><h2>Ideas in development</h2></div>
             <div>
-                <p>
-                    Explore initiatives at different stages of development. Each page identifies its current status and
-                    distinguishes concepts from available services.
-                </p>
+            Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.
             </div>
         </section>
         <section class="nm-projects nm-projects--grid nm-projects--listing" aria-label="Numerimondes projects">
