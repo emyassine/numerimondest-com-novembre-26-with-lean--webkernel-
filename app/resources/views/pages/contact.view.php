@@ -1,106 +1,500 @@
 @php
-use App\Studio\Integration\Crm\Crm;
-use Webkernel\Session\Session;
+    use App\Studio\Integration\Crm\Crm;
+    use Webkernel\Session\Session;
 
     $studioConfig = config('nm-studio', []);
+    $contactConfig = $studioConfig['contact'] ?? [];
     $contactError = Session::get('numerimondes.service_inquiry.error');
     $contactErrorMessage = match ($contactError) {
         'invalid' => 'Please check the required fields and try again.',
-        'delivery' => 'Your message could not be sent. Try WhatsApp or sign in to your client account.',
+        'delivery' => 'Your message could not be sent. Please try again or use another contact method.',
         default => '',
     };
-    $whatsappNumber = preg_replace('/\D+/', '', (string) ($studioConfig['contact']['phone']['display'] ?? ''));
+    $successKey = $contactConfig['success_session_key'] ?? null;
+    $contactSuccess = $contactErrorMessage === '' && is_string($successKey) && $successKey !== ''
+        && (bool) Session::get($successKey);
+    $contactId = 'nm-contact-' . bin2hex(random_bytes(6));
+    $phone = preg_replace('/\D+/', '', (string) ($contactConfig['phone']['display'] ?? ''));
+    $whatsapp = preg_replace('/\D+/', '', (string) ($contactConfig['whatsapp']['number'] ?? $phone));
+    $internationalNumber = static fn ($value) => preg_match('/^[1-9][0-9]{6,14}$/D', $value) === 1;
+    $channelDefinitions = [
+        'whatsapp' => ['label' => 'WhatsApp', 'description' => 'Start a direct conversation.', 'action' => 'Open WhatsApp'],
+        'linkedin' => ['label' => 'LinkedIn', 'description' => 'Connect with us professionally.', 'action' => 'Open LinkedIn'],
+        'email' => ['label' => 'Email', 'description' => 'Write using your email application.', 'action' => 'Write an email'],
+        'phone' => ['label' => 'Phone', 'description' => 'Find a number to call.', 'action' => 'Call now'],
+        'telegram' => ['label' => 'Telegram', 'description' => 'Start a conversation on Telegram.', 'action' => 'Open Telegram'],
+        'teams' => ['label' => 'Microsoft Teams', 'description' => 'Connect through Microsoft Teams.', 'action' => 'Open Teams'],
+    ];
+    foreach (($contactConfig['channels'] ?? []) as $key => $definition) {
+        if (is_string($key) && preg_match('/^[a-z][a-z0-9_-]*$/D', $key) && is_array($definition)) {
+            $channelDefinitions[$key] = array_replace($channelDefinitions[$key] ?? [
+                'label' => ucfirst($key), 'description' => '', 'action' => 'Open contact',
+            ], array_intersect_key($definition, array_flip(['label', 'description', 'action'])));
+        }
+    }
+    $companyChannels = [];
+    if ($internationalNumber($whatsapp)) $companyChannels['whatsapp'] = 'https://wa.me/' . $whatsapp;
+    if ($internationalNumber($phone)) $companyChannels['phone'] = 'tel:+' . $phone;
+    $configuredRecipients = $contactConfig['recipients'] ?? [];
+    $company = $configuredRecipients['company'] ?? [];
+    $configuredRecipients['company'] = array_replace([
+        'label' => 'Numerimondes', 'description' => 'General enquiries and business opportunities.',
+        'kind' => 'company', 'country' => null,
+    ], $company, ['channels' => array_replace($companyChannels, $company['channels'] ?? [])]);
+    $safeContactUrl = static function ($value, $channel): bool {
+        if (!is_string($value) || $value === '' || preg_match('/[\x00-\x20\x7f]/', $value)) return false;
+        if ($channel === 'email') return preg_match('/^mailto:[^?]+$/iD', $value) === 1
+            && filter_var(substr($value, 7), FILTER_VALIDATE_EMAIL) !== false;
+        if ($channel === 'phone') return preg_match('/^tel:\+?[0-9]{7,15}$/D', $value) === 1;
+        if (filter_var($value, FILTER_VALIDATE_URL) === false
+            || strtolower((string) parse_url($value, PHP_URL_SCHEME)) !== 'https') return false;
+        if ($channel === 'whatsapp') return in_array(strtolower((string) parse_url($value, PHP_URL_HOST)),
+            ['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'], true);
+        return true;
+    };
+    $recipients = [];
+    foreach ($configuredRecipients as $key => $recipient) {
+        if (!is_array($recipient) || !is_string($key)) continue;
+        $links = [];
+        foreach (($recipient['channels'] ?? []) as $channel => $url) {
+            if (isset($channelDefinitions[$channel]) && $safeContactUrl($url, $channel)) $links[$channel] = $url;
+        }
+        if ($links === []) continue;
+        $country = $recipient['country'] ?? null;
+        $recipients[$key] = [
+            'id' => $key,
+            'label' => (string) ($recipient['label'] ?? $key),
+            'description' => (string) ($recipient['description'] ?? ''),
+            'kind' => (string) ($recipient['kind'] ?? 'person'),
+            'country' => is_array($country) && !empty($country['code']) && !empty($country['label'])
+                ? ['code' => strtoupper((string) $country['code']), 'label' => (string) $country['label']] : null,
+            'channels' => $links,
+        ];
+    }
+    $recipients = array_values($recipients);
+    usort($recipients, static fn ($a, $b) => ($a['id'] === 'company' ? 0 : 1) <=> ($b['id'] === 'company' ? 0 : 1));
+    $activeChannels = array_filter($channelDefinitions, static fn ($definition, $key) =>
+        count(array_filter($recipients, static fn ($recipient) => isset($recipient['channels'][$key]))) > 0, ARRAY_FILTER_USE_BOTH);
+    $contactData = json_encode([
+        'channels' => $activeChannels, 'recipients' => $recipients,
+        'initial' => $contactErrorMessage !== '' ? 'message' : ($contactSuccess ? 'success' : 'root'),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 @endphp
 
 <x-studio::page title="Contact — Numerimondes" description="Contact Numerimondes about a project, a partnership or a technical discussion.">
-<main class="nm-page nm-contact-page" style="max-width:820px;margin:0 auto;padding-top:9rem;padding-bottom:6rem">
+<main class="nm-page nm-contact-page">
+    <section class="nm-contact" data-nm-contact aria-label="Contact Numerimondes">
+        <script type="application/json" data-contact-config>{!! $contactData !!}</script>
 
-    <x-webkernel-platform::section heading="Send a message" :compact="true" class="nm-contact-section">
-        <p class="mb-5">Share a few details and choose how you’d like to continue. A client account lets you follow your support tickets.</p>
+        <header class="nm-contact__header" data-contact-header hidden>
+            <button type="button" class="nm-contact__back" data-contact-back aria-label="Go back" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>
+            </button>
+            <div class="nm-contact__heading">
+                <h1 class="nm-contact__title" tabindex="-1" data-contact-title>Get in touch</h1>
+                <p class="nm-contact__description" data-contact-description>Choose how you would like to reach us.</p>
+            </div>
+        </header>
 
-        @if ($contactErrorMessage !== '')
-            <p class="mb-4 rounded-md border border-danger-300 bg-danger-50 p-3 text-sm text-danger-700" role="alert">{{ $contactErrorMessage }}</p>
-        @endif
-
-        <form id="nm-contact-form" action="{{ simple_site('studio', 'service-inquiry') }}" method="post" class="grid gap-4">
-            @csrf
-            <input type="hidden" name="return_to" value="contact">
-            <label class="nm-contact-trap" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <label for="contact-name" class="grid gap-1.5 text-sm">Name
-                    <x-webkernel-platform::input.wrapper>
-                        <x-webkernel-platform::input id="contact-name" name="name" autocomplete="name" maxlength="120" required aria-label="Name"></x-webkernel-platform::input>
-                    </x-webkernel-platform::input.wrapper>
-                </label>
-                <label for="contact-email" class="grid gap-1.5 text-sm">Email
-                    <x-webkernel-platform::input.wrapper>
-                        <x-webkernel-platform::input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-label="Email"></x-webkernel-platform::input>
-                    </x-webkernel-platform::input.wrapper>
-                </label>
-                <label for="contact-company" class="grid gap-1.5 text-sm">Company <span class="text-secondary">Optional</span>
-                    <x-webkernel-platform::input.wrapper>
-                        <x-webkernel-platform::input id="contact-company" name="company" autocomplete="organization" maxlength="160" aria-label="Company"></x-webkernel-platform::input>
-                    </x-webkernel-platform::input.wrapper>
-                </label>
-                <label for="contact-phone" class="grid gap-1.5 text-sm">Phone <span class="text-secondary">Optional</span>
-                    <x-webkernel-platform::input.wrapper>
-                        <x-webkernel-platform::input id="contact-phone" name="phone" type="tel" autocomplete="tel" maxlength="80" aria-label="Phone"></x-webkernel-platform::input>
-                    </x-webkernel-platform::input.wrapper>
-                </label>
+        <div class="nm-contact__body">
+            <div data-contact-view="root" hidden>
+                <div class="nm-contact__list" data-contact-root-list></div>
             </div>
 
-            <label for="contact-message" class="grid gap-1.5 text-sm">How can we help?
-                <x-webkernel-platform::input.wrapper>
-                    <textarea id="contact-message" name="message" rows="5" minlength="12" maxlength="5000" required class="fi-input block w-full" aria-label="How can we help?"></textarea>
-                </x-webkernel-platform::input.wrapper>
-            </label>
-
-            <label class="flex items-start gap-2 text-sm">
-                <x-webkernel-platform::input.checkbox name="privacy_consent" value="1" required aria-label="I agree to the privacy notice"></x-webkernel-platform::input.checkbox>
-                <span>I agree that Numerimondes may use these details to respond. See the <a class="underline" href="{{ simple_site('studio', 'privacy') }}">privacy notice</a>.</span>
-            </label>
-
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-                <x-webkernel-platform::button type="submit" color="primary">Send to our team</x-webkernel-platform::button>
-                <x-webkernel-platform::button type="button" color="gray" outlined id="nm-contact-whatsapp">Continue on WhatsApp</x-webkernel-platform::button>
+            <div data-contact-view="directory" hidden>
+                <div class="nm-contact__search" data-contact-search-wrap hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    <input type="search" data-contact-search placeholder="Search people or countries" aria-label="Search contacts">
+                </div>
+                <div class="nm-contact__list" data-contact-directory-list></div>
+                <p class="nm-contact__empty" data-contact-empty hidden>No matching contacts. Try another search.</p>
             </div>
-        </form>
 
-        <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4 text-sm">
-            <span>Want to track your tickets?</span>
-            <a class="underline" href="{{ Crm::clientLoginUrl() }}" target="_blank" rel="noreferrer">Sign in</a>
-            <a class="underline" href="{{ Crm::clientRegistrationUrl() }}" target="_blank" rel="noreferrer">Create a client account</a>
+            <div data-contact-view="recipient" hidden>
+                <div class="nm-contact__identity">
+                    <span class="nm-contact__avatar" data-contact-recipient-icon aria-hidden="true"></span>
+                    <div class="nm-contact__identity-copy">
+                        <p class="nm-contact__identity-name" data-contact-recipient-name></p>
+                        <p class="nm-contact__identity-description" data-contact-recipient-description></p>
+                        <p class="nm-contact__identity-country" data-contact-recipient-country hidden></p>
+                    </div>
+                </div>
+                <div class="nm-contact__list" data-contact-recipient-list></div>
+                <div class="nm-contact__compose" data-contact-whatsapp-compose hidden>
+                    <label for="{{ $contactId }}-draft">Message <span>Optional</span></label>
+                    <x-webkernel-platform::input.wrapper>
+                        <textarea id="{{ $contactId }}-draft" data-contact-draft rows="3" maxlength="1000" class="fi-input block w-full" placeholder="Hello, I would like to get in touch."></textarea>
+                    </x-webkernel-platform::input.wrapper>
+                    <a class="nm-contact__primary nm-contact__primary--whatsapp" data-contact-whatsapp-link target="_blank" rel="noopener noreferrer">Continue on WhatsApp <span data-contact-external-icon></span></a>
+                    <p class="nm-contact__hint">Opens WhatsApp. You can review your message before sending it.</p>
+                </div>
+            </div>
+
+            <div data-contact-view="account" hidden>
+                <div class="nm-contact__list" data-contact-account-list>
+                    <a class="nm-contact__item" href="{{ Crm::clientLoginUrl() }}" target="_blank" rel="noopener noreferrer" data-contact-static-icon="login">
+                        <span class="nm-contact__icon" aria-hidden="true"></span><span class="nm-contact__item-copy"><strong>Sign in to your account</strong><small>Access your projects, requests and support tickets.</small></span><span class="nm-contact__end" data-contact-arrow="external" aria-hidden="true"></span>
+                    </a>
+                    <a class="nm-contact__item" href="{{ Crm::clientRegistrationUrl() }}" target="_blank" rel="noopener noreferrer" data-contact-static-icon="user-plus">
+                        <span class="nm-contact__icon" aria-hidden="true"></span><span class="nm-contact__item-copy"><strong>Create a client account</strong><small>Register to manage your requests.</small></span><span class="nm-contact__end" data-contact-arrow="external" aria-hidden="true"></span>
+                    </a>
+                    <button type="button" class="nm-contact__item" data-contact-open="account-help" data-contact-static-icon="support">
+                        <span class="nm-contact__icon" aria-hidden="true"></span><span class="nm-contact__item-copy"><strong>Get account assistance</strong><small>Ask for help with access or an existing account.</small></span><span class="nm-contact__end" data-contact-arrow="next" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div data-contact-view="message" @if ($contactSuccess) hidden @endif>
+                @if ($contactErrorMessage !== '')
+                    <p class="nm-contact__alert" role="alert">{{ $contactErrorMessage }}</p>
+                @endif
+                <noscript><h1>Contact Numerimondes</h1><p>Send a message to our team.</p></noscript>
+                <form action="{{ simple_site('studio', 'service-inquiry') }}" method="post" class="nm-contact__form" data-contact-form>
+                    @csrf
+                    <input type="hidden" name="return_to" value="contact">
+                    <label class="nm-contact__trap" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                    <div class="nm-contact__fields">
+                        <label for="{{ $contactId }}-name" class="nm-contact__field">Name
+                            <x-webkernel-platform::input.wrapper><x-webkernel-platform::input id="{{ $contactId }}-name" name="name" autocomplete="name" maxlength="120" required></x-webkernel-platform::input></x-webkernel-platform::input.wrapper>
+                        </label>
+                        <label for="{{ $contactId }}-email" class="nm-contact__field">Email
+                            <x-webkernel-platform::input.wrapper><x-webkernel-platform::input id="{{ $contactId }}-email" name="email" type="email" autocomplete="email" maxlength="254" required></x-webkernel-platform::input></x-webkernel-platform::input.wrapper>
+                        </label>
+                        <label for="{{ $contactId }}-company" class="nm-contact__field"><span>Company <small>Optional</small></span>
+                            <x-webkernel-platform::input.wrapper><x-webkernel-platform::input id="{{ $contactId }}-company" name="company" autocomplete="organization" maxlength="160"></x-webkernel-platform::input></x-webkernel-platform::input.wrapper>
+                        </label>
+                        <label for="{{ $contactId }}-phone" class="nm-contact__field"><span>Phone <small>Optional</small></span>
+                            <x-webkernel-platform::input.wrapper><x-webkernel-platform::input id="{{ $contactId }}-phone" name="phone" type="tel" autocomplete="tel" maxlength="80"></x-webkernel-platform::input></x-webkernel-platform::input.wrapper>
+                        </label>
+                    </div>
+                    <label for="{{ $contactId }}-message" class="nm-contact__field">How can we help?
+                        <x-webkernel-platform::input.wrapper><textarea id="{{ $contactId }}-message" name="message" rows="5" minlength="12" maxlength="5000" required class="fi-input block w-full" data-contact-message></textarea></x-webkernel-platform::input.wrapper>
+                    </label>
+                    <label class="nm-contact__consent">
+                        <x-webkernel-platform::input.checkbox name="privacy_consent" value="1" required aria-label="I agree to the privacy notice"></x-webkernel-platform::input.checkbox>
+                        <span>I agree that Numerimondes may use these details to respond. See the <a href="{{ simple_site('studio', 'privacy') }}">privacy notice</a>.</span>
+                    </label>
+                    <button type="submit" class="nm-contact__primary" data-contact-submit>Send message <span data-contact-submit-icon aria-hidden="true"></span></button>
+                    <p class="nm-contact__hint" role="status" data-contact-form-status hidden></p>
+                </form>
+                <noscript><p><a href="{{ Crm::clientLoginUrl() }}">Sign in</a> · <a href="{{ Crm::clientRegistrationUrl() }}">Create a client account</a>@if (isset($companyChannels['whatsapp'])) · <a href="{{ $companyChannels['whatsapp'] }}">WhatsApp</a>@endif</p></noscript>
+            </div>
+
+            <div data-contact-view="success" @if (!$contactSuccess) hidden @endif>
+                <div class="nm-contact__success" role="status">
+                    <span class="nm-contact__success-icon" data-contact-success-icon aria-hidden="true"></span>
+                    <h2>Message received</h2>
+                    <p>Thank you for getting in touch with Numerimondes.</p>
+                    <button type="button" class="nm-contact__primary" data-contact-open="root">Back to contact options</button>
+                </div>
+            </div>
         </div>
-    </x-webkernel-platform::section>
+        <footer class="nm-contact__footer" data-contact-footer hidden>
+            <button type="button" data-contact-open="root" class="nm-contact__text-button">All contact options</button>
+        </footer>
+    </section>
 </main>
 
 <style>
-.nm-contact-trap { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.nm-contact-section textarea { min-height:130px; resize:vertical; }
+.nm-contact-page { max-width: 820px; margin-inline: auto; padding: 9rem 16px 6rem; }
+.nm-contact { --nc-bg: #fff; --nc-fg: #18181b; --nc-muted: #71717a; --nc-border: #e4e4e7; --nc-hover: #f4f4f5; --nc-primary: #18181b; --nc-primary-fg: #fff; --nc-wa: #16803d; --nc-wa-hover: #116b32; --nc-error: #b91c1c; --nc-error-bg: #fef2f2; width: min(100%, 520px); margin-inline: auto; box-sizing: border-box; border: 1px solid var(--nc-border); border-radius: 12px; background: var(--nc-bg); color: var(--nc-fg); font: inherit; font-size: 14px; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+:is(.dark, [data-theme="dark"]) .nm-contact { --nc-bg: #18181b; --nc-fg: #fafafa; --nc-muted: #a1a1aa; --nc-border: #3f3f46; --nc-hover: #27272a; --nc-primary: #fafafa; --nc-primary-fg: #18181b; --nc-wa: #4ade80; --nc-wa-hover: #86efac; --nc-error: #fca5a5; --nc-error-bg: #3f1d1d; }
+.nm-contact *, .nm-contact *::before, .nm-contact *::after { box-sizing: border-box; }
+.nm-contact [hidden] { display: none !important; }
+.nm-contact :is(button, a, input, textarea):focus-visible { outline: 2px solid var(--nc-muted); outline-offset: 3px; }
+.nm-contact__header { display: flex; align-items: flex-start; gap: 12px; padding: 22px 22px 18px; border-bottom: 1px solid var(--nc-border); }
+.nm-contact__heading { flex: 1; min-width: 0; }
+.nm-contact__title { font: inherit; font-weight: 650; font-size: 20px; letter-spacing: -.035em; line-height: 1.25; margin: 0; outline: none; }
+.nm-contact__description { color: var(--nc-muted); font-size: 13px; line-height: 1.5; margin: 5px 0 0; }
+.nm-contact__back { display: grid; place-items: center; width: 34px; height: 34px; margin-top: -3px; flex: 0 0 34px; border: 1px solid var(--nc-border); border-radius: 7px; background: transparent; color: inherit; cursor: pointer; }
+.nm-contact__back:hover { background: var(--nc-hover); }
+.nm-contact__body { padding: 6px 12px; }
+.nm-contact__list { display: grid; }
+.nm-contact__item { display: flex; width: 100%; align-items: center; gap: 13px; padding: 13px 10px; background: transparent; border: 0; border-radius: 7px; color: inherit; text-align: left; text-decoration: none; cursor: pointer; font: inherit; line-height: 1.4; }
+.nm-contact__item + .nm-contact__item { border-top: 1px solid var(--nc-border); }
+.nm-contact__item:hover { background: var(--nc-hover); color: inherit; text-decoration: none; }
+.nm-contact__icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid var(--nc-border); border-radius: 8px; background: var(--nc-bg); }
+.nm-contact svg { width: 19px; height: 19px; display: block; flex-shrink: 0; }
+.nm-contact__icon--whatsapp { color: var(--nc-wa); }
+.nm-contact__item-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.nm-contact__item-copy strong { font-size: 14px; font-weight: 550; overflow-wrap: anywhere; }
+.nm-contact__item-copy small { font-size: 12px; color: var(--nc-muted); line-height: 1.45; overflow-wrap: anywhere; }
+.nm-contact__end { color: var(--nc-muted); display: grid; place-items: center; width: 20px; flex: 0 0 20px; }
+.nm-contact__end svg { width: 16px; height: 16px; }
+.nm-contact__group { color: var(--nc-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin: 0; padding: 15px 10px 5px; border-top: 1px solid var(--nc-border); }
+.nm-contact__group:first-child { border-top: 0; padding-top: 10px; }
+.nm-contact__search { display: flex; align-items: center; gap: 9px; margin: 10px 10px 6px; border: 1px solid var(--nc-border); border-radius: 7px; padding: 0 10px; color: var(--nc-muted); }
+.nm-contact__search input { color: var(--nc-fg); background: transparent; border: 0; width: 100%; min-width: 0; padding: 10px 0; font: inherit; }
+.nm-contact__search input:focus-visible { outline: none; }
+.nm-contact__search:focus-within { outline: 2px solid var(--nc-muted); outline-offset: 2px; }
+.nm-contact__empty { padding: 22px 10px; margin: 0; color: var(--nc-muted); text-align: center; font-size: 13px; }
+.nm-contact__identity { display: flex; gap: 13px; align-items: flex-start; padding: 16px 10px; border-bottom: 1px solid var(--nc-border); }
+.nm-contact__avatar { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border: 1px solid var(--nc-border); border-radius: 50%; background: var(--nc-hover); }
+.nm-contact__avatar svg { width: 22px; height: 22px; }
+.nm-contact__identity-copy { flex: 1; min-width: 0; }
+.nm-contact__identity-name { font-weight: 600; margin: 0 0 3px; font-size: 15px; }
+.nm-contact__identity-description, .nm-contact__identity-country { margin: 0; color: var(--nc-muted); font-size: 13px; line-height: 1.5; }
+.nm-contact__identity-country { margin-top: 4px; }
+.nm-contact__compose, .nm-contact__form { display: grid; gap: 14px; padding: 15px 10px 16px; }
+.nm-contact__compose label, .nm-contact__field { font-size: 13px; font-weight: 500; }
+.nm-contact__compose label span, .nm-contact__field small { color: var(--nc-muted); font-size: 11px; font-weight: 400; margin-left: 4px; }
+.nm-contact__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.nm-contact__field { display: grid; gap: 6px; min-width: 0; }
+.nm-contact textarea { min-height: 110px; resize: vertical; }
+.nm-contact__compose textarea { min-height: 76px; }
+.nm-contact__consent { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.5; color: var(--nc-muted); }
+.nm-contact__consent input { flex-shrink: 0; margin-top: 2px; }
+.nm-contact__consent a { color: inherit; text-decoration: underline; }
+.nm-contact__primary { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; width: 100%; border-radius: 7px; padding: 9px 14px; border: 1px solid transparent; background: var(--nc-primary); color: var(--nc-primary-fg); font: inherit; font-weight: 550; text-decoration: none; cursor: pointer; }
+.nm-contact__primary:hover { opacity: .9; color: var(--nc-primary-fg); text-decoration: none; }
+.nm-contact__primary:disabled { opacity: .55; cursor: wait; }
+.nm-contact__primary--whatsapp { background: #16803d; color: #fff; }
+.nm-contact__primary--whatsapp:hover { background: #116b32; color: #fff; opacity: 1; }
+.nm-contact__primary svg { width: 16px; height: 16px; }
+.nm-contact__hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--nc-muted); text-align: center; }
+.nm-contact__alert { margin: 10px 10px 0; padding: 10px 12px; border: 1px solid var(--nc-error); border-radius: 7px; background: var(--nc-error-bg); color: var(--nc-error); font-size: 13px; }
+.nm-contact__footer { padding: 11px 22px; border-top: 1px solid var(--nc-border); }
+.nm-contact__text-button { border: 0; padding: 3px 0; background: transparent; color: var(--nc-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.nm-contact__text-button:hover { color: var(--nc-fg); text-decoration: underline; }
+.nm-contact__success { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 28px 10px 20px; }
+.nm-contact__success-icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--nc-border); border-radius: 50%; background: var(--nc-hover); }
+.nm-contact__success h2 { font-size: 19px; font-weight: 600; margin: 0; }
+.nm-contact__success p { color: var(--nc-muted); margin: 0 0 10px; }
+.nm-contact__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 420px) { .nm-contact__fields { grid-template-columns: 1fr; } .nm-contact__header { padding-inline: 17px; } .nm-contact__body { padding-inline: 8px; } .nm-contact__footer { padding-inline: 17px; } }
 </style>
+
 <script>
 (() => {
-    const form = document.getElementById('nm-contact-form');
-    const button = document.getElementById('nm-contact-whatsapp');
-    if (!form || !button) return;
-
-    button.addEventListener('click', () => {
-        if (!form.reportValidity()) return;
-
-        const data = new FormData(form);
-        const message = [
-            'Hello Numerimondes, I would like to get in touch.',
-            `Name: ${data.get('name')}`,
-            `Email: ${data.get('email')}`,
-            data.get('company') ? `Company: ${data.get('company')}` : '',
-            data.get('phone') ? `Phone: ${data.get('phone')}` : '',
-            '',
-            String(data.get('message') || ''),
-        ].filter(Boolean).join('\n');
-
-        window.open(`https://wa.me/{{ $whatsappNumber }}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-    });
+    const icons = {
+        message: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 6 9 7 9-7"/>',
+        email: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 6 9 7 9-7"/>',
+        whatsapp: '<path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.8a8.5 8.5 0 1 1 16.2-4Z"/><path d="M9 7.5c-.5-.4-1.3.1-1.5.7-.8 2.3 3.7 7.2 6.3 7.4 1 .1 2.3-.8 2.3-1.7 0-.3-2.5-1.5-2.7-1.2l-.8 1c-1.4-.7-2.8-2-3.4-3.4l.8-.9c.2-.3-.7-1.8-1-1.9Z"/>',
+        linkedin: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"/>',
+        phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 2l-1.3 1.3a14 14 0 0 0 4.5 4.5l1.3-1.3a2 2 0 0 1 2-.6l2.8.5a2 2 0 0 1 2.7 2Z"/>',
+        telegram: '<path d="m22 3-7 18-4-8-8-4 19-6ZM22 3 11 13"/>',
+        teams: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M6 9h6M9 9v6m8-5h4v5a3 3 0 0 1-4 3M17 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>',
+        globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>',
+        company: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4M8 7h1m6 0h1M8 11h1m6 0h1"/>',
+        person: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+        account: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+        login: '<path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/>',
+        'user-plus': '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6m-3-3h6"/>',
+        support: '<path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14v3a2 2 0 0 0 2 2h2v-7H5a2 2 0 0 0-2 2Zm18 0v3a2 2 0 0 1-2 2h-2v-7h2a2 2 0 0 1 2 2ZM19 19a3 3 0 0 1-3 3h-4"/>',
+        next: '<path d="m9 18 6-6-6-6"/>',
+        external: '<path d="M13 5h6v6m0-6-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+        send: '<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        link: '<path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>',
+    };
+    const svg = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.link}</svg>`;
+    const element = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+    };
+    const init = component => {
+        if (component.dataset.contactReady) return;
+        const $ = selector => component.querySelector(selector);
+        const config = JSON.parse($('[data-contact-config]').textContent);
+        const channels = config.channels;
+        const recipients = config.recipients;
+        const header = $('[data-contact-header]');
+        const title = $('[data-contact-title]');
+        const description = $('[data-contact-description]');
+        const back = $('[data-contact-back]');
+        const footer = $('[data-contact-footer]');
+        const search = $('[data-contact-search]');
+        const form = $('[data-contact-form]');
+        const submit = $('[data-contact-submit]');
+        const status = $('[data-contact-form-status]');
+        const draft = $('[data-contact-draft]');
+        const waLink = $('[data-contact-whatsapp-link]');
+        const history = [];
+        const root = { view: 'root' };
+        let state = root;
+        let submitting = false;
+        const personIcon = person => person.kind === 'company' ? 'company' : 'person';
+        const isWeb = url => /^https:\/\//i.test(url);
+        const row = ({ icon, label, detail, onClick, href, accent }) => {
+            const node = element(href ? 'a' : 'button', 'nm-contact__item');
+            if (href) {
+                node.href = href;
+                if (isWeb(href)) { node.target = '_blank'; node.rel = 'noopener noreferrer'; }
+            } else {
+                node.type = 'button';
+                node.addEventListener('click', onClick);
+            }
+            const glyph = element('span', 'nm-contact__icon' + (accent ? ' nm-contact__icon--whatsapp' : ''));
+            glyph.innerHTML = svg(icon);
+            const copy = element('span', 'nm-contact__item-copy');
+            copy.append(element('strong', '', label));
+            if (detail) copy.append(element('small', '', detail));
+            const arrow = element('span', 'nm-contact__end');
+            arrow.innerHTML = svg(href ? 'external' : 'next');
+            node.append(glyph, copy, arrow);
+            return node;
+        };
+        const group = label => element('p', 'nm-contact__group', label);
+        const go = next => {
+            if (submitting) return;
+            history.push(state);
+            state = next;
+            render(true);
+        };
+        const reset = () => {
+            if (submitting) return;
+            history.length = 0;
+            state = root;
+            render(true);
+        };
+        const renderRoot = () => {
+            const list = $('[data-contact-root-list]');
+            list.replaceChildren();
+            list.append(row({icon:'message', label:'Send a message', detail:'Write to our team using the contact form.', onClick:() => go({view:'message'})}));
+            for (const [key, channel] of Object.entries(channels)) {
+                list.append(row({icon:key, label:channel.label, detail:channel.description, accent:key === 'whatsapp', onClick:() => go({view:'directory', channel:key})}));
+            }
+            if (recipients.some(person => person.country)) {
+                list.append(row({icon:'globe', label:'Find a local contact', detail:'Browse our contacts by country or region.', onClick:() => go({view:'directory', regional:true})}));
+            }
+            list.append(group('Existing clients'));
+            list.append(row({icon:'account', label:'Account management', detail:'Access your account or request assistance.', onClick:() => go({view:'account'})}));
+        };
+        const directoryPeople = () => recipients.filter(person =>
+            (!state.channel || person.channels[state.channel]) && (!state.regional || person.country));
+        const renderDirectory = () => {
+            const list = $('[data-contact-directory-list]');
+            const all = directoryPeople();
+            const query = search.value.trim().toLocaleLowerCase();
+            const matches = all.filter(person => [person.label, person.description, person.country?.label, person.country?.code].filter(Boolean).join(' ').toLocaleLowerCase().includes(query));
+            list.replaceChildren();
+            $('[data-contact-empty]').hidden = matches.length !== 0;
+            const appendPerson = person => list.append(row({icon:personIcon(person), label:person.label, detail:person.description,
+                onClick:() => go({view:'recipient', id:person.id, channel:state.channel})}));
+            if (!state.regional) {
+                const general = matches.filter(person => !person.country);
+                if (general.length) { list.append(group('People and organisation')); general.forEach(appendPerson); }
+            }
+            const countries = new Map();
+            for (const person of matches.filter(person => person.country)) {
+                const label = person.country.label;
+                if (!countries.has(label)) countries.set(label, []);
+                countries.get(label).push(person);
+            }
+            [...countries.keys()].sort((a,b) => a.localeCompare(b)).forEach(label => {
+                list.append(group(label));
+                countries.get(label).forEach(appendPerson);
+            });
+            $('[data-contact-search-wrap]').hidden = !(state.regional || all.length > 5);
+        };
+        const updateWhatsAppLink = () => {
+            const person = recipients.find(person => person.id === state.id);
+            if (!person?.channels.whatsapp) return;
+            const url = new URL(person.channels.whatsapp);
+            const text = draft.value.trim();
+            if (text) url.searchParams.set('text', text);
+            waLink.href = url.href;
+        };
+        const renderRecipient = () => {
+            const person = recipients.find(person => person.id === state.id);
+            const list = $('[data-contact-recipient-list]');
+            list.replaceChildren();
+            $('[data-contact-recipient-icon]').innerHTML = svg(personIcon(person));
+            $('[data-contact-recipient-name]').textContent = person.label;
+            $('[data-contact-recipient-description]').textContent = person.description;
+            const country = $('[data-contact-recipient-country]');
+            country.hidden = !person.country;
+            country.textContent = person.country?.label || '';
+            const compose = $('[data-contact-whatsapp-compose]');
+            compose.hidden = state.channel !== 'whatsapp';
+            if (state.channel === 'whatsapp') {
+                if (draft.dataset.recipient !== person.id) { draft.value = ''; draft.dataset.recipient = person.id; }
+                updateWhatsAppLink();
+            } else {
+                const available = state.channel ? [state.channel] : Object.keys(person.channels);
+                for (const key of available) {
+                    const channel = channels[key];
+                    if (key === 'whatsapp') {
+                        list.append(row({icon:key, label:channel.label, detail:channel.description, accent:true,
+                            onClick:() => go({view:'recipient', id:person.id, channel:key})}));
+                    } else {
+                        const address = key === 'phone' ? person.channels[key].slice(4) : key === 'email' ? person.channels[key].slice(7) : channel.description;
+                        list.append(row({icon:key, label:channel.action, detail:address, href:person.channels[key]}));
+                    }
+                }
+            }
+            list.hidden = !list.childElementCount;
+        };
+        const render = (focus = false) => {
+            const names = {
+                root: ['Get in touch', 'Choose how you would like to reach us.'],
+                directory: [state.channel ? channels[state.channel].label : 'Local contacts', 'Choose the person or team you would like to reach.'],
+                recipient: [state.channel ? channels[state.channel].label : 'Contact details', 'Choose how to continue the conversation.'],
+                account: ['Account management', 'Access your account or get help from our team.'],
+                message: [state.accountHelp ? 'Account assistance' : 'Send a message', 'Your message will be sent to the Numerimondes team.'],
+                success: ['Get in touch', 'Your message has been received.'],
+            };
+            const [heading, subtitle] = names[state.view];
+            title.textContent = heading;
+            description.textContent = subtitle;
+            for (const view of component.querySelectorAll('[data-contact-view]')) view.hidden = view.dataset.contactView !== state.view;
+            back.hidden = history.length === 0;
+            footer.hidden = state.view === 'root' || state.view === 'success';
+            if (state.view === 'directory') {
+                if (search.dataset.scope !== (state.channel || 'regional')) { search.value = ''; search.dataset.scope = state.channel || 'regional'; }
+                renderDirectory();
+            }
+            if (state.view === 'recipient') renderRecipient();
+            if (state.view === 'message' && state.accountHelp && !form.elements.message.value.trim()) {
+                form.elements.message.placeholder = 'Describe the problem with your account. Do not include your password.';
+            } else { form.elements.message.placeholder = ''; }
+            if (focus) title.focus({preventScroll:true});
+        };
+        for (const node of component.querySelectorAll('[data-contact-static-icon]')) node.querySelector('.nm-contact__icon').innerHTML = svg(node.dataset.contactStaticIcon);
+        for (const node of component.querySelectorAll('[data-contact-arrow]')) node.innerHTML = svg(node.dataset.contactArrow);
+        $('[data-contact-submit-icon]').innerHTML = svg('send');
+        $('[data-contact-external-icon]').innerHTML = svg('external');
+        $('[data-contact-success-icon]').innerHTML = svg('check');
+        back.addEventListener('click', () => {
+            if (!history.length || submitting) return;
+            state = history.pop();
+            render(true);
+        });
+        for (const node of component.querySelectorAll('[data-contact-open]')) node.addEventListener('click', () => {
+            if (node.dataset.contactOpen === 'root') reset();
+            if (node.dataset.contactOpen === 'account-help') go({view:'message', accountHelp:true});
+        });
+        search.addEventListener('input', renderDirectory);
+        draft.addEventListener('input', updateWhatsAppLink);
+        form.addEventListener('submit', event => {
+            if (submitting) { event.preventDefault(); return; }
+            submitting = true;
+            submit.disabled = true;
+            back.disabled = true;
+            submit.textContent = 'Sending…';
+            status.textContent = 'Sending your message.';
+            status.hidden = false;
+            form.setAttribute('aria-busy', 'true');
+        });
+        window.addEventListener('pageshow', event => {
+            if (!event.persisted) return;
+            submitting = false;
+            submit.disabled = false;
+            back.disabled = false;
+            submit.replaceChildren(document.createTextNode('Send message '));
+            const icon = element('span'); icon.innerHTML = svg('send'); submit.append(icon);
+            status.hidden = true;
+            form.removeAttribute('aria-busy');
+        });
+        renderRoot();
+        if (config.initial !== 'root') { history.push(root); state = {view:config.initial}; }
+        header.hidden = false;
+        render();
+        component.dataset.contactReady = 'true';
+    };
+    document.querySelectorAll('[data-nm-contact]').forEach(init);
 })();
 </script>
 </x-studio::page>
