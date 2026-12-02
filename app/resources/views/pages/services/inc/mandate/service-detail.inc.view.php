@@ -181,15 +181,17 @@ use App\Studio\Presentation\ImagenPreloads;
             </div>
         </header>
 
-        <figure class="nm-service-detail-image bleed-page">
-            <img
-                src="{{ $imageSource }}"
-                alt="{{ $service['image_alt'] ?? __t($service['name'] ?? '') }}"
-                width="{{ $imageDimensions[0] }}"
-                height="{{ $imageDimensions[1] }}"
-                fetchpriority="high"
-            >
-        </figure>
+        @if ($imageSource !== '')
+            <figure class="nm-service-detail-image bleed-page">
+                <img
+                    src="{{ $imageSource }}"
+                    alt="{{ $service['image_alt'] ?? __t($service['name'] ?? '') }}"
+                    width="{{ $imageDimensions[0] }}"
+                    height="{{ $imageDimensions[1] }}"
+                    fetchpriority="high"
+                >
+            </figure>
+        @endif
 
         <div class="nm-service-detail-sections">
             @foreach ($service['sections'] as $section)

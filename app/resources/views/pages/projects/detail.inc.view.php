@@ -65,12 +65,6 @@ use App\Studio\Presentation\ImagenPreloads;
 .nm-project-detail-cover { margin: 0; }
 .nm-project-detail-cover img { display: block; width: 100%; height: auto; max-height: 72vh; object-fit: cover; }
 
-.nm-project-detail-cover figcaption {
-  padding: 10px 50px 0;
-  color: var(--nm-muted);
-  font: 400 10px/1.4 var(--nm-body);
-}
-
 .nm-project-detail-sections { width: min(100%, 1200px); margin: 0 auto; padding: 40px 0 0; }
 
 .nm-project-detail-section {
@@ -209,8 +203,9 @@ use App\Studio\Presentation\ImagenPreloads;
                 height="{{ $coverDimensions[1] }}"
                 fetchpriority="high"
             >
-            <figcaption>{{ $project['visual_note'] }}</figcaption>
         </figure>
+        <figcaption style="  padding: 20px 0px 0;
+        color: var(--nm-muted);  font: 400 10px/1.4 var(--nm-body);">{{ $project['visual_note'] }}</figcaption>
 
         <div class="nm-project-detail-sections">
             @foreach ($project['sections'] as $section)
