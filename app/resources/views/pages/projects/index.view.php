@@ -81,37 +81,11 @@
             z-index: 2;
             width: 100%;
             max-width: 550px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
             transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .nm-project-link:hover .nm-project-info,
         .nm-project-link:focus-visible .nm-project-info {
             transform: translateY(-4px);
-        }
-        .nm-project-info > div:first-child {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-        }
-        .nm-project-name {
-            margin: 0;
-            font: 400 15px/1.25 var(--nm-title);
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-        }
-        .nm-project-description {
-            max-width: 44ch;
-            margin: 0;
-            font: 400 16px/1.45 var(--nm-body);
-            letter-spacing: 0.015em;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
         }
         @media (max-width: 1100px) {
             .nm-projects--grid {
@@ -133,18 +107,6 @@
             }
             .nm-project-link {
                 padding: 22px;
-            }
-            .nm-project-info > div:first-child {
-                gap: 8px;
-            }
-            .nm-project-name {
-                font-size: 13px;
-                letter-spacing: 0.18em;
-            }
-            .nm-project-description {
-                font-size: 15px;
-                line-height: 1.42;
-                -webkit-line-clamp: 4;
             }
             .nm-project-tags {
                 gap: 7px;
@@ -191,12 +153,10 @@
                         <x-webkernel-platform::badge color="gray" size="sm">{{ $project['category'] }}</x-webkernel-platform::badge>
                     </div>
                     <div class="nm-project-info">
-                        <div>
-                          <x-webkernel-platform::section>
-                            <h2 class="nm-project-ame">{{ $project['name'] }}</h2>
-                            <p class="nm-projet-description">{{ $project['card_description'] }}</p>
-                          </x-webkernel-platform::section>
-                        </div>
+                        <x-webkernel-platform::section
+                            :heading="$project['name']"
+                            :description="$project['card_description']"
+                        />
                     </div>
                 </a>
             </article>
