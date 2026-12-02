@@ -1,7 +1,7 @@
 @php
 use Numerimondes\Offerings\Content\ProjectCatalog;
 use App\Studio\Http\ServiceInquiryController;
-use App\Studio\Integration\Perfex\PerfexAccountSession;
+use App\Studio\Integration\Crm\Crm;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
 use Webkernel\Session\Session;
     $serviceCatalog = OfferingCatalog::all();
@@ -93,8 +93,11 @@ use Webkernel\Session\Session;
         default => '',
     };
     $recruitmentSelected = count(array_filter($selectedServices, static fn (array $offer): bool => is_numeric($offer['prices'][0]['percentage'] ?? null))) > 0;
-    $crmConfig = is_array($studioConfig['crm'] ?? null) ? $studioConfig['crm'] : [];
-    $accountStatus = PerfexAccountSession::current();
+    $crmClientSpaceUrl = Crm::clientLoginUrl();
+    $crmClientRegistrationUrl = Crm::clientRegistrationUrl();
+    $crmClientRequestUrl = Crm::clientTicketsUrl();
+    $crmStaffLoginUrl = Crm::staffLoginUrl();
+    $accountStatus = Crm::currentAccount();
     $isClientConnected = $accountStatus['client_id'] > 0;
     $isStaffConnected = $accountStatus['staff_id'] > 0;
     $whatsappNumber = preg_replace('/\D+/', '', (string) ($studioConfig['contact']['phone']['display'] ?? ''));
@@ -232,13 +235,13 @@ use Webkernel\Session\Session;
             @endif
             <div class="nm-service-inquiry-contact-actions">
                 @if ($isClientConnected)
-                    <a href="{{ $crmConfig['client_request'] ?? $crmConfig['client_space'] ?? '#' }}" target="_blank" rel="noreferrer">Open client request <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
-                    <a href="{{ $crmConfig['client_space'] ?? '#' }}" target="_blank" rel="noreferrer">Client space</a>
+                    <a href="{{ $crmClientRequestUrl }}" target="_blank" rel="noreferrer">Open client request <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
+                    <a href="{{ $crmClientSpaceUrl }}" target="_blank" rel="noreferrer">Client space</a>
                 @elseif ($isStaffConnected)
-                    <a href="{{ $crmConfig['staff_login'] ?? '#' }}" target="_blank" rel="noreferrer">Open CRM administration <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
+                    <a href="{{ $crmStaffLoginUrl }}" target="_blank" rel="noreferrer">Open CRM administration <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
                 @else
-                    <a href="{{ $crmConfig['client_registration'] ?? '#' }}" target="_blank" rel="noreferrer">Create your client account <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
-                    <a href="{{ $crmConfig['client_space'] ?? '#' }}" target="_blank" rel="noreferrer">Sign in</a>
+                    <a href="{{ $crmClientRegistrationUrl }}" target="_blank" rel="noreferrer">Create your client account <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
+                    <a href="{{ $crmClientSpaceUrl }}" target="_blank" rel="noreferrer">Sign in</a>
                 @endif
                 <a href="{{ $whatsappHref }}" target="_blank" rel="noreferrer">Continue on WhatsApp <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" class="nm-icon-arrow" aria-hidden="true" /></a>
             </div>

@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 return [
-    'path_to_perfex' => base_path('account'),
+    'real_path_crm' => __DIR__.'/../account/',
     'company' => [
         'name' => 'Numerimondes SARL AU',
         'location' => 'Casablanca, Morocco',
@@ -69,16 +69,6 @@ return [
             'href' => 'tel:+212620990692',
         ],
         'whatsapp' => 'https://wa.me/212620990692?text=Hello%20Numerimondes%2C%20I%27d%20like%20to%20get%20in%20touch.',
-    ],
-    'crm' => [
-        'client_space' => '/account/connect/authentication/login',
-        'client_registration' => '/account/connect/authentication/register',
-        'client_request' => '/account/connect/clients/open_ticket',
-        'staff_login' => '/account/connect/admin/authentication',
-    ],
-    'perfex' => [
-        'lead_hook_url' => getenv('PERFEX_CONNECT_LEAD_HOOK_URL') ?: '',
-        'lead_hook_token' => getenv('PERFEX_CONNECT_LEAD_HOOK_TOKEN') ?: '',
     ],
     'social' => [
         'LinkedIn' => 'https://www.linkedin.com/in/elmoumenyassine/',

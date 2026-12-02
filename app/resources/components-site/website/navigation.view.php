@@ -10,6 +10,7 @@
 ])
 @php
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
+use App\Studio\Integration\Crm\Crm;
 
   	$default_currency = is_string($currency_config['default'] ?? null) ? $currency_config['default'] : 'MAD';
     $ordered_currency_options = CurrencyRates::strongestFirst($currency_options, $default_currency);
@@ -30,9 +31,9 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
     foreach (($studio_config['social'] ?? []) as $network => $url) {
         $nav_items['footer'][] = ['key' => 'social', 'href' => $url, 'label' => $network, 'external' => true];
     }
-    $nav_items['footer'][] = ['key' => 'client-space', 'href' => $studio_config['crm']['client_space'], 'label' => 'Client space', 'external' => true];
-    $nav_items['footer'][] = ['key' => 'client-registration', 'href' => $studio_config['crm']['client_registration'], 'label' => 'Create account', 'external' => true];
-    $nav_items['footer'][] = ['key' => 'staff-login', 'href' => $studio_config['crm']['staff_login'], 'label' => 'Staff login', 'external' => true];
+    $nav_items['footer'][] = ['key' => 'client-space', 'href' => Crm::clientLoginUrl(), 'label' => 'Client space', 'external' => true];
+    $nav_items['footer'][] = ['key' => 'client-registration', 'href' => Crm::clientRegistrationUrl(), 'label' => 'Create account', 'external' => true];
+    $nav_items['footer'][] = ['key' => 'staff-login', 'href' => Crm::staffLoginUrl(), 'label' => 'Staff login', 'external' => true];
     $nav_items['footer'][] = ['key' => 'phone', 'href' => $studio_config['contact']['phone']['href'], 'label' => $studio_config['contact']['phone']['display'], 'class' => 'nm-footer-email'];
     $nav_items['footer'][] = ['key' => 'privacy', 'href' => $nav_base.'/privacy', 'label' => 'Privacy policy', 'class' => 'nm-footer-privacy'];
     $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/pricing-policy', 'label' => 'Pricing and engagement', 'class' => 'nm-footer-privacy'];

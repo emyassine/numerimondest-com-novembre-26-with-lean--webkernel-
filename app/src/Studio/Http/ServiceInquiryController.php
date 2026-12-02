@@ -4,8 +4,7 @@ namespace App\Studio\Http;
 
 use App\Studio\Analytics\MarketFitAnalytics;
 use Numerimondes\Offerings\Content\ProjectCatalog;
-use App\Studio\Integration\Perfex\PerfexAccountSession;
-use App\Studio\Integration\Perfex\PerfexLeadGateway;
+use App\Studio\Integration\Crm\Crm;
 use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use App\Studio\Shortlist\ServiceShortlist;
 use DateTimeImmutable;
@@ -255,7 +254,7 @@ final class ServiceInquiryController
         ];
 
         $leadCreated = $leadCreator === null
-            ? PerfexLeadGateway::create($lead)
+            ? Crm::createLead($lead)
             : (bool) $leadCreator($lead);
         if (! $leadCreated) {
             return self::returnToForm('delivery', $returnPath);
