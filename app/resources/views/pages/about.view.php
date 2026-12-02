@@ -100,8 +100,8 @@
     </style>
     <main class="nm-page nm-about-page">
         <section class="nm-about-intro bleed-page" data-srs-header-tone="light">
-            <x-studio::imagen :images="[$about['team'][0]['images'][0]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
-                <h1>Independent thinking.<br>Practical work.</h1>
+            <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
+                <h1>Business insight.<br>Technology. Specialist teams.</h1>
                 <p class="bigger">{{ $about['intro'] }}</p>
             </x-studio::imagen>
         </section>
