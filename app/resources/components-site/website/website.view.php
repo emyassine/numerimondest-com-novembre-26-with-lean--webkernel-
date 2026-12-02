@@ -140,9 +140,6 @@
           if ($loadWebkernelPlatformTheme) {
               $stylesheets[] = GetAsset::url('numerimondes/website', 'app/resources/assets/webkernel/platform/theme.css');
           }
-          if ($isServicesIndex) {
-              $stylesheets[] = GetAsset::url('numerimondes/website', 'app/resources/css/pages/services.css');
-          }
           $stylesheets = array_values(array_unique($stylesheets));
       @endphp
       @foreach ($stylesheets as $stylesheet)
