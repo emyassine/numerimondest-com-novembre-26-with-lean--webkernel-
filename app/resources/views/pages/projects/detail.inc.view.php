@@ -133,6 +133,22 @@ use App\Studio\Presentation\ImagenPreloads;
 .nm-project-detail-cta a:hover { color: var(--nm-paper); background: var(--nm-ink); }
 .nm-project-detail-cta-button:hover { color: var(--nm-paper); background: var(--nm-ink); }
 
+.nm-projects { padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:12px; }
+.nm-project { position:relative; min-width:0; height:70vh; min-height:480px; }
+.nm-project::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(0,0,0,.48),transparent 58%); pointer-events:none; }
+.nm-project-link { position:relative; width:100%; height:100%; padding:35px; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; color:#fffcf3; text-decoration:none; }
+.nm-project-image { position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover; background:#ded9d1; transition:transform .5s ease; }
+.nm-project-link:hover .nm-project-image { transform:scale(1.015); }
+.nm-project-info { position:relative; z-index:1; width:min(100%,550px); display:flex; flex-direction:column; align-items:flex-start; gap:30px; }
+.nm-project-info > div:first-child { display:flex; flex-direction:column; gap:30px; }
+.nm-project-name { margin:0; font:400 16px/1.19 var(--nm-title); letter-spacing:.19em; text-transform:uppercase; }
+.nm-project-description { max-width:550px; margin:0; font:400 18px/1.22 var(--nm-body); letter-spacing:.02em; }
+.nm-project-tags { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; }
+.nm-project-tags span { min-height:28px; padding:8px 10px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; color:#fffcf3; background:rgba(145,142,133,.5); font:400 10px/1.2 var(--nm-body); letter-spacing:.12em; text-transform:uppercase; }
+.nm-projects--related { padding:0; }
+.nm-next-project { padding:80px 0 0; }
+.nm-next-project > h2 { margin:0; padding:0 50px 30px; font:400 16px/1.19 var(--nm-title); letter-spacing:.19em; text-transform:uppercase; }
+
 @media (max-width: 700px) {
   .nm-project-detail-intro { padding: 110px 0 45px; grid-template-columns: 1fr; gap: 32px; }
   .nm-project-detail-logo { max-width: 180px; max-height: 90px; }
@@ -145,7 +161,17 @@ use App\Studio\Presentation\ImagenPreloads;
   .nm-project-detail-section h2, .nm-project-detail-cta h2 { font-size: 12px; }
   .nm-project-detail-copy p, .nm-project-detail-copy li { font-size: 15px; }
   .nm-project-detail-cta { padding: 45px 0 0; align-items: flex-start; flex-direction: column; gap: 20px; }
+  .nm-project { height:78vh; min-height:480px; }
+  .nm-project-link { padding:25px 20px; }
+  .nm-project-info { gap:25px; }
+  .nm-project-name { font-size:12px; }
+  .nm-project-description { font-size:15px; }
+  .nm-project-tags { gap:7px; }
+  .nm-project-tags span { min-height:25px; padding:7px 9px; font-size:8px; }
+  .nm-next-project { padding-top:55px; }
+  .nm-next-project > h2 { padding:0 20px 24px; font-size:12px; }
 }
+@media (prefers-reduced-motion:reduce) { .nm-project-image { transition:none; } }
 </style>
 @endonce
 
@@ -214,7 +240,12 @@ use App\Studio\Presentation\ImagenPreloads;
 
         <section class="nm-project-detail-cta">
             <h2>Explore this with Numerimondes</h2>
-            @include('studio::pages.services.inc.inquiry.inquiry-request-form.inc', ['services' => is_string($project['call_to_action']['service_slug'] ?? null) ? [$project['call_to_action']['service_slug']] : [], 'projects' => [$project['slug']], 'class' => 'nm-project-detail-cta-button', 'label' => $project['call_to_action']['label']])
+            <form class="nm-inquiry-request-form" action="{{ simple_site('studio', 'service-inquiry/select') }}" method="post">
+                @csrf
+                @if (is_string($project['call_to_action']['service_slug'] ?? null))<input type="hidden" name="services[]" value="{{ $project['call_to_action']['service_slug'] }}">@endif
+                <input type="hidden" name="projects[]" value="{{ $project['slug'] }}">
+                <button type="submit" class="nm-project-detail-cta-button">{{ $project['call_to_action']['label'] }}</button>
+            </form>
         </section>
 
         @php
@@ -231,14 +262,19 @@ use App\Studio\Presentation\ImagenPreloads;
             <section class="nm-next-project" aria-labelledby="nm-related-projects-title">
                 <h2 id="nm-related-projects-title">Other projects</h2>
 
-                @include('studio::pages.projects.inc.showcase-list.inc', [
-                    'cards' => $relatedProjects,
-                    'card_type' => 'project',
-                    'variant' => 'grid',
-                    'modifier' => 'nm-projects--related',
-                    'label' => 'Other projects',
-                    'heading_level' => 3,
-                ])
+                <div class="nm-projects nm-projects--related" aria-label="Other projects">
+                    @foreach ($relatedProjects as $relatedProject)
+                        <article class="nm-project project--{{ $relatedProject['slug'] }}">
+                            <a class="nm-project-link" href="{{ simple_site('studio', (($relatedProject['kind'] ?? 'initiative') === 'service' ? 'services/' : 'projects/').$relatedProject['slug']) }}">
+                                <img class="nm-project-image" src="{{ simple_site('studio', $relatedProject['card_image']) }}" alt="{{ $relatedProject['card_image_alt'] ?? $relatedProject['name'] }}" loading="lazy">
+                                <div class="nm-project-info">
+                                    <div><h3 class="nm-project-name">{{ $relatedProject['name'] }}</h3><p class="nm-project-description">{{ $relatedProject['card_description'] }}</p></div>
+                                    <div class="nm-project-tags" aria-label="Project status and category"><span>{{ $relatedProject['status'] }}</span><span>{{ $relatedProject['category'] }}</span></div>
+                                </div>
+                            </a>
+                        </article>
+                    @endforeach
+                </div>
             </section>
         @endif
     </main>

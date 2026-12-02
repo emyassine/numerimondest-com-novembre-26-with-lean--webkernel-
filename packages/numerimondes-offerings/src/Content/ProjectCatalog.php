@@ -15,7 +15,7 @@ final class ProjectCatalog
         if (is_array($projects)) return $projects;
         $revision = OfferingCatalog::snapshot('published');
         $projects = $revision['catalogue']['projects'] ?? null;
-        if (!is_array($projects)) throw new RuntimeException('The published catalogue has no project content.');
+        if (!is_array($projects)) return [];
         foreach ($projects as $slug => $project) {
             if (!is_string($slug) || !is_array($project) || ($project['slug'] ?? null) !== $slug) {
                 throw new RuntimeException('The published catalogue contains invalid project content.');
