@@ -102,6 +102,9 @@ final class ServiceInquiryController
     public static function submit(Request $request, ?callable $leadCreator = null): RedirectResponse
     {
         $values = $request->all();
+        $returnPath = self::stringValue($values['return_to'] ?? null) === 'contact'
+            ? 'contact'
+            : 'services/inquiry';
         $catalog = OfferingCatalog::all();
         $selectedSlugs = self::selectedSlugs();
         $selectedServices = array_map(static fn (string $slug): array => $catalog[$slug], $selectedSlugs);
@@ -182,7 +185,7 @@ final class ServiceInquiryController
             && $quantitiesValid;
 
         if (! $valid) {
-            return self::returnToForm('invalid');
+            return self::returnToForm('invalid', $returnPath);
         }
 
         $leadMessage = [
@@ -204,7 +207,7 @@ final class ServiceInquiryController
                 $leadMessage[] = 'Pricing revision: '.$quote->pricingRevision;
             } catch (Throwable $error) {
                 error_log('Service enquiry quote snapshot failed: '.$error->getMessage());
-                return self::returnToForm('pricing');
+                return self::returnToForm('pricing', $returnPath);
             }
         }
         if ($selectedServices === [] && $selectedProjects === []) {
@@ -255,7 +258,7 @@ final class ServiceInquiryController
             ? PerfexLeadGateway::create($lead)
             : (bool) $leadCreator($lead);
         if (! $leadCreated) {
-            return self::returnToForm('delivery');
+            return self::returnToForm('delivery', $returnPath);
         }
 
         MarketFitAnalytics::recordEvent('enquiry_submit');
@@ -270,11 +273,11 @@ final class ServiceInquiryController
         );
     }
 
-    private static function returnToForm(string $error): RedirectResponse
+    private static function returnToForm(string $error, string $returnPath = 'services/inquiry'): RedirectResponse
     {
         Session::flash(self::ERROR_SESSION_KEY, $error);
 
-        return new RedirectResponse(simple_site('studio', 'services/inquiry'), 303);
+        return new RedirectResponse(simple_site('studio', $returnPath), 303);
     }
 
     /** @param list<array<string,mixed>> $selectedServices */

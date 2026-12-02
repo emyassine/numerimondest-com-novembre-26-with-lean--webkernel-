@@ -69,16 +69,12 @@ return [
             'href' => 'tel:+212620990692',
         ],
         'whatsapp' => 'https://wa.me/212620990692?text=Hello%20Numerimondes%2C%20I%27d%20like%20to%20get%20in%20touch.',
-        'form' => [
-            'embed' => 'https://numerimondes.com/account/connect/forms/ticket?styled=1&language=english&col=col-md-8+col-md-offset-2',
-            'direct' => 'https://numerimondes.com/account/connect/forms/ticket?styled=1',
-        ],
     ],
     'crm' => [
-        'client_space' => 'https://numerimondes.com/account/connect/authentication/login',
-        'client_registration' => 'https://numerimondes.com/account/connect/authentication/register',
-        'client_request' => 'https://numerimondes.com/account/connect/clients/open_ticket',
-        'staff_login' => 'https://numerimondes.com/account/connect/admin/authentication',
+        'client_space' => '/account/connect/authentication/login',
+        'client_registration' => '/account/connect/authentication/register',
+        'client_request' => '/account/connect/clients/open_ticket',
+        'staff_login' => '/account/connect/admin/authentication',
     ],
     'perfex' => [
         'lead_hook_url' => getenv('PERFEX_CONNECT_LEAD_HOOK_URL') ?: '',
