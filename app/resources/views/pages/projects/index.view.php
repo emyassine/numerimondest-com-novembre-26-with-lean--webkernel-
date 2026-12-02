@@ -87,6 +87,24 @@
         .nm-project-link:focus-visible .nm-project-info {
             transform: translateY(-4px);
         }
+        .nm-project-info .fi-section-header-heading,
+        .nm-project-info .fi-section-header-description {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+        }
+        .nm-project-info .fi-section-header-heading {
+            -webkit-line-clamp: 1;
+        }
+        .nm-project-info .fi-section-header-description {
+            -webkit-line-clamp: 2;
+        }
+        .nm-project-link:is(:hover, :focus-visible) .nm-project-info .fi-section-header-heading,
+        .nm-project-link:is(:hover, :focus-visible) .nm-project-info .fi-section-header-description {
+            display: block;
+            overflow: visible;
+            -webkit-line-clamp: unset;
+        }
         @media (max-width: 1100px) {
             .nm-projects--grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
