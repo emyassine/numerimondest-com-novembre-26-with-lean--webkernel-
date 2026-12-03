@@ -52,76 +52,76 @@
         }
     }
 @endphp
-
-<style>
-.nm-legal-document { width:100%; margin:0; padding:0 0 100px; }
-.nm-legal-document .nm-hero { gap:0; padding-block:clamp(7rem,13vh,9rem) 2.5rem; }
-.nm-legal-document .nm-hero__header { gap:1rem; }
-.nm-legal-document .nm-hero__copy { gap:.65rem; }
-.studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:none; }
-.nm-legal-mobile-toolbar { display:none; }
-.nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); grid-template-rows:auto auto; gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
-.nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:5.5rem; grid-row:2; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
-.nm-legal-document__sidebar { grid-column:1; }
-.nm-legal-document__hero { grid-column:2; grid-row:1; min-width:0; }
-.nm-legal-document__article { grid-column:2; grid-row:2; min-width:0; max-width:58rem; }
-.nm-legal-document__contents { grid-column:3; }
-.nm-legal-document__sidebar { border-inline-end:1px solid var(--border-default,#d4d4d8); padding-inline-end:clamp(.75rem,1.4vw,1.25rem); }
-.nm-legal-document__contents { border-inline-start:1px solid var(--border-default,#d4d4d8); padding-inline-start:clamp(.75rem,1.4vw,1.25rem); }
-.nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]) { grid-template-columns:42px minmax(0,1fr) minmax(160px,200px); }
-.nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(190px,248px) minmax(0,1fr) 42px; }
-.nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:42px minmax(0,1fr) 42px; }
-.nm-legal-document__sidebar:has([data-menu-root-toggle][aria-expanded="false"]),.nm-legal-document__contents:has([data-legal-rail-toggle][aria-expanded="false"]) { padding-inline:5px; }
-.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"],.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"] { justify-content:center; overflow:hidden; font-size:0; }
-.nm-legal-document__rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body); text-align:start; cursor:pointer; }
-.nm-legal-document__rail-heading::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg); transition:transform 180ms ease; }
-.nm-legal-document__rail-heading[aria-expanded="false"]::after { transform:rotate(225deg); }
-.nm-legal-document__rail-content[hidden] { display:none; }
-.nm-legal-document__contents-title { margin:0 0 .35rem; color:var(--text-secondary,#64748b); font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
-.nm-legal-document__contents a { padding:.32rem 0; color:var(--text-secondary,#64748b); font-size:.84rem; line-height:1.4; text-decoration:none; }
-.nm-legal-document__contents a:hover { color:var(--text-primary,#18181b); }
-.nm-legal-document__article .markdown-heading { margin:2.5rem 0 .85rem; color:var(--text-primary,#18181b); font:500 1.25rem/1.3 var(--nm-text-font,"Timeless Sans",ui-sans-serif,system-ui,sans-serif); letter-spacing:-.025em; text-transform:none; scroll-margin-top:7rem; }
-.nm-legal-document__article .markdown-heading:first-child { margin-top:0; }
-.nm-legal-document__article p,.nm-legal-document__article li { color:var(--text-primary,#242424); font:400 1rem/1.7 var(--nm-text-font,"Timeless Sans",ui-sans-serif,system-ui,sans-serif); letter-spacing:0; }
-.nm-legal-document__article p { margin:0 0 1rem; }
-.nm-legal-document__article ul,.nm-legal-document__article ol { display:grid; gap:.45rem; margin:0 0 1rem; padding-inline-start:1.35rem; }
-.nm-legal-document__article a { text-decoration:underline; text-underline-offset:.18em; }
-.nm-legal-document-nav a { border-radius:5px; padding:.45rem .65rem; color:var(--text-secondary,#64748b); text-decoration:none; }
-.nm-legal-document-nav a:hover { color:var(--text-primary,#18181b); background:var(--surface-muted,#f4f4f5); }
-.nm-legal-document-nav [aria-current="page"] { color:var(--text-primary,#18181b); font-weight:600; }
-.nm-legal-mobile-toolbar { width:100%; display:flex; align-items:center; justify-content:space-between; }
-.nm-legal-mobile-toolbar button { display:inline-flex; align-items:center; gap:.45rem; border:0; padding:.25rem .15rem; background:transparent; color:var(--text-primary,#18181b); font:inherit; cursor:pointer; }
-.nm-legal-mobile-menu { display:grid; gap:.25rem; padding:.75rem; }
-.nm-legal-mobile-menu a { display:block; border-radius:5px; padding:.65rem .75rem; color:var(--text-secondary,#52525b); text-decoration:none; }
-.nm-legal-mobile-menu a:hover,.nm-legal-mobile-menu [aria-current="page"] { background:var(--surface-muted,#f4f4f5); color:var(--text-accent,#3451b2); }
-.nm-legal-mobile-toc { min-width:min(20rem,calc(100vw - 2rem)); }
-@media(min-width:761px) and (max-width:1050px) {
-    .nm-legal-document__layout { grid-template-columns:minmax(130px,180px) minmax(0,1fr) minmax(120px,155px); gap:1rem; }
-    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]) { grid-template-columns:36px minmax(0,1fr) minmax(120px,155px); }
-    .nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(130px,180px) minmax(0,1fr) 36px; }
-    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:36px minmax(0,1fr) 36px; }
-}
-@media(max-width:760px) {
-    .nm-legal-document { padding-bottom:64px; }
-    .nm-legal-document .nm-hero { padding-block:6.5rem 2rem; }
-    .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:flex; position:sticky; z-index:30; top:0; min-height:52px; margin-top:0; padding-inline:18px; background:var(--surface-panel,#fff); }
-    .nm-legal-document__layout { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
-    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]),.nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(0,1fr); }
-    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(0,1fr); }
-    .nm-legal-document__hero { grid-column:1; grid-row:1; }
-    .nm-legal-document__article { grid-column:1; grid-row:2; }
-    .nm-legal-document__sidebar,.nm-legal-document__contents { display:none; }
-}
-</style>
-
 <x-studio::page :title="$document['title']" :description="$document['description']">
+
+
+  <style>
+  .nm-legal-document { width:100%; margin:0; padding:0 0 100px; }
+  .nm-legal-document .nm-hero { gap:0; padding-block:clamp(7rem,13vh,9rem) 2.5rem; }
+  .nm-legal-document .nm-hero__header { gap:1rem; }
+  .nm-legal-document .nm-hero__copy { gap:.65rem; }
+  .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:none; }
+  .nm-legal-mobile-toolbar { display:none; }
+  .nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); grid-template-rows:auto auto; gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
+  .nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:5.5rem; grid-row:2; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
+  .nm-legal-document__sidebar { grid-column:1; }
+  .nm-legal-document__hero { grid-column:2; grid-row:1; min-width:0; }
+  .nm-legal-document__article { grid-column:2; grid-row:2; min-width:0; max-width:58rem; }
+  .nm-legal-document__contents { grid-column:3; }
+  .nm-legal-document__sidebar { border-inline-end:1px solid var(--border-default,#d4d4d8); padding-inline-end:clamp(.75rem,1.4vw,1.25rem); }
+  .nm-legal-document__contents { border-inline-start:1px solid var(--border-default,#d4d4d8); padding-inline-start:clamp(.75rem,1.4vw,1.25rem); }
+  .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]) { grid-template-columns:42px minmax(0,1fr) minmax(160px,200px); }
+  .nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(190px,248px) minmax(0,1fr) 42px; }
+  .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:42px minmax(0,1fr) 42px; }
+  .nm-legal-document__sidebar:has([data-menu-root-toggle][aria-expanded="false"]),.nm-legal-document__contents:has([data-legal-rail-toggle][aria-expanded="false"]) { padding-inline:5px; }
+  .nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"],.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"] { justify-content:center; overflow:hidden; font-size:0; }
+  .nm-legal-document__rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body); text-align:start; cursor:pointer; }
+  .nm-legal-document__rail-heading::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg); transition:transform 180ms ease; }
+  .nm-legal-document__rail-heading[aria-expanded="false"]::after { transform:rotate(225deg); }
+  .nm-legal-document__rail-content[hidden] { display:none; }
+  .nm-legal-document__contents-title { margin:0 0 .35rem; color:var(--text-secondary,#64748b); font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  .nm-legal-document__contents a { padding:.32rem 0; color:var(--text-secondary,#64748b); font-size:.84rem; line-height:1.4; text-decoration:none; }
+  .nm-legal-document__contents a:hover { color:var(--text-primary,#18181b); }
+  .nm-legal-document__article .markdown-heading { margin:2.5rem 0 .85rem; color:var(--text-primary,#18181b); font:500 1.25rem/1.3 var(--nm-text-font,"Timeless Sans",ui-sans-serif,system-ui,sans-serif); letter-spacing:-.025em; text-transform:none; scroll-margin-top:7rem; }
+  .nm-legal-document__article .markdown-heading:first-child { margin-top:0; }
+  .nm-legal-document__article p,.nm-legal-document__article li { color:var(--text-primary,#242424); font:400 1rem/1.7 var(--nm-text-font,"Timeless Sans",ui-sans-serif,system-ui,sans-serif); letter-spacing:0; }
+  .nm-legal-document__article p { margin:0 0 1rem; }
+  .nm-legal-document__article ul,.nm-legal-document__article ol { display:grid; gap:.45rem; margin:0 0 1rem; padding-inline-start:1.35rem; }
+  .nm-legal-document__article a { text-decoration:underline; text-underline-offset:.18em; }
+  .nm-legal-document-nav a { border-radius:5px; padding:.45rem .65rem; color:var(--text-secondary,#64748b); text-decoration:none; }
+  .nm-legal-document-nav a:hover { color:var(--text-primary,#18181b); background:var(--surface-muted,#f4f4f5); }
+  .nm-legal-document-nav [aria-current="page"] { color:var(--text-primary,#18181b); font-weight:600; }
+  .nm-legal-mobile-toolbar { width:100%; display:flex; align-items:center; justify-content:space-between; }
+  .nm-legal-mobile-toolbar button { display:inline-flex; align-items:center; gap:.45rem; border:0; padding:.25rem .15rem; background:transparent; color:var(--text-primary,#18181b); font:inherit; cursor:pointer; }
+  .nm-legal-mobile-menu { display:grid; gap:.25rem; padding:.75rem; }
+  .nm-legal-mobile-menu a { display:block; border-radius:5px; padding:.65rem .75rem; color:var(--text-secondary,#52525b); text-decoration:none; }
+  .nm-legal-mobile-menu a:hover,.nm-legal-mobile-menu [aria-current="page"] { background:var(--surface-muted,#f4f4f5); color:var(--text-accent,#3451b2); }
+  .nm-legal-mobile-toc { min-width:min(20rem,calc(100vw - 2rem)); }
+  @media(min-width:761px) and (max-width:1050px) {
+      .nm-legal-document__layout { grid-template-columns:minmax(130px,180px) minmax(0,1fr) minmax(120px,155px); gap:1rem; }
+      .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]) { grid-template-columns:36px minmax(0,1fr) minmax(120px,155px); }
+      .nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(130px,180px) minmax(0,1fr) 36px; }
+      .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:36px minmax(0,1fr) 36px; }
+  }
+  @media(max-width:760px) {
+      .nm-legal-document { padding-bottom:64px; }
+      .nm-legal-document .nm-hero { padding-block:6.5rem 2rem; }
+      .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:flex; position:sticky; z-index:30; top:0; min-height:52px; margin-top:0; padding-inline:18px; background:var(--surface-panel,#fff); }
+      .nm-legal-document__layout { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+      .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]),.nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(0,1fr); }
+      .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(0,1fr); }
+      .nm-legal-document__hero { grid-column:1; grid-row:1; }
+      .nm-legal-document__article { grid-column:1; grid-row:2; }
+      .nm-legal-document__sidebar,.nm-legal-document__contents { display:none; }
+  }
+  </style>
     <x-slot name="subheader">
         <div class="nm-legal-mobile-toolbar">
             <x-webkernel-platform::modal id="nm-legal-menu" slide-over :slide-over-position="$menuSlideOverPosition" heading="Menu" width="sm" close-button>
                 <x-slot name="trigger">
                     <button type="button"><x-webkernel::icon icon="menu" set="lucide" width="16" height="16" aria-hidden="true" /> Menu</button>
                 </x-slot>
-                <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" x-on:click="$dispatch('open-modal', { id: 'nm-legal-search-modal' })">Search documents</x-webkernel-platform::button>
+                <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" data-local-search-open="nm-local-search-modal">Search documents</x-webkernel-platform::button>
                 <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
             </x-webkernel-platform::modal>
 
@@ -151,7 +151,7 @@
                   @markdown($documentContent, true)
               </article>
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
-                  <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" x-on:click="$dispatch('open-modal', { id: 'nm-legal-search-modal' })">Search documents <kbd>⌘ K</kbd></x-webkernel-platform::button>
+                  <x-webkernel::local-search :documents="$searchDocuments" id="nm-local-search-modal" label="Search legal documents" trigger-label="Search documents" />
                   <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="true" :collapsible-children="true" />
               </nav>
               @php $contentsSections = $documentSections; @endphp
@@ -175,6 +175,5 @@
               });
           });
         </script>
-        @include('global::website.inc.legal-search-modal.inc', ['search_documents' => $searchDocuments])
     </main>
 </x-studio::page>

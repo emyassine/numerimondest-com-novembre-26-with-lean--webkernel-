@@ -1,0 +1,20 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "webkernel/local-search",
+    "description": "Client-side full-text search modal for Webkernel applications.",
+    "type": "library",
+    "version": "0.12.0",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.5.12",
+        "webkernel/platform-support": "^5.9.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkernel\\LocalSearch\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

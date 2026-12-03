@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "db40b42288614fe67e5b7a07e09f41ec",
+    "content-hash": "752aca39d298ab9226e2a0d4635c1732",
     "packages": [
         {
             "name": "numerimondes/offerings",
@@ -2422,6 +2422,33 @@
                 }
             ],
             "description": "Webkernel Lifecycle Composer plugin, API, and execution engine.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "webkernel/local-search",
+            "version": "0.12.0",
+            "dist": {
+                "type": "path",
+                "url": "webkernel/packages/local-search",
+                "reference": "55221aeb603ace7e30e0f5008562d11b813a3203"
+            },
+            "require": {
+                "php": ">=8.5.12",
+                "webkernel/platform-support": "^5.9.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Webkernel\\LocalSearch\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Client-side full-text search modal for Webkernel applications.",
             "transport-options": {
                 "symlink": true,
                 "relative": true

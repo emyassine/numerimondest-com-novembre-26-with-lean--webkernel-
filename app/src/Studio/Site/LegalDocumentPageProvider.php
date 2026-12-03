@@ -2,6 +2,7 @@
 
 namespace App\Studio\Site;
 
+use Webkernel\Config\Config;
 use Webkernel\SimpleSite\Site\PageProvider;
 
 final class LegalDocumentPageProvider implements PageProvider
@@ -15,7 +16,7 @@ final class LegalDocumentPageProvider implements PageProvider
             .'legal.document.inc';
 
         $pages = [];
-        foreach (config('legal-documents.documents', []) as $path => $document) {
+        foreach (Config::get('legal-documents.documents', []) as $path => $document) {
             if (! is_string($path) || ! is_array($document)) {
                 continue;
             }
@@ -35,7 +36,7 @@ final class LegalDocumentPageProvider implements PageProvider
 
     public static function resolve(array $site, string $path): ?array
     {
-        $document = config('legal-documents.documents', [])[$path] ?? null;
+        $document = Config::get('legal-documents.documents', [])[$path] ?? null;
         $contentPath = is_array($document) ? ($document['content'] ?? null) : null;
         if (! is_array($document) || ! is_string($contentPath)
             || preg_match('/\A[a-z0-9_\/-]+\.en\.md\z/i', $contentPath) !== 1

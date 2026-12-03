@@ -1,15 +1,25 @@
-@props(['search_documents' => []])
+@props([
+    'documents' => [],
+    'id' => 'webkernel-local-search',
+    'label' => 'Search documents',
+    'trigger_label' => 'Search',
+    'placeholder' => 'Search',
+    'hotkey' => true,
+])
 
 @php
-    $legalSearchDocuments = is_array($search_documents) ? $search_documents : [];
+    $searchDocuments = is_array($documents) ? $documents : [];
+    $searchModalId = is_string($id) && preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/D', $id) === 1 ? $id : 'webkernel-local-search';
+    $searchModalIdJson = json_encode($searchModalId, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
+    $searchHotkeyEnabled = $hotkey === true || $hotkey === 'true';
 @endphp
 
 @once
-<script src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/vendor/minisearch/minisearch-7.2.0.js') }}"></script>
-<script src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/vendor/markjs/mark-8.11.1.min.js') }}"></script>
+<script src="{{ \Webkernel\Getters\GetAsset::url('webkernel/local-search', 'resources/assets/vendor/minisearch/minisearch-7.2.0.js') }}"></script>
+<script src="{{ \Webkernel\Getters\GetAsset::url('webkernel/local-search', 'resources/assets/vendor/markjs/mark-8.11.1.min.js') }}"></script>
 <style>
-/* VitePress VPLocalSearchBox.vue styles, mapped to the Numerimondes/Webkernel theme tokens. */
-.nm-legal-search-modal {
+/* Adapted from VitePress local search; tokens use the host Webkernel theme. */
+.wk-local-search-modal {
     --vp-local-search-bg: var(--surface-panel,#fff);
     --vp-c-divider: var(--border-default,#d4d4d8);
     --vp-c-brand-1: var(--text-accent,#3451b2);
@@ -22,96 +32,103 @@
     --vp-local-search-highlight-bg: var(--text-accent,#3451b2);
     --vp-local-search-highlight-text: #fff;
 }
-.nm-legal-search-modal > .fi-modal-close-overlay { background:rgb(0 0 0 / .6); }
-.nm-legal-search-modal > .fi-modal-window-ctn { display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:0; }
-.nm-legal-search-modal > .fi-modal-window-ctn > .fi-modal-window { position:relative; inset:auto; display:block; width:100%; max-width:none; height:auto; min-height:0; max-height:none; margin:0; padding:0; overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; outline:none; }
-.nm-legal-search-modal .fi-modal-content { display:contents; padding:0; }
-.VPLocalSearchBox { position:relative; z-index:100; display:flex; justify-content:center; width:100%; pointer-events:none; color:var(--vp-c-text-1); font:400 14px/1.5 var(--nm-body,inherit); }
-.VPLocalSearchBox .backdrop { display:none; }
-.VPLocalSearchBox .shell { position:relative; display:flex; flex-direction:column; gap:16px; width:min(calc(100vw - 60px),900px); height:min-content; max-height:min(calc(100vh - 128px),900px); margin:64px auto; padding:12px; overflow:hidden; border-radius:6px; background:var(--vp-local-search-bg); pointer-events:auto; }
-@media(max-width:767px) { .VPLocalSearchBox .shell { width:100vw; height:100dvh; max-height:none; margin:0; border-radius:0; } }
-.VPLocalSearchBox .search-bar { display:flex; align-items:center; padding:0 12px; border:1px solid var(--vp-c-divider); border-radius:4px; cursor:text; }
-@media(max-width:767px) { .VPLocalSearchBox .search-bar { padding:0 8px; } }
-.VPLocalSearchBox .search-bar:focus-within { border-color:var(--vp-c-brand-1); }
-.VPLocalSearchBox .local-search-icon { display:block; width:18px; height:18px; }
-.VPLocalSearchBox .navigate-icon { width:14px; height:14px; }
-.VPLocalSearchBox .search-icon { margin:8px; }
-@media(max-width:767px) { .VPLocalSearchBox .search-icon { display:none; } }
-.VPLocalSearchBox .search-input { width:100%; min-width:0; padding:6px 12px; border:0; outline:0; background:transparent; box-shadow:none; color:inherit; font:inherit; }
-.VPLocalSearchBox .search-input:focus-visible { outline:0; box-shadow:none; }
-@media(max-width:767px) { .VPLocalSearchBox .search-input { padding:6px 4px; } }
-.VPLocalSearchBox .search-actions { display:flex; gap:4px; }
-.VPLocalSearchBox .search-actions .fi-icon-btn { width:32px; height:32px; margin:0; padding:7px; border:0; border-radius:4px; background:transparent; box-shadow:none; color:var(--vp-c-text-2); }
-.VPLocalSearchBox .search-actions .fi-icon-btn:hover { background:var(--vp-local-search-result-selected-bg); color:var(--vp-c-brand-1); }
-.VPLocalSearchBox .search-actions .fi-icon-btn .fi-icon { width:18px; height:18px; }
-@media(any-pointer:coarse) { .VPLocalSearchBox .search-actions { gap:8px; } }
-@media(min-width:769px) { .VPLocalSearchBox .search-actions.before { display:none; } }
-.VPLocalSearchBox .search-actions button { display:grid; place-items:center; padding:8px; border:0; background:transparent; color:var(--vp-c-text-2); cursor:pointer; }
-.VPLocalSearchBox .search-actions button:not(:disabled):hover,.VPLocalSearchBox .toggle-layout-button.detailed-list { color:var(--vp-c-brand-1); }
-.VPLocalSearchBox .search-actions button.clear-button:disabled { opacity:.37; cursor:default; }
-.VPLocalSearchBox .search-keyboard-shortcuts { display:flex; flex-wrap:wrap; gap:16px; font-size:.8rem; line-height:14px; opacity:.75; }
-.VPLocalSearchBox .search-keyboard-shortcuts span { display:flex; align-items:center; gap:4px; }
-@media(max-width:767px) { .VPLocalSearchBox .search-keyboard-shortcuts { display:none; } }
-.VPLocalSearchBox .search-keyboard-shortcuts kbd { display:inline-block; min-width:24px; padding:3px 6px; border:1px solid rgb(128 128 128 / .15); border-radius:4px; background:rgb(128 128 128 / .1); box-shadow:0 2px 2px rgb(0 0 0 / .1); text-align:center; vertical-align:middle; font:inherit; }
-.VPLocalSearchBox .results { display:flex; flex-direction:column; gap:6px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; margin:0; padding:0; list-style:none; }
-.VPLocalSearchBox .results:empty { display:none; }
-.VPLocalSearchBox .result { display:flex; align-items:center; gap:8px; border:2px solid var(--vp-local-search-result-border); border-radius:4px; outline:none; line-height:1rem; text-decoration:none; transition:none; }
-.VPLocalSearchBox .result>div { width:100%; margin:12px; overflow:hidden; }
-@media(max-width:767px) { .VPLocalSearchBox .result>div { margin:8px; } }
-.VPLocalSearchBox .titles { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:4px; padding:2px 0; }
-.VPLocalSearchBox .title { display:flex; align-items:center; gap:4px; }
-.VPLocalSearchBox .title.main { font-weight:500; }
-.VPLocalSearchBox .title-icon { color:var(--vp-c-brand-1); font-weight:500; opacity:.5; }
-.VPLocalSearchBox .title svg { opacity:.5; }
-.VPLocalSearchBox .result.selected { --vp-local-search-result-bg:var(--vp-local-search-result-selected-bg); border-color:var(--vp-local-search-result-selected-border); }
-.VPLocalSearchBox .excerpt-wrapper { position:relative; }
-.VPLocalSearchBox .excerpt { position:relative; max-height:140px; margin-top:4px; overflow:hidden; opacity:.5; pointer-events:none; }
-.VPLocalSearchBox .result.selected .excerpt { opacity:1; }
-.VPLocalSearchBox .excerpt,.VPLocalSearchBox .excerpt * { font-size:.8rem !important; line-height:130% !important; }
-.VPLocalSearchBox .titles mark,.VPLocalSearchBox .excerpt mark { padding:0 2px; border-radius:2px; background:var(--vp-local-search-highlight-bg); color:var(--vp-local-search-highlight-text); }
-.VPLocalSearchBox .excerpt-gradient-bottom,.VPLocalSearchBox .excerpt-gradient-top { position:absolute; z-index:2; left:0; width:100%; height:8px; }
-.VPLocalSearchBox .excerpt-gradient-bottom { bottom:-1px; background:linear-gradient(transparent,var(--vp-local-search-result-bg)); }
-.VPLocalSearchBox .excerpt-gradient-top { top:-1px; background:linear-gradient(var(--vp-local-search-result-bg),transparent); }
-.VPLocalSearchBox .result.selected .titles,.VPLocalSearchBox .result.selected .title-icon { color:var(--vp-c-brand-1); }
-.VPLocalSearchBox .no-results { padding:12px; text-align:center; font-size:.9rem; }
-.VPLocalSearchBox svg { flex:none; }
+.wk-local-search-modal > .fi-modal-close-overlay { background:rgb(0 0 0 / .6); }
+.wk-local-search-modal > .fi-modal-window-ctn { overflow-y:auto; }
+.wk-local-search-modal > .fi-modal-window-ctn > .fi-modal-window { width:100%; max-width:900px; margin:auto; padding:0; overflow:visible; border:0; background:transparent; box-shadow:none; outline:none; }
+.wk-local-search-modal .fi-modal-content { display:block; gap:0; padding:0; }
+.wk-local-search { position:relative; z-index:100; display:flex; justify-content:center; width:100%; pointer-events:none; color:var(--vp-c-text-1); font:400 14px/1.5 var(--nm-body,inherit); }
+.wk-local-search .backdrop { display:none; }
+.wk-local-search .shell { position:relative; display:flex; flex-direction:column; gap:16px; width:min(calc(100vw - 60px),900px); height:min-content; max-height:min(calc(100vh - 128px),900px); margin:0 auto; padding:12px; overflow:hidden; border-radius:6px; background:var(--vp-local-search-bg); pointer-events:auto; }
+@media(max-width:767px) { .wk-local-search-modal > .fi-modal-window-ctn { align-items:start; padding:0; }.wk-local-search-modal > .fi-modal-window-ctn > .fi-modal-window { max-width:none; margin:0; }.wk-local-search .shell { width:100%; height:min(100dvh,100vh); max-height:none; border-radius:0; } }
+.wk-local-search .search-bar { display:flex; align-items:center; padding:0 12px; border:1px solid var(--vp-c-divider); border-radius:4px; cursor:text; }
+@media(max-width:767px) { .wk-local-search .search-bar { padding:0 8px; } }
+.wk-local-search .search-bar:focus-within { border-color:var(--vp-c-brand-1); }
+.wk-local-search .local-search-icon { display:block; width:18px; height:18px; }
+.wk-local-search .navigate-icon { width:14px; height:14px; }
+.wk-local-search .search-icon { margin:8px; }
+@media(max-width:767px) { .wk-local-search .search-icon { display:none; } }
+.wk-local-search .search-input { width:100%; min-width:0; padding:6px 12px; border:0; outline:0; background:transparent; box-shadow:none; color:inherit; font:inherit; }
+.wk-local-search .search-input:focus-visible { outline:0; box-shadow:none; }
+@media(max-width:767px) { .wk-local-search .search-input { padding:6px 4px; } }
+.wk-local-search .search-actions { display:flex; gap:4px; }
+.wk-local-search .search-actions .fi-icon-btn { width:32px; height:32px; margin:0; padding:7px; border:0; border-radius:4px; background:transparent; box-shadow:none; color:var(--vp-c-text-2); }
+.wk-local-search .search-actions .fi-icon-btn:hover { background:var(--vp-local-search-result-selected-bg); color:var(--vp-c-brand-1); }
+.wk-local-search .search-actions .fi-icon-btn .fi-icon { width:18px; height:18px; }
+@media(any-pointer:coarse) { .wk-local-search .search-actions { gap:8px; } }
+@media(min-width:769px) { .wk-local-search .search-actions.before { display:none; } }
+.wk-local-search .search-actions button { display:grid; place-items:center; padding:8px; border:0; background:transparent; color:var(--vp-c-text-2); cursor:pointer; }
+.wk-local-search .search-actions button:not(:disabled):hover,.wk-local-search .toggle-layout-button.detailed-list { color:var(--vp-c-brand-1); }
+.wk-local-search .search-actions button.clear-button:disabled { opacity:.37; cursor:default; }
+.wk-local-search .search-keyboard-shortcuts { display:flex; flex-wrap:wrap; gap:16px; font-size:.8rem; line-height:14px; opacity:.75; }
+.wk-local-search .search-keyboard-shortcuts span { display:flex; align-items:center; gap:4px; }
+@media(max-width:767px) { .wk-local-search .search-keyboard-shortcuts { display:none; } }
+.wk-local-search .search-keyboard-shortcuts kbd { display:inline-block; min-width:24px; padding:3px 6px; border:1px solid rgb(128 128 128 / .15); border-radius:4px; background:rgb(128 128 128 / .1); box-shadow:0 2px 2px rgb(0 0 0 / .1); text-align:center; vertical-align:middle; font:inherit; }
+.wk-local-search .results { display:flex; flex-direction:column; gap:6px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; margin:0; padding:0; list-style:none; }
+.wk-local-search .results:empty { display:none; }
+.wk-local-search .result { display:flex; align-items:center; gap:8px; border:2px solid var(--vp-local-search-result-border); border-radius:4px; outline:none; line-height:1rem; text-decoration:none; transition:none; }
+.wk-local-search .result>div { width:100%; margin:12px; overflow:hidden; }
+@media(max-width:767px) { .wk-local-search .result>div { margin:8px; } }
+.wk-local-search .titles { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:4px; padding:2px 0; }
+.wk-local-search .title { display:flex; align-items:center; gap:4px; }
+.wk-local-search .title.main { font-weight:500; }
+.wk-local-search .title-icon { color:var(--vp-c-brand-1); font-weight:500; opacity:.5; }
+.wk-local-search .title svg { opacity:.5; }
+.wk-local-search .result.selected { --vp-local-search-result-bg:var(--vp-local-search-result-selected-bg); border-color:var(--vp-local-search-result-selected-border); }
+.wk-local-search .excerpt-wrapper { position:relative; }
+.wk-local-search .excerpt { position:relative; max-height:140px; margin-top:4px; overflow:hidden; opacity:.5; pointer-events:none; }
+.wk-local-search .result.selected .excerpt { opacity:1; }
+.wk-local-search .excerpt,.wk-local-search .excerpt * { font-size:.8rem !important; line-height:130% !important; }
+.wk-local-search .titles mark,.wk-local-search .excerpt mark { padding:0 2px; border-radius:2px; background:var(--vp-local-search-highlight-bg); color:var(--vp-local-search-highlight-text); }
+.wk-local-search .excerpt-gradient-bottom,.wk-local-search .excerpt-gradient-top { position:absolute; z-index:2; left:0; width:100%; height:8px; }
+.wk-local-search .excerpt-gradient-bottom { bottom:-1px; background:linear-gradient(transparent,var(--vp-local-search-result-bg)); }
+.wk-local-search .excerpt-gradient-top { top:-1px; background:linear-gradient(var(--vp-local-search-result-bg),transparent); }
+.wk-local-search .result.selected .titles,.wk-local-search .result.selected .title-icon { color:var(--vp-c-brand-1); }
+.wk-local-search .no-results { padding:12px; text-align:center; font-size:.9rem; }
+.wk-local-search svg { flex:none; }
 </style>
 @endonce
 
-<x-webkernel-platform::modal id="nm-legal-search-modal" width="screen" class="nm-legal-search-modal" aria-label="Search legal documents" :autofocus="false" :close-button="false">
-    <section class="VPLocalSearchBox" data-legal-local-search aria-label="Search legal documents">
+<x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" :data-local-search-open="$searchModalId" :aria-label="$label">
+    {{ $trigger_label }}
+    @if ($searchHotkeyEnabled)<kbd>⌘ K</kbd>@endif
+</x-webkernel-platform::button>
+
+<x-webkernel-platform::modal :id="$searchModalId" width="5xl" class="wk-local-search-modal" :aria-label="$label" :autofocus="false" teleport="body">
+    <section class="wk-local-search" data-local-search="{{ $searchModalId }}" data-hotkey="{{ $searchHotkeyEnabled ? 'true' : 'false' }}" aria-label="{{ $label }}">
         <div class="backdrop" data-search-backdrop></div>
         <div class="shell">
             <form class="search-bar" data-search-form>
-                <label title="Search" id="nm-legal-search-label" for="nm-legal-search-input">
-                    <x-webkernel::icon icon="magnifying-glass" set="heroicons" class="search-icon local-search-icon" aria-hidden="true" />
+                <label title="Search" id="{{ $searchModalId }}-label" for="{{ $searchModalId }}-input">
+                    <x-webkernel::icon icon="search" set="lucide" class="search-icon local-search-icon" aria-hidden="true" />
                 </label>
                 <div class="search-actions before">
                     <x-webkernel-platform::icon-button color="gray" icon="heroicon-o-arrow-left" label="Close search" class="back-button" data-search-close />
                 </div>
-                <x-webkernel-platform::input id="nm-legal-search-input" class="search-input" data-search-input type="search" placeholder="Search" maxlength="64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-labelledby="nm-legal-search-label" aria-autocomplete="both" aria-controls="nm-legal-search-results" />
+                <x-webkernel-platform::input :id="$searchModalId.'-input'" class="search-input" data-search-input type="search" :placeholder="$placeholder" maxlength="64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" :aria-labelledby="$searchModalId.'-label'" aria-autocomplete="both" :aria-controls="$searchModalId.'-results'" />
                 <div class="search-actions">
                     <x-webkernel-platform::icon-button color="gray" icon="heroicon-o-list-bullet" label="Display detailed list" class="toggle-layout-button" data-search-details aria-pressed="false" />
                     <x-webkernel-platform::icon-button color="gray" icon="heroicon-o-x-mark" label="Reset search" class="clear-button" data-search-reset :disabled="true" />
                 </div>
             </form>
-            <ul id="nm-legal-search-results" class="results" data-search-results role="listbox" aria-labelledby="nm-legal-search-label" aria-live="polite"></ul>
+            <ul id="{{ $searchModalId }}-results" class="results" data-search-results role="listbox" aria-labelledby="{{ $searchModalId }}-label" aria-live="polite"></ul>
             <div class="search-keyboard-shortcuts" aria-label="Search keyboard shortcuts">
-                <span><kbd><x-webkernel::icon icon="arrow-up" set="heroicons" class="navigate-icon" aria-hidden="true" /></kbd><kbd><x-webkernel::icon icon="arrow-down" set="heroicons" class="navigate-icon" aria-hidden="true" /></kbd> to navigate</span>
+                <span><kbd><x-webkernel::icon icon="arrow-up" set="lucide" class="navigate-icon" aria-hidden="true" /></kbd><kbd><x-webkernel::icon icon="arrow-down" set="lucide" class="navigate-icon" aria-hidden="true" /></kbd> to navigate</span>
                 <span><kbd><x-webkernel::icon icon="corner-down-left" set="lucide" class="navigate-icon" aria-hidden="true" /></kbd> to select</span>
                 <span><kbd>esc</kbd> to close</span>
             </div>
-            <script type="application/json" data-search-index>{!! json_encode($legalSearchDocuments, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+            <script type="application/json" data-search-index>{!! json_encode($searchDocuments, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
         </div>
     </section>
 </x-webkernel-platform::modal>
 
+@once
 <script>
 (() => {
-    const modalId = 'nm-legal-search-modal';
+    const modalIdFor = component => component.dataset.localSearch;
     const initialize = (component) => {
         if (component.dataset.ready) return;
         component.dataset.ready = 'true';
+        const modalId = modalIdFor(component);
         const modal = document.getElementById(modalId);
         const input = component.querySelector('[data-search-input]');
         const form = component.querySelector('[data-search-form]');
@@ -138,14 +155,13 @@
         });
         index.addAll(documents);
 
-        const queryKey = 'vitepress:local-search-filter';
-        const detailsKey = 'vitepress:local-search-detailed-list';
+        const queryKey = 'webkernel:local-search-filter';
+        const detailsKey = 'webkernel:local-search-detailed-list';
         const resultsMark = new window.Mark(resultsElement);
         let detailed = false;
         let currentResults = [];
         let selectedIndex = -1;
         let debounceTimer;
-        let hasSearchHistoryEntry = false;
         try { input.value = sessionStorage.getItem(queryKey) || ''; } catch {}
         try { detailed = localStorage.getItem(detailsKey) === 'true'; } catch {}
         detailsButton?.classList.toggle('detailed-list', detailed);
@@ -156,7 +172,7 @@
                 link.classList.toggle('selected', position === selectedIndex);
                 link.parentElement?.setAttribute('aria-selected', String(position === selectedIndex));
             });
-            const active = selectedIndex >= 0 ? `nm-legal-search-result-${selectedIndex}` : '';
+            const active = selectedIndex >= 0 ? `${modalId}-result-${selectedIndex}` : '';
             if (active) input.setAttribute('aria-activedescendant', active);
             else input.removeAttribute('aria-activedescendant');
             resultsElement.querySelector('.result.selected')?.scrollIntoView({ block: 'nearest' });
@@ -172,7 +188,7 @@
         };
         const buildResult = (result, position) => {
             const item = document.createElement('li');
-            item.id = `nm-legal-search-result-${position}`;
+            item.id = `${modalId}-result-${position}`;
             item.setAttribute('role', 'option');
             item.setAttribute('aria-selected', String(position === selectedIndex));
             const link = document.createElement('a');
@@ -251,27 +267,6 @@
             if (select) input.select();
         };
         const closeModal = () => window.dispatchEvent(new CustomEvent('close-modal', { detail: { id: modalId } }));
-        const openModal = () => {
-            if (isOpen()) { focusInput(); return; }
-            try {
-                history.pushState({ localSearch: true }, '', location.href);
-                hasSearchHistoryEntry = true;
-            } catch {}
-            window.dispatchEvent(new CustomEvent('open-modal', { detail: { id: modalId } }));
-            window.setTimeout(() => focusInput(), 50);
-        };
-        const isEditingContent = (event) => {
-            const target = event.target;
-            return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName));
-        };
-        const isOpen = () => modal?.classList.contains('fi-modal-open');
-        const hotkey = (event) => {
-            if ((event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) || (!isEditingContent(event) && event.key === '/')) {
-                event.preventDefault();
-                if (!isOpen()) openModal();
-                else focusInput();
-            }
-        };
         form.addEventListener('submit', (event) => event.preventDefault());
         input.addEventListener('input', () => {
             clearTimeout(debounceTimer);
@@ -321,7 +316,7 @@
         });
         component.querySelector('[data-search-close]')?.addEventListener('click', closeModal);
         modal?.addEventListener('keydown', (event) => {
-            if (event.key !== 'Tab' || !isOpen()) return;
+            if (event.key !== 'Tab' || !modal?.classList.contains('fi-modal-open')) return;
             const focusable = [...modal.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled),[tabindex]:not([tabindex="-1"])')].filter((node) => node.getClientRects().length);
             if (!focusable.length) return;
             const first = focusable[0];
@@ -329,22 +324,43 @@
             if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
             else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         });
-        window.addEventListener('keydown', hotkey);
         window.addEventListener('open-modal', (event) => {
             if (event.detail?.id === modalId) window.setTimeout(() => focusInput(), 50);
         });
-        window.addEventListener('close-modal', (event) => {
-            if (event.detail?.id !== modalId || !hasSearchHistoryEntry) return;
-            hasSearchHistoryEntry = false;
-            history.back();
-        });
-        window.addEventListener('popstate', () => {
-            if (!hasSearchHistoryEntry) return;
-            hasSearchHistoryEntry = false;
-            if (isOpen()) closeModal();
-        });
         if (input.value) render(input.value);
+        window.setTimeout(() => focusInput(), 50);
     };
-    document.querySelectorAll('[data-legal-local-search]').forEach(initialize);
+    const isEditingContent = (event) => {
+        const target = event.target;
+        return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName));
+    };
+    document.addEventListener('click', (event) => {
+        const trigger = event.target instanceof Element ? event.target.closest('[data-local-search-open]') : null;
+        if (!trigger) return;
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('open-modal', { detail: { id: trigger.dataset.localSearchOpen } }));
+    });
+    window.addEventListener('keydown', (event) => {
+        const component = document.querySelector('[data-local-search][data-hotkey="true"]');
+        if (!component) return;
+        const modalId = modalIdFor(component);
+        const shortcut = (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) || (!isEditingContent(event) && event.key === '/');
+        if (!shortcut) return;
+        event.preventDefault();
+        const modal = document.getElementById(modalId);
+        if (modal?.classList.contains('fi-modal-open')) {
+            modal.querySelector('[data-search-input]')?.focus();
+            return;
+        }
+        window.dispatchEvent(new CustomEvent('open-modal', { detail: { id: modalId } }));
+    });
+    document.addEventListener('x-modal-opened', (event) => {
+        const modalId = event.detail?.id;
+        if (typeof modalId !== 'string' || modalId === '') return;
+        const component = document.querySelector(`[data-local-search="${CSS.escape(modalId)}"]`);
+        if (component) initialize(component);
+    });
+    document.querySelectorAll('[data-local-search]').forEach(initialize);
 })();
 </script>
+@endonce
