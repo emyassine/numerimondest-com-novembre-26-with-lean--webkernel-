@@ -191,7 +191,7 @@ use App\Studio\Presentation\ImagenPreloads;
             </div>
         </header>
 
-        <figure class="nm-project-detail-cover bleed-page">
+        <figure class="nm-project-detail-cover bleed-page-2">
             <img
                 src="{{ $coverSource }}"
                 alt="{{ $project['cover_alt'] }}"

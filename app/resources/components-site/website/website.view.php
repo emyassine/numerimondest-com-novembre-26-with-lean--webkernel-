@@ -158,21 +158,21 @@
           @font-face { font-family: 'Timeless Sans'; src: url('{{ $fontAssets['timeless_sans']['href'] }}') format('woff2'); font-style: normal; font-weight: 300 800; font-display: swap; }
       </style>
       <style>
-          body::before,
-          body::after {
-              position: fixed;
-              z-index: 20;
-              inset-block: 0;
-              width: 1px;
-              background: var(--nm-page-rail, rgba(100, 116, 139, .22));
-              content: "";
-              pointer-events: none;
+          .nm-site-rails {
+              display: flex;
+              flex-direction: column;
+              box-sizing: border-box;
+              width: min(calc(100% - 40px), 1408px);
+              min-height: 100vh;
+              min-height: 100dvh;
+              margin-inline: auto;
+              border-inline: 1px solid var(--nm-page-rail, rgba(100, 116, 139, .22));
           }
-          body::before { left: max(20px, calc((100% - 1408px) / 2)); }
-          body::after { right: max(20px, calc((100% - 1408px) / 2)); }
+          html { overflow-x: clip; }
       </style>
   </head>
   <body>
+  <div class="nm-site-rails">
   <a class="nm-skip" href="#main">Skip to content</a>
   <x-studio::website.navigation
       :site-prefix="$sitePrefix"
@@ -218,5 +218,6 @@
           enforcePublicLightTheme();
       </script>
   @endif
+  </div>
   </body>
 </html>

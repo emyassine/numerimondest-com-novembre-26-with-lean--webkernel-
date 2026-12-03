@@ -178,7 +178,7 @@ use App\Studio\Presentation\ImagenPreloads;
         </header>
 
         @if ($imageSource !== '')
-            <figure class="nm-service-detail-image bleed-page">
+            <figure class="nm-service-detail-image bleed-page-2">
                 <img
                     src="{{ $imageSource }}"
                     alt="{{ $service['image_alt'] ?? __t($service['name'] ?? '') }}"

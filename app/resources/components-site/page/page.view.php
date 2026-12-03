@@ -3,8 +3,8 @@
     'description' => '',
     'subheader' => null,
     'page_width' => [
-        'desktop' => 'min(calc(100vw - 100px), 1308px)',
-        'tablet' => 'calc(100vw - 120px)',
+        'desktop' => 'min(calc(100vw - 140px), 1308px)',
+        'tablet' => 'calc(100vw - 140px)',
         'mobile' => 'calc(100vw - 80px)',
     ],
 ])
@@ -89,7 +89,15 @@
         .studio-page-frame { --studio-page-gutter:50px; box-sizing:border-box; width:100%; margin-inline:auto; padding-inline:var(--studio-page-gutter); }
         .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-desktop) + 100px); }
         .studio-page-frame--unbounded { max-width:none; }
-        .studio-page-frame .bleed-page {
+        .studio-page-frame .bleed-page-1 {
+            display:block;
+            box-sizing:border-box;
+            width:calc(100% + var(--studio-page-gutter) + var(--studio-page-gutter));
+            max-width:none;
+            margin-block:0;
+            margin-inline:calc(0px - var(--studio-page-gutter));
+        }
+        .studio-page-frame .bleed-page-2 {
             display:block;
             box-sizing:border-box;
             width:100vw;
@@ -125,8 +133,8 @@
             text-transform: none;
         }
         @media (max-width: 700px) {
-            .studio-page-frame { --studio-page-gutter:40px; width:100%; }
-            .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-mobile) + 80px); }
+            .studio-page-frame { --studio-page-gutter:20px; width:100%; }
+            .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-mobile) + 40px); }
             .nm-page-heading { min-height: 55vh; }
         }
         @media (min-width:701px) and (max-width:900px) {
@@ -134,8 +142,8 @@
         }
     </style>
     <style>
-        /* Full-bleed sections may extend beyond the layout viewport by the scrollbar width. */
-        #main { min-width:0; overflow-x:clip; }
+        /* Keep viewport bleeds visible here; the document root clips any scrollbar-width overflow. */
+        #main { min-width:0; overflow-x:visible; }
     </style>
     <div {{ $attributes->class([
         'studio-page-frame',

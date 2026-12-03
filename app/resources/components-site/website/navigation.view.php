@@ -46,9 +46,11 @@ use App\Studio\Integration\Crm\Crm;
 
 .nm-header {
   position: fixed;
-  inset: 0 0 auto;
+  inset: 0 auto auto 50%;
   z-index: 50;
-  padding: 8px max(50px, calc((100% - 1308px) / 2));
+  width: min(calc(100vw - 40px), 1408px);
+  transform: translateX(-50%);
+  padding: 8px 50px;
   display: grid;
   grid-template-columns: 1fr 180px 1fr;
   justify-content: space-between;
@@ -157,7 +159,7 @@ use App\Studio\Integration\Crm\Crm;
   .nm-header[data-scroll-state="up"],
   .nm-header[data-logo-tone="light"],
   .nm-header[data-scroll-state][data-logo-tone] {
-    padding: 8px 40px;
+    padding: 8px 20px;
     grid-template-columns: 1fr 200px 1fr;
     color: var(--nm-ink);
     background: var(--header-background);
@@ -225,9 +227,8 @@ body {
 #main { flex: 1 0 auto; }
 
 .nm-footer {
-  width: min(calc(100% - 40px), 1408px);
-  margin-inline: auto;
-  padding: 32px clamp(30px, calc(50vw - 674px), 50px);
+  width: 100%;
+  padding: 32px 50px;
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
@@ -262,6 +263,7 @@ body {
 .nm-footer-email, .nm-footer-privacy { justify-self: center; text-align: center; }
 
 @media (max-width: 700px) {
+  .nm-header { padding-inline: 20px; }
   .nm-footer { padding: 28px 20px; gap: 16px; }
   .nm-footer-links { column-gap: 16px; row-gap: 9px; }
 }

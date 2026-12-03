@@ -121,7 +121,7 @@
                 <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="gray" outlined>Discuss a project <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
             </x-slot>
         </x-hero>
-        <section class="nm-projects nm-projects--grid nm-projects--listing" aria-label="Numerimondes projects">
+        <section class="nm-projects nm-projects--grid nm-projects--listing bleed-page-1" aria-label="Numerimondes projects">
             @foreach ($projects as $project)
             <article
                 class="nm-project project--{{ $project['slug'] }}"
