@@ -113,6 +113,10 @@
                   'href' => GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Estedad-Regular.woff2'),
                   'type' => 'font/woff2',
               ],
+              'timeless_sans' => [
+                  'href' => GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/TimelessSansVF.woff2'),
+                  'type' => 'font/woff2',
+              ],
               'romie_italic' => [
                   'href' => GetAsset::url('numerimondes/website', 'app/resources/assets/fonts/Romie-MediumItalic.woff2'),
                   'type' => 'font/woff2',
@@ -122,7 +126,7 @@
                   'type' => 'font/woff2',
               ],
           ];
-          $fontPreloads = [$fontAssets['brown'], $fontAssets['estedad']];
+          $fontPreloads = [$fontAssets['brown'], $fontAssets['estedad'], $fontAssets['timeless_sans']];
       @endphp
       @foreach ($fontPreloads as $fontPreload)
           <link rel="preload" as="font" type="{{ $fontPreload['type'] }}" crossorigin href="{{ $fontPreload['href'] }}">
@@ -151,6 +155,7 @@
 
           @font-face { font-family: BrownLLMain; src: url('{{ $fontAssets['brown']['href'] }}') format('woff'); font-style: normal; font-weight: 400; font-display: block; }
           @font-face { font-family: Estedad; src: url('{{ $fontAssets['estedad']['href'] }}') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+          @font-face { font-family: 'Timeless Sans'; src: url('{{ $fontAssets['timeless_sans']['href'] }}') format('woff2'); font-style: normal; font-weight: 300 800; font-display: swap; }
       </style>
   </head>
   <body>

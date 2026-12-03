@@ -38,7 +38,7 @@
                 <div class="nm-home-hero-2__top">
                     <div>
                         <x-text tag="eyebrow" class="eyebrow-label">Advisory · Systems · Global Execution</x-text>
-                        <x-text tag="h1-hero">Move with purpose.<br><em>Complex execution,</em><br>delivered cleanly.</x-text>
+                        <x-text tag="h1-hero-silky">Move with purpose.<br><em>Complex execution,</em><br>delivered cleanly.</x-text>
                     </div>
                     <div class="nm-home-hero-2__right">
                         <x-text tag="lead-muted" class="lead-text secondary-text">The world moves fast. We help your business move with precision—strengthening operations, grounding decisions in frontline research, and building the systems and teams required to turn ambitious mandates into reality.</x-text>

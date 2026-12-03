@@ -36,12 +36,12 @@
     4. Data, not logic. To extend the system you edit arrays only (see HOW TO EXTEND).
 
     TAGS (base voices)
-      p, lead            body copy and introductory copy (14px / 1rem by default).
+      p, lead            body copy and introductory copy (17px / 1rem by default).
       eyebrow            compact uppercase label in the body face, muted by default.
       meta               tiny uppercase metadata line (e.g. "Category . Status").
       caption            figcaption-sized muted text (element: figcaption).
       quote              editorial pull quote in the display face (element: blockquote).
-      h1 .. h6           headings in the studio voice: Brown title face, tracked, uppercase.
+      h1 .. h6           headings in the site voice: Timeless Sans, medium, sentence case.
       span, a            inline text; modifiers add colour or link treatment.
 
     MODIFIERS (grouped in precedence order; later groups win)
@@ -52,8 +52,7 @@
         label     small uppercase section label (block, bottom margin). h2-label = old h2-label.
         contact   h1 only: the compact interface heading used by the contact flow.
       SIZES (independent of face; one coherent ladder)
-        hero      clamp(2rem, 4vw, 3.6rem)       -- page statement. h1-hero implies silky
-                                                    unless you also pass a face modifier.
+        hero      clamp(2rem, 4vw, 3.6rem)       -- page statement; keeps the default sans face.
         display   clamp(1.5rem, 2.8vw, 2.4rem)   -- major section statement.
         section   clamp(1.125rem, 1.8vw, 1.5rem) -- sub-section title.
         (level)   h1..h6 default sizes, descending, unchanged from the old registry.
@@ -68,19 +67,20 @@
               h1-silky-inverse-hero . p-muted . lead-muted . span-active . a-primary
 
     FONT ROLES (tokens come from css/studio/base.css and the theme)
-      --nm-title      Brown, tracked uppercase studio voice (standard headings).
-      --font-display  Romie, editorial voice (silky, italic, hero on h1, quote).
-      --nm-body       prose, labels, ui voice. base.css reorders it per :lang(), so scripts
-                      other than Latin get their own stack automatically.
+      --nm-text-font  Timeless Sans site typeface used by default headings and copy.
+      --nm-title      Brown, retained as a legacy theme token; x-text defaults use --nm-text-font.
+      --font-display  Romie, optional editorial voice (silky/italic variants and quote).
+      --nm-body       legacy prose token. x-text defaults use --nm-text-font; language-specific
+                      stacks remain available from base.css for non-Latin page content.
       Script guard: tracked or negative letter-spacing breaks joined and non-cased scripts, so
       Arabic, Persian, Urdu, Hebrew, Japanese, Chinese, Korean and Thai always get 0 spacing.
 
     SCALE TOKENS (all optional; fallbacks in this file keep the component usable alone)
-      --nm-text-size, --nm-text-leading                 body copy
+      --nm-text-size, --nm-text-leading                 body copy (17px / 1.5 by default)
       --nm-text-lead-size, --nm-text-lead-leading       lead
       --nm-text-small-size, --nm-text-small-leading     small
       --nm-text-label-size                              eyebrow / label
-      --nm-heading-h1-size .. --nm-heading-h6-size      level defaults
+      --nm-heading-h1-size .. --nm-heading-h6-size      heading sizes (Laravel site scale)
       --nm-heading-h1-compact-size .. h6                -compact per level
       --nm-heading-leading                              shared heading line height
       --nm-display-hero-size / -display-size / -display-section-size   display ladder
@@ -116,8 +116,8 @@
                      the `modifiers` list of each tag that should accept it.
       New tag      : add an entry to $tags with `element`, `style` and `modifiers`.
       New level-specific value for a modifier: use its `on` map ('h3' => [...]).
-      One tag implies a modifier: `implies` => ['hero' => 'silky'] (applied only when no face
-      modifier was given explicitly).
+      One tag can imply a modifier: `implies` => ['hero' => 'silky'] (applied only when no face
+                      modifier was given explicitly). Current headings do not imply an alternate font face.
       Raw CSS (focus states, media queries): append a string to $rawCss.
       Run with APP_DEBUG=true after editing: mistakes throw with a precise message.
 --}}
@@ -152,26 +152,28 @@
         $muted = $tok('text-secondary', '#64748b');
         $accent = $tok('text-accent', 'var(--primary-600, #2563eb)');
         $inverse = $tok('text-inverse', '#fffcf3');
-        $titleFont = $tok('nm-title', 'BrownLLMain, Arial, sans-serif');
+        $siteFont = $tok('nm-text-font', '"Timeless Sans", ui-sans-serif, system-ui, sans-serif');
         $displayFont = $tok('font-display', 'Romie, Georgia, serif');
-        $bodyFont = $tok('nm-body', 'inherit');
+        $bodyFont = $siteFont;
         $labelSize = $tok('nm-text-label-size', '.75rem');
 
         // ---- base voices ----------------------------------------
         $paragraph = [
-            'font-size' => $tok('nm-text-size', '14px'),
-            'line-height' => $tok('nm-text-leading', '1.55'),
+            'font-family' => $siteFont,
+            'font-size' => $tok('nm-text-size', '17px'),
+            'line-height' => $tok('nm-text-leading', '1.5'),
             'font-weight' => '400',
+            'letter-spacing' => '-.01em',
             'white-space' => 'normal',
             'text-wrap' => 'pretty',
         ];
         $heading = [
             'margin' => '0',
-            'font-family' => $titleFont,
-            'font-weight' => '400',
-            'letter-spacing' => '.19em',
-            'line-height' => $tok('nm-heading-leading', '1.2'),
-            'text-transform' => 'uppercase',
+            'font-family' => $siteFont,
+            'font-weight' => '500',
+            'letter-spacing' => '-.02em',
+            'line-height' => $tok('nm-heading-leading', '1.3'),
+            'text-transform' => 'none',
             'text-wrap' => 'balance',
             'overflow-wrap' => 'break-word',
         ];
@@ -202,12 +204,20 @@
 
         // ---- heading levels: [default size, compact size] --------------------------------------
         $levels = [
-            'h1' => ['clamp(1.75rem, 3vw, 2.5rem)', 'clamp(1.5rem, 2.4vw, 2rem)'],
-            'h2' => ['clamp(.75rem, 1.3vw, 1rem)', '.875rem'],
-            'h3' => ['var(--nm-text-heading-size, .9rem)', '.8rem'],
-            'h4' => ['.85rem', '.78rem'],
-            'h5' => ['.8rem', '.75rem'],
-            'h6' => ['.75rem', '.7rem'],
+            'h1' => ['clamp(1.75rem, calc(1rem + 3.125vw), 2.25rem)', 'clamp(1.5rem, 2.4vw, 2rem)'],
+            'h2' => ['clamp(1.25rem, calc(1.125rem + .4vw), 1.5rem)', '1.25rem'],
+            'h3' => ['1.125rem', '1.125rem'],
+            'h4' => ['1rem', '1rem'],
+            'h5' => ['.9375rem', '.9375rem'],
+            'h6' => ['.875rem', '.875rem'],
+        ];
+        $levelStyles = [
+            'h1' => ['line-height' => '1.2', 'letter-spacing' => '-.03em'],
+            'h2' => ['line-height' => '1.3'],
+            'h3' => ['line-height' => '1.4'],
+            'h4' => ['line-height' => '1.4'],
+            'h5' => ['line-height' => '1.4'],
+            'h6' => ['line-height' => '1.4'],
         ];
 
         // ---- modifiers (ORDER = PRECEDENCE: faces, sizes, colour, layout, links) -----------------
@@ -261,7 +271,7 @@
             'p' => ['element' => 'p', 'style' => $paragraph, 'modifiers' => ['small', 'strong', ...$textMods]],
             'lead' => ['element' => 'p', 'style' => [
                 ...$paragraph,
-                'font-size' => $tok('nm-text-lead-size', '1rem'),
+                'font-size' => $tok('nm-text-lead-size', '17px'),
                 'line-height' => $tok('nm-text-lead-leading', '1.55'),
             ], 'modifiers' => ['strong', ...$textMods]],
             'eyebrow' => ['element' => 'p', 'style' => [
@@ -301,12 +311,11 @@
         foreach ($levels as $level => [$size]) {
             $tags[$level] = [
                 'element' => $level,
-                'style' => [...$heading, 'font-size' => $tok('nm-heading-'.$level.'-size', $size)],
+                'style' => [...$heading, ...$levelStyles[$level], 'font-size' => $tok('nm-heading-'.$level.'-size', $size)],
                 'modifiers' => $headingMods,
             ];
         }
         $tags['h1']['modifiers'][] = 'contact';
-        $tags['h1']['implies'] = ['hero' => 'silky']; // h1-hero keeps its editorial display face.
 
         // ---- raw CSS: states, media, script safety -------------------------------------------
         $rawCss = [
