@@ -167,7 +167,7 @@ use App\Studio\Presentation\ImagenPreloads;
         <header class="nm-service-detail-intro">
             <x-text tag="p" class="nm-service-detail-category">{{ $service['category'] }} <span aria-hidden="true">·</span> {{ $service['status'] }}</x-text>
             <x-text tag="h1-hero" style="margin:27px 0">{{ __t($service['name'] ?? '') }}</x-text>
-            <x-text tag="p" class="nm-service-detail-lead">{{ $service['introduction'] }}</x-text>
+            <x-text tag="lead" class="nm-service-detail-lead">{{ $service['introduction'] }}</x-text>
             @if (! empty($service['price_display']))
                 <x-text tag="p" class="nm-service-detail-price">{{ $service['price_display'] }} <span>· final scope confirmed in writing</span></x-text>
             @endif

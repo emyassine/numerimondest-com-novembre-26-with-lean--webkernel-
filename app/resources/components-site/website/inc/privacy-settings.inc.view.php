@@ -34,7 +34,7 @@
 <section class="nm-privacy-settings" data-nm-privacy-settings data-surface="{{ $surface }}" aria-label="Privacy and accessibility settings">
     @if ($surface === 'page')
         <header class="nm-privacy-settings__intro">
-            <x-text tag="p" class="nm-privacy-settings__eyebrow">Your browser, your choices</x-text>
+            <x-text tag="eyebrow" class="nm-privacy-settings__eyebrow">Your browser, your choices</x-text>
             <x-text tag="h1-silk">Cookie and accessibility settings</x-text>
             <x-text tag="p" class="nm-privacy-settings__intro-copy">Review storage this page can access and adjust how the site appears on this device.</x-text>
         </header>

@@ -69,9 +69,9 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
 
     <main class="nm-page nm-shortlist-page">
         <header class="nm-shortlist-heading">
-            <x-text tag="p" class="nm-shortlist-kicker">Numerimondes · Private shortlist</x-text>
+            <x-text tag="eyebrow" class="nm-shortlist-kicker">Numerimondes · Private shortlist</x-text>
             <x-text tag="h1-hero" style="margin-bottom:22px">Your shortlist</x-text>
-            <x-text tag="p">Add or remove offers here or from a service page. Your shortlist stays in sync with the private discussion form, so the offers you choose travel with your request.</x-text>
+            <x-text tag="lead">Add or remove offers here or from a service page. Your shortlist stays in sync with the private discussion form, so the offers you choose travel with your request.</x-text>
         </header>
 
         <div class="nm-inquiry-offer-grid" id="nm-shortlist-services" data-shortlist-grid aria-label="Your saved service offers">

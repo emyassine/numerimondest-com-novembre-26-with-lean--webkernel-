@@ -96,7 +96,7 @@
         <section class="nm-about-intro bleed-page" data-srs-header-tone="light">
             <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
                 <x-text tag="h1-hero">Business insight.<br>Technology. Specialist teams.</x-text>
-                <x-text tag="p" class="bigger">{{ $about['intro'] }}</x-text>
+                <x-text tag="lead" class="bigger">{{ $about['intro'] }}</x-text>
             </x-studio::imagen>
         </section>
 

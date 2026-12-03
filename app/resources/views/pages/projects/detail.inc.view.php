@@ -187,7 +187,7 @@ use App\Studio\Presentation\ImagenPreloads;
 
             <div class="nm-project-detail-summary">
                 <x-text tag="h1-hero" style="margin-bottom:24px">{{ $project['headline'] }}</x-text>
-                <x-text tag="p">{{ $project['introduction'] }}</x-text>
+                <x-text tag="lead">{{ $project['introduction'] }}</x-text>
             </div>
         </header>
 

@@ -168,7 +168,7 @@ use Webkernel\Session\Session;
             @endif
         </x-text>
         <x-text tag="h1-hero">A private discussion.</x-text>
-        <x-text tag="p" class="nm-service-inquiry-lead">
+        <x-text tag="lead" class="nm-service-inquiry-lead">
             @if ($isClientConnected)
                 Your CRM client account is connected. Continue the request in the CRM with the offers you selected here.
             @elseif ($isStaffConnected)

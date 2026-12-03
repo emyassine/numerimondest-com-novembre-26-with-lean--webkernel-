@@ -37,11 +37,11 @@
             <section class="nm-home-hero-2">
                 <div class="nm-home-hero-2__top">
                     <div>
-                        <x-text tag="p" class="label-text eyebrow-label">Advisory · Systems · Global Execution</x-text>
+                        <x-text tag="eyebrow" class="eyebrow-label">Advisory · Systems · Global Execution</x-text>
                         <x-text tag="h1-hero">Move with purpose.<br><em>Complex execution,</em><br>delivered cleanly.</x-text>
                     </div>
                     <div class="nm-home-hero-2__right">
-                        <x-text tag="p" class="lead-text secondary-text">The world moves fast. We help your business move with precision—strengthening operations, grounding decisions in frontline research, and building the systems and teams required to turn ambitious mandates into reality.</x-text>
+                        <x-text tag="lead-muted" class="lead-text secondary-text">The world moves fast. We help your business move with precision—strengthening operations, grounding decisions in frontline research, and building the systems and teams required to turn ambitious mandates into reality.</x-text>
                         <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a Mandate <span aria-hidden="true">→</span></x-webkernel-platform::button>
                         <x-text tag="p" class="small-text secondary-text">We accept a very limited number of client engagements at any time to ensure direct principal involvement.</x-text>
                     </div>
@@ -87,7 +87,7 @@
                 <x-text tag="h2-hero">What could your next opportunity become?</x-text>
             </div>
             <div>
-                <x-text tag="p">Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference. <a href="{{ simple_site('studio', 'contact') }}" style="display:inline;color:var(--text-accent,var(--primary-600));font-weight:600;text-decoration:underline;text-underline-offset:.18em">Request a private discussion.</a></x-text>
+                <x-text tag="p">Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference. <x-text tag="a-primary" :href="simple_site('studio', 'contact')">Request a private discussion.</x-text></x-text>
             </div>
         </section>
     </main>

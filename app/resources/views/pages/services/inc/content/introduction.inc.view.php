@@ -13,7 +13,7 @@
 }
 </style>
 <header class="nm-page-heading">
-    <x-text tag="p" class="nm-services-kicker">Numerimondes Practice · Commissioned work · {{ $mandate_count }} mandates</x-text>
+    <x-text tag="eyebrow" class="nm-services-kicker">Numerimondes Practice · Commissioned work · {{ $mandate_count }} mandates</x-text>
     <x-text tag="h1-hero">Find the right mandate for your next move.</x-text>
-    <x-text tag="p" class="nm-services-intro">Commissioned outcomes, scoped with clarity. Select individual deliverables, operational sprints, or retained desks—every engagement is led directly by Numerimondes partners under a single written brief.</x-text>
+    <x-text tag="lead" class="nm-services-intro">Commissioned outcomes, scoped with clarity. Select individual deliverables, operational sprints, or retained desks—every engagement is led directly by Numerimondes partners under a single written brief.</x-text>
 </header>
