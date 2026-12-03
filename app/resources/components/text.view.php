@@ -1,22 +1,60 @@
-@props(['tag' => 'p'])
 {{--
-    Text style tokens used below:
-    - --nm-text-size and --nm-text-leading are the site's default body size and line height.
-      Their defaults are declared in css/studio/text-styles.css; the component supplies a
-      fallback so it remains readable when that stylesheet is unavailable.
-    - --nm-text-lead-size and --nm-text-lead-leading let the site tune lead copy independently.
-      They intentionally have component fallbacks because no global value is required.
-    - --nm-text-small-size, --nm-text-small-leading, and --nm-text-label-size control compact
-      supporting text and labels; their site defaults also live in css/studio/text-styles.css.
-    - --nm-title and --nm-body are the site's title and body font stacks, defined in
-      css/studio/base.css. --nm-body resolves through --nm-font-stack, which selects sensible
-      language-specific font fallbacks there.
-    - --text-primary, --text-secondary, and --text-accent are theme-level semantic colors.
-      Theme styles define them (for example css/nm-studio.css); local fallbacks keep text usable
-      when no theme token is available. --primary-600 is the theme's primary color fallback.
-    Keep these values as CSS variables so themes and accessibility preferences can adjust them
-    without changing this component's semantic tag registry.
+    <x-text> typography and registry guide
+
+    TAGS AND VARIANTS
+    The `tag` prop selects both the semantic HTML element and its visual role. A base tag owns
+    its element and base style; each `-suffix` is a style overlay, and nested suffixes compose
+    in order. For example, `h2-hero-silky` resolves as h2 -> hero -> silky. Keep variants in
+    this registry instead of inventing one-off heading classes.
+
+    - p: body copy. p-muted and p-active change only its semantic text color; p-small uses the
+      compact size and removes paragraph margin. lead is larger introductory copy; lead-muted
+      also uses the secondary text color. eyebrow is a compact uppercase section label.
+    - h1 and h2: semantic headings in the Brown title face, tracked and uppercase by default.
+      `-silky` changes the face to the display serif, removes uppercase, and tightens tracking;
+      it retains the browser's semantic heading size. `-hero` adds responsive display sizing
+      (clamp(2rem, 4vw, 3.6rem)) and includes the silky display treatment on h1. Use h1-hero for
+      the page's main display heading. h2-hero-silky composes the h2 level, hero scale, and silky
+      face explicitly. `h1-contact` is the compact heading inside the contact flow; `h2-label`
+      is a small uppercase section label.
+    - h3 through h6: semantic heading levels using the standard title face.
+    - span, span-muted, span-active: inline text with optional semantic color.
+    - a-primary: inline primary action link; it does not change the semantic anchor element.
+
+    FONT SYSTEM (defaults in css/studio/base.css and css/nm-studio.css)
+    - --nm-title is the BrownLLMain title stack, with Arial/sans-serif fallback. Standard
+      headings and eyebrows use it. BrownLLMain is the site's branded uppercase/label face.
+    - --font-display is the theme's display stack (Romie, Georgia, serif fallback). Silky and
+      hero headings use it for editorial display typography. Keep it tokenized so the theme can
+      change the display face without editing this view.
+    - --nm-body resolves to --nm-font-stack. Its Latin order is Estedad, BrownLLMain, Arial;
+      Arabic uses IBM Plex Sans Arabic, Estedad, Rubik, Noto Naskh Arabic; Hebrew uses Noto Sans
+      Hebrew and David Libre; CJK uses Noto Sans JP/SC/KR plus Hiragino/PingFang; Urdu uses Noto
+      Nastaliq Urdu then Arabic faces. `:lang(...)` rules in base.css reorder these stacks per
+      language. The eyebrow uses this body stack.
+
+    TYPE SCALE (defaults in css/studio/text-styles.css)
+    - --nm-text-size (14px) and --nm-text-leading (1.55) are body-copy size and line height.
+    - --nm-text-lead-size (1rem fallback) and --nm-text-lead-leading (1.55 fallback) tune leads.
+    - --nm-text-small-size (.8rem) and --nm-text-small-leading (1.45) tune compact copy.
+    - --nm-text-label-size (.75rem) tunes eyebrows and section labels.
+    Defaults live in the stylesheet; fallbacks here keep the component usable if it is omitted.
+
+    COLOR TOKENS
+    --text-primary and --text-secondary are semantic theme colors defined by nm-studio as #111
+    and translucent #111. --text-accent is used when supplied by the active theme; otherwise
+    a-primary falls through to --primary-600, then #2563eb. The primary palette scale is mapped
+    by dependable-ui.themes.css. Prefer semantic tokens over literal colors.
+
+    RELATED SITE ROOT TOKENS (defined in css/studio/base.css)
+    --nm-ink (#111), --nm-muted (translucent ink), and --nm-line (translucent ink border) are
+    the site's foundational ink, muted ink, and divider colors. This component uses semantic
+    theme text colors instead, so those roles can respond to theme changes consistently.
+
+    Keep typography, color, and scale tokenized so themes, language rules, and accessibility
+    settings can adapt the site without changing its semantic tag registry.
 --}}
+@props(['tag' => 'p'])
 @php
     $paragraphStyle = [
         'font-size' => 'var(--nm-text-size, 14px)',
@@ -31,16 +69,16 @@
         'letter-spacing' => '.19em',
         'text-transform' => 'uppercase',
     ];
-    $heroHeadingStyle = [
+    $silkyHeadingStyle = [
         'margin' => '0',
         'color' => 'inherit',
-        'font-family' => 'Romie, Georgia, serif',
-        'font-size' => 'clamp(2rem, 4vw, 3.6rem)',
+        'font-family' => 'var(--font-display, Romie, Georgia, serif)',
         'font-weight' => '400',
         'letter-spacing' => '-.025em',
         'line-height' => '1.12',
         'text-transform' => 'none',
     ];
+    $heroHeadingStyle = [...$silkyHeadingStyle, 'font-size' => 'clamp(2rem, 4vw, 3.6rem)'];
     // Suffix variants inherit their parent style; nested suffixes compose in order.
     $tags = [
         'p' => ['element' => 'p', 'style' => $paragraphStyle,
@@ -61,7 +99,7 @@
             'text-transform' => 'uppercase',
         ]],
         'h1' => ['element' => 'h1', 'style' => $headingStyle,
-            '-silky' => ['style' => $heroHeadingStyle],
+            '-silky' => ['style' => $silkyHeadingStyle],
             '-hero' => ['style' => $heroHeadingStyle],
             '-contact' => ['style' => [
                 'margin' => '0', 'font-family' => 'inherit', 'font-size' => '20px',
@@ -70,7 +108,7 @@
             ]],
         ],
         'h2' => ['element' => 'h2', 'style' => $headingStyle,
-            '-hero' => ['style' => $heroHeadingStyle, '-silky' => ['style' => ['font-family' => 'Romie, Georgia, serif']]],
+            '-hero' => ['style' => $heroHeadingStyle, '-silky' => ['style' => $silkyHeadingStyle]],
             '-label' => ['style' => [
             'display' => 'block', 'margin' => '0 0 1.25rem',
             'color' => 'var(--text-secondary, #64748b)', 'font-size' => 'var(--nm-text-label-size, .75rem)',
