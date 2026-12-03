@@ -87,7 +87,7 @@ body {
   font-family: var(--nm-body);
   font-size: 18px;
   line-height: 1.22;
-  letter-spacing: .02em;
+  letter-spacing: normal;
 }
 
 /* Keep inline content links visibly distinct from surrounding copy. */
