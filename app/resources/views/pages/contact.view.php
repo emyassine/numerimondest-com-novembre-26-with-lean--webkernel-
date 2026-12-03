@@ -88,7 +88,7 @@
 
         <header class="nm-contact__header" data-contact-header hidden>
             <button type="button" class="nm-contact__back" data-contact-back aria-label="Go back" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>
+                {!! icon('arrow-left', set: 'lucide', width: 19, height: 19, attributes: ['aria-hidden' => true]) !!}
             </button>
             <div class="nm-contact__heading">
                 <h1 class="nm-contact__title" tabindex="-1" data-contact-title>Get in touch</h1>
@@ -103,7 +103,7 @@
 
             <div data-contact-view="directory" hidden>
                 <div class="nm-contact__search" data-contact-search-wrap hidden>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    {!! icon('search', set: 'lucide', width: 19, height: 19, attributes: ['aria-hidden' => true]) !!}
                     <input type="search" data-contact-search placeholder="Search people or countries" aria-label="Search contacts">
                 </div>
                 <div class="nm-contact__list" data-contact-directory-list></div>
@@ -132,15 +132,9 @@
 
             <div data-contact-view="account" hidden>
                 <div class="nm-contact__list" data-contact-account-list>
-                    <a class="nm-contact__item" href="{{ Crm::clientLoginUrl() }}" target="_blank" rel="noopener noreferrer" data-contact-static-icon="login">
-                        <span class="nm-contact__icon" aria-hidden="true"></span><span class="nm-contact__item-copy"><strong>Sign in to your account</strong><small>Access your projects, requests and support tickets.</small></span><span class="nm-contact__end" data-contact-arrow="external" aria-hidden="true"></span>
-                    </a>
-                    <a class="nm-contact__item" href="{{ Crm::clientRegistrationUrl() }}" target="_blank" rel="noopener noreferrer" data-contact-static-icon="user-plus">
-                        <span class="nm-contact__icon" aria-hidden="true"></span><span class="nm-contact__item-copy"><strong>Create a client account</strong><small>Register to manage your requests.</small></span><span class="nm-contact__end" data-contact-arrow="external" aria-hidden="true"></span>
-                    </a>
-                    <button type="button" class="nm-contact__item" data-contact-open="account-help" data-contact-static-icon="support">
-                        <span class="nm-contact__icon" aria-hidden="true"></span><span class="nm-contact__item-copy"><strong>Get account assistance</strong><small>Ask for help with access or an existing account.</small></span><span class="nm-contact__end" data-contact-arrow="next" aria-hidden="true"></span>
-                    </button>
+                    <x-card-item href="{{ Crm::clientLoginUrl() }}" target="_blank" rel="noopener noreferrer" icon="log-in" trailing-icon="arrow-up-right" title="Sign in to your account" description="Access your projects, requests and support tickets." />
+                    <x-card-item href="{{ Crm::clientRegistrationUrl() }}" target="_blank" rel="noopener noreferrer" icon="user-round-plus" trailing-icon="arrow-up-right" title="Create a client account" description="Register to manage your requests." />
+                    <x-card-item tag="button" icon="life-buoy" title="Get account assistance" description="Ask for help with access or an existing account." data-contact-open="account-help" />
                 </div>
             </div>
 
@@ -192,6 +186,8 @@
         <footer class="nm-contact__footer" data-contact-footer hidden>
             <button type="button" data-contact-open="root" class="nm-contact__text-button">All contact options</button>
         </footer>
+        <template data-contact-card-template="link"><x-card-item href="#" icon="link" title="" /></template>
+        <template data-contact-card-template="button"><x-card-item tag="button" icon="link" title="" /></template>
     </section>
 </main>
 
@@ -264,30 +260,20 @@
 @media (max-width: 420px) { .nm-contact__fields { grid-template-columns: 1fr; } .nm-contact__header { padding-inline: 17px; } .nm-contact__body { padding-inline: 8px; } .nm-contact__footer { padding-inline: 17px; } }
 </style>
 
+<span hidden data-contact-icon-bank aria-hidden="true">
+    @foreach (['mail','message-circle','send','linkedin','phone','send-horizontal','users-round','globe-2','building-2','user-round','log-in','user-round-plus','life-buoy','chevron-right','arrow-up-right','link','check','search','arrow-left'] as $contactIcon)
+        <span data-contact-icon="{{ $contactIcon }}">{!! icon($contactIcon, set: 'lucide', width: 19, height: 19, attributes: ['aria-hidden' => true]) !!}</span>
+    @endforeach
+</span>
+
 <script>
 (() => {
-    const icons = {
-        message: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 6 9 7 9-7"/>',
-        email: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 6 9 7 9-7"/>',
-        whatsapp: '<path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.8a8.5 8.5 0 1 1 16.2-4Z"/><path d="M9 7.5c-.5-.4-1.3.1-1.5.7-.8 2.3 3.7 7.2 6.3 7.4 1 .1 2.3-.8 2.3-1.7 0-.3-2.5-1.5-2.7-1.2l-.8 1c-1.4-.7-2.8-2-3.4-3.4l.8-.9c.2-.3-.7-1.8-1-1.9Z"/>',
-        linkedin: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"/>',
-        phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 2l-1.3 1.3a14 14 0 0 0 4.5 4.5l1.3-1.3a2 2 0 0 1 2-.6l2.8.5a2 2 0 0 1 2.7 2Z"/>',
-        telegram: '<path d="m22 3-7 18-4-8-8-4 19-6ZM22 3 11 13"/>',
-        teams: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M6 9h6M9 9v6m8-5h4v5a3 3 0 0 1-4 3M17 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>',
-        globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>',
-        company: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4M8 7h1m6 0h1M8 11h1m6 0h1"/>',
-        person: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-        account: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-        login: '<path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/>',
-        'user-plus': '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6m-3-3h6"/>',
-        support: '<path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14v3a2 2 0 0 0 2 2h2v-7H5a2 2 0 0 0-2 2Zm18 0v3a2 2 0 0 1-2 2h-2v-7h2a2 2 0 0 1 2 2ZM19 19a3 3 0 0 1-3 3h-4"/>',
-        next: '<path d="m9 18 6-6-6-6"/>',
-        external: '<path d="M13 5h6v6m0-6-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
-        send: '<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',
-        check: '<path d="m5 12 4 4L19 6"/>',
-        link: '<path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>',
+    const iconNames = { message:'mail', email:'mail', whatsapp:'message-circle', linkedin:'linkedin', phone:'phone', telegram:'send-horizontal', teams:'users-round', globe:'globe-2', company:'building-2', person:'user-round', account:'user-round', login:'log-in', 'user-plus':'user-round-plus', support:'life-buoy', next:'chevron-right', external:'arrow-up-right', send:'send', check:'check', link:'link' };
+    const cloneIcon = name => {
+        const key = iconNames[name] || name;
+        const source = document.querySelector(`[data-contact-icon="${CSS.escape(key)}"] svg`) || document.querySelector('[data-contact-icon="link"] svg');
+        return source ? source.cloneNode(true) : document.createElement('span');
     };
-    const svg = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.link}</svg>`;
     const element = (tag, className, text) => {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -318,7 +304,11 @@
         const personIcon = person => person.kind === 'company' ? 'company' : 'person';
         const isWeb = url => /^https:\/\//i.test(url);
         const row = ({ icon, label, detail, onClick, href, accent }) => {
-            const node = element(href ? 'a' : 'button', 'nm-contact__item');
+            const template = component.querySelector(`[data-contact-card-template="${href ? 'link' : 'button'}"]`);
+            const templateNode = template?.content.firstElementChild;
+            const node = templateNode?.classList.contains('nm-contact__item')
+                ? templateNode.cloneNode(true)
+                : element(href ? 'a' : 'button', 'nm-contact__item');
             if (href) {
                 node.href = href;
                 if (isWeb(href)) { node.target = '_blank'; node.rel = 'noopener noreferrer'; }
@@ -326,16 +316,45 @@
                 node.type = 'button';
                 node.addEventListener('click', onClick);
             }
-            const glyph = element('span', 'nm-contact__icon' + (accent ? ' nm-contact__icon--whatsapp' : ''));
-            glyph.innerHTML = svg(icon);
-            const copy = element('span', 'nm-contact__item-copy');
-            copy.append(element('strong', '', label));
-            if (detail) copy.append(element('small', '', detail));
-            const arrow = element('span', 'nm-contact__end');
-            arrow.innerHTML = svg(href ? 'external' : 'next');
-            node.append(glyph, copy, arrow);
+            const glyph = node.querySelector('.nm-contact__icon') || element('span', 'nm-contact__icon');
+            glyph.classList.toggle('nm-contact__icon--whatsapp', Boolean(accent));
+            glyph.replaceChildren(cloneIcon(icon));
+            const titleNode = node.querySelector('[data-card-item-title]') || element('strong', '', label);
+            titleNode.textContent = label;
+            const copy = node.querySelector('.nm-contact__item-copy') || element('span', 'nm-contact__item-copy');
+            let descriptionNode = node.querySelector('[data-card-item-description]');
+            if (detail) {
+                if (descriptionNode) descriptionNode.textContent = detail;
+                else {
+                    const small = element('small', '', detail);
+                    small.dataset.cardItemDescription = '';
+                    descriptionNode = small;
+                }
+            } else descriptionNode?.remove();
+            if (!titleNode.parentElement) copy.append(titleNode);
+            if (descriptionNode && !descriptionNode.parentElement) copy.append(descriptionNode);
+            const arrow = node.querySelector('.nm-contact__end') || element('span', 'nm-contact__end');
+            arrow.replaceChildren(cloneIcon(href ? 'external' : 'next'));
+            if (!glyph.parentElement) node.append(glyph);
+            if (!copy.parentElement) node.append(copy);
+            if (!arrow.parentElement) node.append(arrow);
             return node;
         };
+        for (const source of component.querySelectorAll('x-card-item')) {
+            if (source.closest('template')) continue;
+            const href = source.getAttribute('href');
+            const replacement = row({
+                icon: source.getAttribute('icon') || 'link',
+                label: source.getAttribute('title') || '',
+                detail: source.getAttribute('description') || '',
+                href: source.getAttribute('tag') === 'button' ? null : href,
+            });
+            for (const name of ['target', 'rel', 'data-contact-open']) {
+                const value = source.getAttribute(name);
+                if (value !== null) replacement.setAttribute(name, value);
+            }
+            source.replaceWith(replacement);
+        }
         const group = label => element('p', 'nm-contact__group', label);
         const go = next => {
             if (submitting) return;
@@ -401,7 +420,7 @@
             const person = recipients.find(person => person.id === state.id);
             const list = $('[data-contact-recipient-list]');
             list.replaceChildren();
-            $('[data-contact-recipient-icon]').innerHTML = svg(personIcon(person));
+            $('[data-contact-recipient-icon]').replaceChildren(cloneIcon(personIcon(person)));
             $('[data-contact-recipient-name]').textContent = person.label;
             $('[data-contact-recipient-description]').textContent = person.description;
             const country = $('[data-contact-recipient-country]');
@@ -452,11 +471,9 @@
             } else { form.elements.message.placeholder = ''; }
             if (focus) title.focus({preventScroll:true});
         };
-        for (const node of component.querySelectorAll('[data-contact-static-icon]')) node.querySelector('.nm-contact__icon').innerHTML = svg(node.dataset.contactStaticIcon);
-        for (const node of component.querySelectorAll('[data-contact-arrow]')) node.innerHTML = svg(node.dataset.contactArrow);
-        $('[data-contact-submit-icon]').innerHTML = svg('send');
-        $('[data-contact-external-icon]').innerHTML = svg('external');
-        $('[data-contact-success-icon]').innerHTML = svg('check');
+        $('[data-contact-submit-icon]').append(cloneIcon('send'));
+        $('[data-contact-external-icon]').append(cloneIcon('external'));
+        $('[data-contact-success-icon]').append(cloneIcon('check'));
         back.addEventListener('click', () => {
             if (!history.length || submitting) return;
             state = history.pop();
@@ -484,7 +501,7 @@
             submit.disabled = false;
             back.disabled = false;
             submit.replaceChildren(document.createTextNode('Send message '));
-            const icon = element('span'); icon.innerHTML = svg('send'); submit.append(icon);
+            const submitIcon = element('span'); submitIcon.append(cloneIcon('send')); submit.append(submitIcon);
             status.hidden = true;
             form.removeAttribute('aria-busy');
         });
