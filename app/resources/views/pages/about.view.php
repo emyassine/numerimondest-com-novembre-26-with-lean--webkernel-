@@ -62,43 +62,44 @@
     description="Founder-led consulting and solutions delivered by small specialist teams in Casablanca, Morocco."
 >
     <style>
-        .nm-about-intro {
+        .nm-about-intro.nm-hero {
             height:82vh;
             height:min(82svh,900px);
             min-height: 600px;
             padding:0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: flex-start;
+            display:flex;
+            justify-content:center;
+            align-items:center;
             color: #fffcf3;
-            text-align: left;
             background-color: #222;
             position:relative;
             overflow:hidden;
         }
-        .nm-about-intro .nm-imagen__content { display:flex; width:100%; height:100%; padding:90px max(var(--studio-page-gutter,50px),calc((100vw - var(--studio-page-width-desktop,1200px))/2)) 60px; flex-direction:column; justify-content:center; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 48%,rgba(0,0,0,.05)); }
-        .nm-about-intro > .nm-imagen.nm-about-hero { position:absolute; inset:0; height:100%; }
+        .nm-about-intro .nm-hero__header { position:relative; z-index:2; width:100%; max-width:1200px; margin-inline:auto; padding:90px max(var(--studio-page-gutter,50px),calc((100vw - var(--studio-page-width-desktop,1200px))/2)) 60px; }
+        .nm-about-intro .nm-hero__copy { max-width:550px; gap:30px; }
+        .nm-about-intro .nm-hero__description { margin:0; }
+        .nm-about-intro .nm-hero__after { position:absolute; z-index:1; inset:0; margin:0; }
+        .nm-about-intro .nm-hero__after::after { content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 48%,rgba(0,0,0,.05)); pointer-events:none; }
+        .nm-about-intro .nm-hero__after > .nm-imagen.nm-about-hero { position:absolute; inset:0; height:100%; }
         .nm-about-hero .nm-imagen__image { object-position:center 28%; }
-        .nm-about-intro h1 { max-width: 550px; }
-        .nm-about-intro p {
-            max-width: 550px;
-            margin: 30px 0 0;
-        }
         @media (max-width: 700px) {
-            .nm-about-intro { height:76vh; height:76svh; min-height:500px; padding:0; align-items:flex-start; text-align:left; }
-            .nm-about-intro .nm-imagen__content { padding:85px var(--studio-page-gutter,20px) 45px; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.4)); }
-            .nm-about-intro p { margin:30px 0 0; }
-            .nm-about-intro h1 { max-width: 12.49rem; }
+            .nm-about-intro.nm-hero { height:76vh; height:76svh; min-height:500px; padding:0; align-items:flex-start; }
+            .nm-about-intro .nm-hero__header { padding:85px var(--studio-page-gutter,20px) 45px; }
+            .nm-about-intro .nm-hero__copy { max-width:12.49rem; gap:30px; }
+            .nm-about-intro .nm-hero__after::after { background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.4)); }
         }
     </style>
     <main class="nm-page nm-about-page">
-        <section class="nm-about-intro bleed-page" data-srs-header-tone="light">
-            <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
-                <x-text tag="h1-hero">Business insight.<br>Technology. Specialist teams.</x-text>
-                <x-text tag="lead" class="bigger">{{ $about['intro'] }}</x-text>
-            </x-studio::imagen>
-        </section>
+        <x-hero class="nm-about-intro bleed-page" data-srs-header-tone="light">
+            <x-slot name="eyebrow"><x-text tag="eyebrow-inverse">About Numerimondes</x-text></x-slot>
+            <x-slot name="header"><x-text tag="h1-inverse">Business insight.<br>Technology. Specialist teams.</x-text></x-slot>
+            <x-slot name="description"><x-text tag="lead-inverse">{{ $about['intro'] }}</x-text></x-slot>
+            <x-slot name="actions">
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a mandate <span aria-hidden="true">→</span></x-webkernel-platform::button>
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'services')" color="gray" outlined>Explore services <span aria-hidden="true">→</span></x-webkernel-platform::button>
+            </x-slot>
+            <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero" />
+        </x-hero>
 
         <section class="nm-about-section">
             <div>

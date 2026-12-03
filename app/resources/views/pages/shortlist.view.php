@@ -46,7 +46,7 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
 >
     <style>
         .nm-shortlist-page { width:100%; max-width:1040px; min-height:70vh; margin:0 auto; padding:180px 0 120px; }
-        .nm-shortlist-heading { max-width:760px; margin-bottom:48px; }
+        .nm-shortlist-page .nm-shortlist-heading { max-width:760px; margin-bottom:48px; padding:0; }
         .nm-shortlist-kicker { margin:0 0 18px; color:#77746e; font:400 10px/1.4 var(--nm-title); letter-spacing:.15em; text-transform:uppercase; }
         .nm-shortlist-heading h1 { margin:0 0 22px; }
         .nm-shortlist-heading p:last-child { margin:0; font:400 17px/1.5 var(--nm-body); }
@@ -59,7 +59,7 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
         .nm-inquiry-offer-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr)); gap:10px; }
         @media (max-width:700px) {
             .nm-shortlist-page { padding:130px 0 75px; }
-            .nm-shortlist-heading { margin-bottom:32px; }
+            .nm-shortlist-page .nm-shortlist-heading { margin-bottom:32px; }
             .nm-shortlist-kicker { font-size:8px; }
             .nm-shortlist-heading p:last-child,.nm-shortlist-empty p { font-size:15px; }
             .nm-shortlist-action { font-size:8px; }
@@ -68,11 +68,15 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
     </style>
 
     <main class="nm-page nm-shortlist-page">
-        <header class="nm-shortlist-heading">
-            <x-text tag="eyebrow" class="nm-shortlist-kicker">Numerimondes · Private shortlist</x-text>
-            <x-text tag="h1-hero" style="margin-bottom:22px">Your shortlist</x-text>
-            <x-text tag="lead">Add or remove offers here or from a service page. Your shortlist stays in sync with the private discussion form, so the offers you choose travel with your request.</x-text>
-        </header>
+        <x-hero class="nm-shortlist-heading">
+            <x-slot name="eyebrow"><x-text tag="eyebrow" class="nm-shortlist-kicker">Numerimondes · Private shortlist</x-text></x-slot>
+            <x-slot name="header"><x-text tag="h1">Your shortlist</x-text></x-slot>
+            <x-slot name="description"><x-text tag="lead">Add or remove offers here or from a service page. Your shortlist stays in sync with the private discussion form, so the offers you choose travel with your request.</x-text></x-slot>
+            <x-slot name="actions">
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'services')" color="primary">Explore services <span aria-hidden="true">→</span></x-webkernel-platform::button>
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="gray" outlined>Contact us <span aria-hidden="true">→</span></x-webkernel-platform::button>
+            </x-slot>
+        </x-hero>
 
         <div class="nm-inquiry-offer-grid" id="nm-shortlist-services" data-shortlist-grid aria-label="Your saved service offers">
             @foreach ($shortlistedServices as $shortlistedService)

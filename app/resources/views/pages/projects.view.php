@@ -113,12 +113,15 @@
         }
     </style>
     <main class="nm-page nm-projects-page">
-        <section class="nm-about-section" style="margin-top: 5rem; padding-inline: 0">
-            <div><x-text tag="h1-hero">Ideas in development</x-text></div>
-            <div>
-                <x-text tag="lead">Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.</x-text>
-            </div>
-        </section>
+        <x-hero class="nm-projects-hero">
+            <x-slot name="eyebrow"><x-text tag="eyebrow">Numerimondes · Projects</x-text></x-slot>
+            <x-slot name="header"><x-text tag="h1">Ideas in development</x-text></x-slot>
+            <x-slot name="description"><x-text tag="lead">Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.</x-text></x-slot>
+            <x-slot name="actions">
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'services')" color="primary">Explore services <span aria-hidden="true">→</span></x-webkernel-platform::button>
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="gray" outlined>Discuss a project <span aria-hidden="true">→</span></x-webkernel-platform::button>
+            </x-slot>
+        </x-hero>
         <section class="nm-projects nm-projects--grid nm-projects--listing" aria-label="Numerimondes projects">
             @foreach ($projects as $project)
             <article
