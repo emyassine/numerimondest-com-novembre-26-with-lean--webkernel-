@@ -84,7 +84,7 @@
         @endif
         <section class="nm-about-section nm-home-opportunity">
             <div>
-                <x-text tag="h2-hero">What could your next opportunity become?</x-text>
+                <x-text tag="h2">What could your next opportunity become?</x-text>
             </div>
             <div>
                 <x-text tag="p">Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference. <x-text tag="a-primary" :href="simple_site('studio', 'contact')">Request a private discussion.</x-text></x-text>

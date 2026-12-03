@@ -5,6 +5,7 @@
         'font-size' => 'var(--nm-text-size, 14px)',
         'line-height' => 'var(--nm-text-leading, 1.55)',
         'font-weight' => '400',
+        'white-space' => 'normal',
     ];
     $leadStyle = [...$paragraphStyle, 'font-size' => 'var(--nm-text-lead-size, 1rem)', 'line-height' => 'var(--nm-text-lead-leading, 1.55)'];
     $headingStyle = [
