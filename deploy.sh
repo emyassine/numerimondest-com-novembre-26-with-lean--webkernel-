@@ -284,6 +284,36 @@ print_sync_summary() {
 
 load_composer_path_repositories || exit 1
 
+# A Webkernel target is rebuilt after the sync loop. Never allow an incomplete
+# enabled entry to be silently skipped by that loop and then build stale remote
+# files: require every enabled deployment to declare a usable source and target.
+if ! jq -e '
+    all(.deploys | to_entries[];
+        if (.value | has("enable")) and (.value.enable != true) and (.value.enable != 1) then true
+        else
+            ((.value.source | type) == "string" and (.value.source | length) > 0)
+            and ((.value.dest | type) == "string" and (.value.dest | length) > 0)
+            and ((.value.type | type) == "string" and (.value.type | length) > 0)
+        end
+    )
+' "$CONFIG" >/dev/null; then
+    err 'Every enabled deployment must define non-empty source, dest, and type values; refusing to build remote artifacts without a source sync.'
+    exit 1
+fi
+
+while IFS=$'\t' read -r DEPLOY_NAME DEPLOY_SOURCE; do
+    [[ -n "$DEPLOY_NAME" && -n "$DEPLOY_SOURCE" ]] || continue
+    if [[ "$DEPLOY_SOURCE" = /* ]]; then
+        DEPLOY_SOURCE_DIR=$DEPLOY_SOURCE
+    else
+        DEPLOY_SOURCE_DIR="$ROOT/$DEPLOY_SOURCE"
+    fi
+    if [[ ! -d "$DEPLOY_SOURCE_DIR" ]]; then
+        err "Source directory for $DEPLOY_NAME does not exist: $DEPLOY_SOURCE_DIR"
+        exit 1
+    fi
+done < <(jq -r '.deploys | to_entries[] | select(if (.value | has("enable")) then (.value.enable == true or .value.enable == 1) else true end) | [.key, .value.source] | @tsv' "$CONFIG")
+
 # ------------------------------- Header -------------------------------
 printf '\n%s%s+-- Numerimondes : deploy --+%s\n' "$BOLD" "$MAGENTA" "$RESET"
 printf '  %sProject %s %s\n' "$DIM" "$RESET" "$(basename "$ROOT")"
