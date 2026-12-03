@@ -2,6 +2,7 @@
 
 use App\Studio\Site\ServiceMandatePageProvider;
 use App\Studio\Site\ProjectPageProvider;
+use App\Studio\Site\LegalDocumentPageProvider;
 
 return [
     'sites' => [
@@ -10,7 +11,7 @@ return [
             'prefix' => '/',
             'canonical_url' => rtrim((string) (getenv('APP_URL') ?: 'https://numerimondes.com/'), '/'),
             'pages' => base_path('app/resources/views/pages'),
-            'page_providers' => [ServiceMandatePageProvider::class, ProjectPageProvider::class],
+            'page_providers' => [ServiceMandatePageProvider::class, ProjectPageProvider::class, LegalDocumentPageProvider::class],
             'view_namespace' => 'studio',
             'view_prefix' => 'pages',
             'llm' => base_path('public/llms.txt'),

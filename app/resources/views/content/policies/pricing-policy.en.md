@@ -1,5 +1,3 @@
-# Pricing and Engagement Policy
-
 Our published prices make it easier to understand the level of engagement before a conversation. They are starting points for defined scopes; the final scope, schedule and fee are confirmed in a written proposal.
 
 ## Minimum build standards
