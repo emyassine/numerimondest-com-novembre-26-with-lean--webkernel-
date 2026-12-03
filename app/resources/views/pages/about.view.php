@@ -62,43 +62,20 @@
     description="Founder-led consulting and solutions delivered by small specialist teams in Casablanca, Morocco."
 >
     <style>
-        .nm-about-intro.nm-hero {
-            height:82vh;
-            height:min(82svh,900px);
-            min-height: 600px;
-            padding:0;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            color: #fffcf3;
-            background-color: #222;
-            position:relative;
-            overflow:hidden;
-        }
-        .nm-about-intro .nm-hero__header { position:relative; z-index:2; width:100%; max-width:1200px; margin-inline:auto; padding:90px max(var(--studio-page-gutter,50px),calc((100vw - var(--studio-page-width-desktop,1200px))/2)) 60px; }
-        .nm-about-intro .nm-hero__copy { max-width:550px; gap:30px; }
-        .nm-about-intro .nm-hero__description { margin:0; }
-        .nm-about-intro .nm-hero__after { position:absolute; z-index:1; inset:0; margin:0; }
-        .nm-about-intro .nm-hero__after::after { content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 48%,rgba(0,0,0,.05)); pointer-events:none; }
-        .nm-about-intro .nm-hero__after > .nm-imagen.nm-about-hero { position:absolute; inset:0; height:100%; }
-        .nm-about-hero .nm-imagen__image { object-position:center 28%; }
-        @media (max-width: 700px) {
-            .nm-about-intro.nm-hero { height:76vh; height:76svh; min-height:500px; padding:0; align-items:flex-start; }
-            .nm-about-intro .nm-hero__header { padding:85px var(--studio-page-gutter,20px) 45px; }
-            .nm-about-intro .nm-hero__copy { max-width:12.49rem; gap:30px; }
-            .nm-about-intro .nm-hero__after::after { background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.4)); }
-        }
+        .nm-about-hero-illustration { width:100%; aspect-ratio:2.2; max-height:540px; background:var(--surface-muted,#e9e9e7); }
+        .nm-about-hero-illustration .nm-imagen__image { object-position:center 35%; }
+        @media (max-width:700px) { .nm-about-hero-illustration { aspect-ratio:1.25; max-height:none; } }
     </style>
     <main class="nm-page nm-about-page">
-        <x-hero class="nm-about-intro bleed-page" data-srs-header-tone="light">
-            <x-slot name="eyebrow"><x-text tag="eyebrow-inverse">About Numerimondes</x-text></x-slot>
-            <x-slot name="header"><x-text tag="h1-inverse">Business insight.<br>Technology. Specialist teams.</x-text></x-slot>
-            <x-slot name="description"><x-text tag="lead-inverse">{{ $about['intro'] }}</x-text></x-slot>
+        <x-hero>
+            <x-slot name="eyebrow"><x-text tag="eyebrow">About Numerimondes</x-text></x-slot>
+            <x-slot name="header"><x-text tag="h1">Business insight.<br>Technology. Specialist teams.</x-text></x-slot>
+            <x-slot name="description"><x-text tag="lead">{{ $about['intro'] }}</x-text></x-slot>
             <x-slot name="actions">
                 <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a mandate <span aria-hidden="true">→</span></x-webkernel-platform::button>
                 <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'services')" color="gray" outlined>Explore services <span aria-hidden="true">→</span></x-webkernel-platform::button>
             </x-slot>
-            <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero" />
+            <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero-illustration" :priority="true" class="nm-about-hero-illustration" />
         </x-hero>
 
         <section class="nm-about-section">
@@ -106,7 +83,7 @@
                 <x-text tag="h2">Built around the mission</x-text>
             </div>
             <div>
-                <x-text tag="p" class="bigger">{{ $about['about'] }}</x-text>
+                <x-text tag="p">{{ $about['about'] }}</x-text>
             </div>
         </section>
 
@@ -115,7 +92,7 @@
                 <x-text tag="h2">Clear aims. Project-specific outcomes.</x-text>
             </div>
             <div>
-                <x-text tag="p" class="bigger">Expected benefits are assessed for each engagement. Specific results depend on the project and its implementation; examples and visuals on this site are illustrative unless explicitly identified otherwise.</x-text>
+                <x-text tag="p">Expected benefits are assessed for each engagement. Specific results depend on the project and its implementation; examples and visuals on this site are illustrative unless explicitly identified otherwise.</x-text>
             </div>
         </section>
 
@@ -124,7 +101,7 @@
             .nm-founder-profile { min-width:0; }
             .nm-founder-profile h2 { margin:0 0 2rem; }
             .nm-founder-portrait { display:block; width:100%; aspect-ratio:1; background:#f1f5f9; object-fit:cover; object-position:center 35%; }
-            .nm-founder-profile h3 { margin:20px 0 7px; font:400 26px/1.2 Romie, Georgia, serif; letter-spacing:normal; text-transform:none; }
+            .nm-founder-profile h3 { margin:20px 0 7px; }
             .nm-founder-details { min-width:0; display:grid; gap:14px; }
             .nm-founder-section.fi-collapsed > .fi-section-content-ctn { display:none; }
             .nm-founder-section .fi-section-header-heading { font-size:11px; line-height:1.4; }
@@ -141,7 +118,6 @@
             .nm-founder-fact dd { margin:0; }
             @media (max-width:700px) {
                 .nm-about-page .nm-team { padding:0 0 50px; }
-                .nm-founder-profile h3 { font-size:24px; }
                 .nm-founder-fact { grid-template-columns:minmax(100px,.38fr) minmax(0,1fr); gap:12px; }
             }
         </style>
@@ -149,21 +125,7 @@
             <div>
                 @foreach ($about['team'] as $person)
                     <article class="nm-founder-profile">
-                      <x-text tag="h2-silky">Founder</x-text>
-                      <x-text tag="h2-italic">Founder</x-text>
-                      <x-text tag="h2-ui">Founder</x-text>
-                      <x-text tag="h2-label">Founder</x-text>
-                      <x-text tag="h2-hero">Founder</x-text>
-                      <x-text tag="h2-display">Founder</x-text>
-                      <x-text tag="h2-section">Founder</x-text>
-                      <x-text tag="h2-compact">Founder</x-text>
-                      <x-text tag="h2-muted">Founder</x-text>
-                      <x-text tag="h2-active">Founder</x-text>
-                      <x-text tag="h2-accent">Founder</x-text>
-                      <x-text tag="h2-inverse">Founder</x-text>
-                      <x-text tag="h2-center">Founder</x-text>
-                      <x-text tag="h2-measure">Founder</x-text>
-                      <x-text tag="h2-spaced">Founder</x-text>
+                      <x-text tag="h2">Founder</x-text>
                       <img
                             class="nm-founder-portrait"
                             src="{{ $person['images'][0]['src'] }}"
@@ -174,9 +136,9 @@
                             decoding="async"
                         >
                         <x-text tag="h3">{{ $person['name'] }}</x-text>
-                         <x-text tag="p" class="bigger secondary-text uppercase">{{ $person['role'] }}</x-text>
-                         <x-text tag="p" class="bigger mt-4">{{ $person['bio'] }}</x-text>
-                        <x-text tag="p" class="bigger secondary-text">{{ $about['profile']['positioning'] }}</x-text>
+                         <x-text tag="meta">{{ $person['role'] }}</x-text>
+                         <x-text tag="p">{{ $person['bio'] }}</x-text>
+                        <x-text tag="p-muted">{{ $about['profile']['positioning'] }}</x-text>
                     </article>
                 @endforeach
             </div>
@@ -203,7 +165,7 @@
                     </dl>
                 </x-webkernel-platform::section>
                 <x-webkernel-platform::section heading="Outside work" icon="heroicon-o-heart" :collapsed="true" :compact="true" class="nm-founder-section">
-                     <x-text tag="p" class="bigger">{{ $about['profile']['interests'] }}</x-text>
+                     <x-text tag="p">{{ $about['profile']['interests'] }}</x-text>
                 </x-webkernel-platform::section>
             </div>
         </section>

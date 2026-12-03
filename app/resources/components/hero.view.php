@@ -20,13 +20,15 @@ use function Webkernel\Platform\Support\is_slot_empty;
     display: grid;
     gap: clamp(2.5rem, 5vw, 4rem);
     width: 100%;
+    max-width: none;
 }
 .nm-hero__copy {
     display: grid;
     justify-items: start;
     gap: clamp(.75rem, 1.4vw, 1.125rem);
     min-width: 0;
-    max-width: 50rem;
+    width: 100%;
+    max-width: none;
 }
 .nm-hero__eyebrow,
 .nm-hero__heading,
@@ -37,7 +39,7 @@ use function Webkernel\Platform\Support\is_slot_empty;
 .nm-hero__description { width: 100%; }
 .nm-hero__heading > :is(h1, h2, h3, h4, h5, h6),
 .nm-hero__description > :is(p, div) { margin-block: 0; }
-.nm-hero__description { max-width: 48rem; }
+.nm-hero__description { max-width: 62rem; }
 .nm-hero__description .nm-t-lead { font-size: clamp(1rem, 1.1vw, 1.125rem); line-height: 1.5; }
 .nm-hero__actions {
     display: flex;
