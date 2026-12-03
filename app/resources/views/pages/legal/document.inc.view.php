@@ -121,7 +121,8 @@
                 <x-slot name="trigger">
                     <button type="button"><x-webkernel::icon icon="menu" set="lucide" width="16" height="16" aria-hidden="true" /> Menu</button>
                 </x-slot>
-                <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" :search-documents="$searchDocuments" />
+                <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" x-on:click="$dispatch('open-modal', { id: 'nm-legal-search-modal' })">Search documents</x-webkernel-platform::button>
+                <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
             </x-webkernel-platform::modal>
 
             <x-webkernel-platform::dropdown placement="bottom-end" width="sm" offset="4" shift teleport>
@@ -150,7 +151,8 @@
                   @markdown($documentContent, true)
               </article>
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
-                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :search-documents="$searchDocuments" :collapsible="true" :collapsible-children="true" />
+                  <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" x-on:click="$dispatch('open-modal', { id: 'nm-legal-search-modal' })">Search documents <kbd>⌘ K</kbd></x-webkernel-platform::button>
+                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="true" :collapsible-children="true" />
               </nav>
               @php $contentsSections = $documentSections; @endphp
               <aside class="nm-legal-document__contents">
@@ -173,5 +175,6 @@
               });
           });
         </script>
+        @include('global::website.inc.legal-search-modal.inc', ['search_documents' => $searchDocuments])
     </main>
 </x-studio::page>
