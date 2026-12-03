@@ -284,7 +284,7 @@ use Webkernel\Session\Session;
                         @endif
                     </div>
                     <label class="nm-service-request-field" for="service-request-message">What would you like to achieve? <span aria-hidden="true">*</span><textarea id="service-request-message" name="message" minlength="12" maxlength="5000" required></textarea></label>
-                    <label style="display:flex;align-items:flex-start;gap:10px"><input type="checkbox" name="privacy_consent" value="1" required><span>I agree that Numerimondes may use these details to respond to this enquiry. Read the <a href="{{ simple_site('studio', 'privacy') }}">privacy notice</a>.</span></label>
+                    <label style="display:flex;align-items:flex-start;gap:10px"><input type="checkbox" name="privacy_consent" value="1" required><span>I agree that Numerimondes may use these details to respond to this enquiry. Read the <a href="{{ simple_site('studio', 'legal/privacy') }}">privacy notice</a>.</span></label>
                     <x-webkernel-platform::button type="submit" color="primary">Send enquiry</x-webkernel-platform::button>
                 </form>
             </x-webkernel-platform::section>

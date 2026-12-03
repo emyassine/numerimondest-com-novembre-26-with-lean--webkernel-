@@ -36,8 +36,8 @@ use App\Studio\Integration\Crm\Crm;
     $nav_items['footer'][] = ['key' => 'staff-login', 'href' => Crm::staffLoginUrl(), 'label' => 'Staff login', 'external' => true];
     $nav_items['footer'][] = ['key' => 'privacy-settings', 'href' => $nav_base.'/settings', 'label' => 'Settings', 'class' => 'nm-footer-privacy', 'data_open_privacy_settings' => true];
     $nav_items['footer'][] = ['key' => 'phone', 'href' => $studio_config['contact']['phone']['href'], 'label' => $studio_config['contact']['phone']['display'], 'class' => 'nm-footer-email'];
-    $nav_items['footer'][] = ['key' => 'privacy', 'href' => $nav_base.'/privacy', 'label' => 'Privacy policy', 'class' => 'nm-footer-privacy'];
-    $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/pricing-policy', 'label' => 'Pricing and engagement', 'class' => 'nm-footer-privacy'];
+    $nav_items['footer'][] = ['key' => 'legal', 'href' => $nav_base.'/legal', 'label' => 'Legal documents', 'class' => 'nm-footer-privacy'];
+    $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/policies/pricing-policy', 'label' => 'Pricing and engagement', 'class' => 'nm-footer-privacy'];
 @endphp
 
 <style>
@@ -242,7 +242,7 @@ body {
 .nm-footer-email,
 .nm-footer-privacy,
 .nm-footer-copy {
-  color: var(--text-secondary, #475569);
+  color: color-mix(in srgb, var(--text-secondary, #475569) 82%, var(--text-primary, #111) 18%);
   font: 400 .625rem/1.5 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
   letter-spacing: .07em;
   text-decoration: none;
@@ -253,19 +253,9 @@ body {
 .nm-footer-email:hover,
 .nm-footer-privacy:hover { opacity: .56; }
 
-.nm-footer-links a,
-.nm-footer-email,
-.nm-footer-privacy {
-  color: var(--text-secondary, #475569);
-  color: color-mix(in srgb, var(--text-secondary, #475569) 82%, var(--text-primary, #111) 18%);
-}
-
 .nm-footer-copy {
-  color: var(--text-secondary, #64748b);
   font: 400 .6875rem/1.6 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
-  letter-spacing: 0;
   text-align: center;
-  text-transform: uppercase;
 }
 .nm-footer-email, .nm-footer-privacy { justify-self: center; text-align: center; }
 

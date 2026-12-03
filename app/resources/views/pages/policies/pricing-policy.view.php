@@ -1,5 +1,5 @@
 @php
-    $policyPath = base_path('app/resources/views/content/pricing-policy.en.md');
+    $policyPath = base_path('app/resources/views/content/policies/pricing-policy.en.md');
     $policyContent = file_get_contents($policyPath);
 
     if (! is_string($policyContent)) {

@@ -8,6 +8,9 @@ use Webkernel\Route\Route;
 
 $api_version = (int) 1;
 
+// Keep the former privacy URL working while the canonical document lives under /legal.
+Route::permanent_redirect('/privacy', '/legal/privacy');
+
 /*------------------------------------------*
 // Service Inquiry, Shortlist & Recommendations
 /*------------------------------------------*/

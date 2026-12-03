@@ -31,7 +31,6 @@
                 <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a mandate <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
                 <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'projects')" color="gray" outlined>View projects <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
             </x-slot>
-            <x-studio::imagen :images="[['src' => 'services/img/business-journey-workshop.jpg', 'alt' => 'A team mapping a business journey in a workshop', 'width' => 1200, 'height' => 800]]" storage-key="services-hero-illustration" :priority="true" class="nm-services-hero__illustration" />
         </x-hero>
 
         @include('studio::pages.services.inc.personalization.personalization-selector.inc', $pageData['selector'])

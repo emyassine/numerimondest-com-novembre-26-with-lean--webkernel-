@@ -2,7 +2,7 @@
 
 @php
     $settingsPageUrl = simple_site('studio', 'settings');
-    $privacyPageUrl = simple_site('studio', 'privacy');
+    $privacyPageUrl = simple_site('studio', 'legal/privacy');
 @endphp
 
 @once

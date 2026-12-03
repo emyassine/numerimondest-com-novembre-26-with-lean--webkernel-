@@ -1,5 +1,3 @@
-# Privacy and site data
-
 This notice describes privacy and data handling on the public Numerimondes website. Account-area and client-engagement processing are governed by their own notices and written agreements.
 
 ## Who operates this website
