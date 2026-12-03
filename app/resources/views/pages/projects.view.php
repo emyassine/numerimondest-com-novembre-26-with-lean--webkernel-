@@ -114,7 +114,7 @@
     </style>
     <main class="nm-page nm-projects-page">
         <section class="nm-about-section" style="margin-top: 5rem; padding-inline: 0">
-            <div><x-text tag="h2-hero">Ideas in development</x-text></div>
+            <div><x-text tag="h2-hero-silky">Ideas in development</x-text></div>
             <div>
                 <x-text tag="p">Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.</x-text>
             </div>

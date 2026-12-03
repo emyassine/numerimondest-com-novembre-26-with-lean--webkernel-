@@ -24,14 +24,17 @@
         'line-height' => '1.12',
         'text-transform' => 'none',
     ];
-    $textRegistry = [
-        'p' => ['element' => 'p', 'styles' => $paragraphStyle],
-        'p-muted' => ['element' => 'p', 'styles' => [...$paragraphStyle, 'color' => 'var(--text-secondary, #64748b)']],
-        'p-active' => ['element' => 'p', 'styles' => [...$paragraphStyle, 'color' => 'var(--text-primary, #111)']],
-        'p-small' => ['element' => 'p', 'styles' => ['margin' => '0', 'font-size' => 'var(--nm-text-small-size, .8rem)', 'line-height' => 'var(--nm-text-small-leading, 1.45)', 'font-weight' => '400']],
-        'lead' => ['element' => 'p', 'styles' => $leadStyle],
-        'lead-muted' => ['element' => 'p', 'styles' => [...$leadStyle, 'color' => 'var(--text-secondary, #64748b)']],
-        'eyebrow' => ['element' => 'p', 'styles' => [
+    // Suffix variants inherit their parent style; nested suffixes compose in order.
+    $tags = [
+        'p' => ['element' => 'p', 'style' => $paragraphStyle,
+            '-muted' => ['style' => ['color' => 'var(--text-secondary, #64748b)']],
+            '-active' => ['style' => ['color' => 'var(--text-primary, #111)']],
+            '-small' => ['style' => ['margin' => '0', 'font-size' => 'var(--nm-text-small-size, .8rem)', 'line-height' => 'var(--nm-text-small-leading, 1.45)']],
+        ],
+        'lead' => ['element' => 'p', 'style' => $leadStyle,
+            '-muted' => ['style' => ['color' => 'var(--text-secondary, #64748b)']],
+        ],
+        'eyebrow' => ['element' => 'p', 'style' => [
             'color' => 'var(--text-secondary, #64748b)',
             'font-family' => 'var(--nm-body, inherit)',
             'font-size' => 'var(--nm-text-label-size, .75rem)',
@@ -40,48 +43,79 @@
             'letter-spacing' => '.14em',
             'text-transform' => 'uppercase',
         ]],
-        'h1' => ['element' => 'h1', 'styles' => $headingStyle],
-        'h1-hero' => ['element' => 'h1', 'styles' => $heroHeadingStyle],
-        'h1-silk' => ['element' => 'h1', 'styles' => $heroHeadingStyle],
-        'h1-contact' => ['element' => 'h1', 'styles' => [
-            'margin' => '0', 'font-family' => 'inherit', 'font-size' => '20px',
-            'font-weight' => '650', 'letter-spacing' => '-.035em', 'line-height' => '1.25',
-            'text-transform' => 'none',
-        ]],
-        'h2' => ['element' => 'h2', 'styles' => $headingStyle],
-        'h2-hero' => ['element' => 'h2', 'styles' => $heroHeadingStyle],
-        'h2-label' => ['element' => 'h2', 'styles' => [
+        'h1' => ['element' => 'h1', 'style' => $headingStyle,
+            '-silky' => ['style' => $heroHeadingStyle],
+            '-hero' => ['style' => $heroHeadingStyle],
+            '-contact' => ['style' => [
+                'margin' => '0', 'font-family' => 'inherit', 'font-size' => '20px',
+                'font-weight' => '650', 'letter-spacing' => '-.035em', 'line-height' => '1.25',
+                'text-transform' => 'none',
+            ]],
+        ],
+        'h2' => ['element' => 'h2', 'style' => $headingStyle,
+            '-hero' => ['style' => $heroHeadingStyle, '-silky' => ['style' => ['font-family' => 'Romie, Georgia, serif']]],
+            '-label' => ['style' => [
             'display' => 'block', 'margin' => '0 0 1.25rem',
             'color' => 'var(--text-secondary, #64748b)', 'font-size' => 'var(--nm-text-label-size, .75rem)',
             'font-weight' => '600', 'line-height' => '1.4', 'letter-spacing' => '.14em',
             'text-transform' => 'uppercase',
-        ]],
-        'h3' => ['element' => 'h3', 'styles' => $headingStyle],
-        'h4' => ['element' => 'h4', 'styles' => $headingStyle],
-        'h5' => ['element' => 'h5', 'styles' => $headingStyle],
-        'h6' => ['element' => 'h6', 'styles' => $headingStyle],
-        'span' => ['element' => 'span', 'styles' => []],
-        'span-muted' => ['element' => 'span', 'styles' => ['color' => 'var(--text-secondary, #64748b)']],
-        'span-active' => ['element' => 'span', 'styles' => ['color' => 'var(--text-primary, #111)']],
-        'a-primary' => ['element' => 'a', 'styles' => [
+            ]],
+        ],
+        'h3' => ['element' => 'h3', 'style' => $headingStyle],
+        'h4' => ['element' => 'h4', 'style' => $headingStyle],
+        'h5' => ['element' => 'h5', 'style' => $headingStyle],
+        'h6' => ['element' => 'h6', 'style' => $headingStyle],
+        'span' => ['element' => 'span', 'style' => [], '-muted' => ['style' => ['color' => 'var(--text-secondary, #64748b)']], '-active' => ['style' => ['color' => 'var(--text-primary, #111)']]],
+        'a' => ['element' => 'a', 'style' => [], '-primary' => ['style' => [
             'display' => 'inline',
             'color' => 'var(--text-accent, var(--primary-600, #2563eb))',
             'font-weight' => '600',
             'text-decoration' => 'underline',
             'text-underline-offset' => '.18em',
-        ]],
+        ]]],
     ];
-    if (! is_string($tag) || ! isset($textRegistry[$tag])) {
+
+    if (! is_string($tag)) {
         throw new \InvalidArgumentException('Unknown text style registry key.');
     }
-    $textDefinition = $textRegistry[$tag];
+
+    $textDefinition = null;
+    foreach ($tags as $baseTag => $baseDefinition) {
+        if ($tag !== $baseTag && ! str_starts_with($tag, $baseTag.'-')) {
+            continue;
+        }
+        $textDefinition = ['element' => $baseDefinition['element'], 'style' => $baseDefinition['style']];
+        $remaining = substr($tag, strlen($baseTag));
+        while ($remaining !== '') {
+            $matchedVariant = null;
+            foreach ($baseDefinition as $variant => $variantDefinition) {
+                if (str_starts_with($variant, '-') && str_starts_with($remaining, $variant)) {
+                    $matchedVariant = $variant;
+                    break;
+                }
+            }
+            if ($matchedVariant === null) {
+                $textDefinition = null;
+                break;
+            }
+            $remaining = substr($remaining, strlen($matchedVariant));
+            $baseDefinition = $baseDefinition[$matchedVariant];
+            $textDefinition['style'] = array_replace($textDefinition['style'], $baseDefinition['style'] ?? []);
+        }
+        if ($textDefinition !== null) {
+            break;
+        }
+    }
+    if ($textDefinition === null) {
+        throw new \InvalidArgumentException('Unknown text style registry key.');
+    }
     $textTag = $textDefinition['element'];
     $textStyles = array_map(
         static fn ($property, $value) => $property.': '.$value,
-        array_keys($textDefinition['styles']),
-        array_values($textDefinition['styles']),
+        array_keys($textDefinition['style']),
+        array_values($textDefinition['style']),
     );
-    $textAttributes = $textDefinition['styles'] === []
+    $textAttributes = $textDefinition['style'] === []
         ? $attributes
         : $attributes->style($textStyles);
 @endphp

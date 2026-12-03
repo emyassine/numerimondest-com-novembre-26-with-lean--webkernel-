@@ -72,7 +72,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 <section class="nm-fit-section" data-nm-fit-component aria-labelledby="{{ $id }}-heading">
     <div class="nm-fit__main" data-nm-fit-main>
         <header class="nm-fit__section-intro">
-            <x-text tag="h2-hero" class="nm-fit__heading" id="{{ $id }}-heading" style="margin-bottom:.55rem">{{ $heading }}</x-text>
+            <x-text tag="h2-hero-silky" class="nm-fit__heading" id="{{ $id }}-heading" style="margin-bottom:.55rem">{{ $heading }}</x-text>
             <x-text tag="lead" class="nm-fit__intro">{{ $intro }}</x-text>
         </header>
     <div class="nm-fit-layout" data-nm-fit-layout>
