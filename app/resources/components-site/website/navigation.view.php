@@ -243,7 +243,7 @@ body {
 .nm-footer-privacy,
 .nm-footer-copy {
   color: var(--text-secondary, #475569);
-  font: 400 .75rem/1.5 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
+  font: 400 .6875rem/1.5 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
   letter-spacing: .07em;
   text-decoration: none;
   text-transform: uppercase;
