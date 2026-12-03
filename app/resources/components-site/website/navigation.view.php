@@ -225,7 +225,9 @@ body {
 #main { flex: 1 0 auto; }
 
 .nm-footer {
-  padding: 32px 50px;
+  width: min(calc(100% - 40px), 1408px);
+  margin-inline: auto;
+  padding: 32px clamp(30px, calc(50vw - 674px), 50px);
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
@@ -240,7 +242,7 @@ body {
 .nm-footer-privacy,
 .nm-footer-copy {
   color: var(--text-secondary, #475569);
-  font: 400 .8125rem/1.5 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
+  font: 400 .75rem/1.5 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
   letter-spacing: .07em;
   text-decoration: none;
   text-transform: uppercase;
@@ -255,12 +257,12 @@ body {
   font: 400 .6875rem/1.6 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
   letter-spacing: 0;
   text-align: center;
-  text-transform: none;
+  text-transform: uppercase;
 }
 .nm-footer-email, .nm-footer-privacy { justify-self: center; text-align: center; }
 
 @media (max-width: 700px) {
-  .nm-footer { padding: 28px 40px; gap: 16px; }
+  .nm-footer { padding: 28px 20px; gap: 16px; }
   .nm-footer-links { column-gap: 16px; row-gap: 9px; }
 }
 </style>

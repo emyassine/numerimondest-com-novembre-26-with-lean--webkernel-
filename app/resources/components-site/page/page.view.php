@@ -3,9 +3,9 @@
     'description' => '',
     'subheader' => null,
     'page_width' => [
-        'desktop' => 'min(calc(100vw - 646px), 1054px)',
-        'tablet' => 'calc(100vw - 329px)',
-        'mobile' => 'calc(100vw - 40px)',
+        'desktop' => 'min(calc(100vw - 100px), 1308px)',
+        'tablet' => 'calc(100vw - 120px)',
+        'mobile' => 'calc(100vw - 80px)',
     ],
 ])
 
