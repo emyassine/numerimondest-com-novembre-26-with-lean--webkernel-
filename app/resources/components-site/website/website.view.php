@@ -168,6 +168,7 @@
       <x-slot name="subheader">{{ $subheader ?? '' }}</x-slot>
       {{ $slot }}
   </x-studio::website.navigation>
+  @include('global::website.inc.welcome-dialog.inc')
   @if ($currencyRefreshNotificationHtml !== '')
       <div class="fi-no fi-align-end fi-vertical-align-start" role="status" aria-atomic="false">
           @php echo $currencyRefreshNotificationHtml; @endphp

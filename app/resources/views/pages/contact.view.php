@@ -193,7 +193,7 @@
 </main>
 
 <style>
-.nm-contact-page { max-width: 820px; margin-inline: auto; padding: 9rem 16px 6rem; }
+.nm-contact-page { max-width: 820px; margin-inline: auto; padding: 9rem 0px 6rem; }
 .nm-contact { --nc-bg: #fff; --nc-fg: #18181b; --nc-muted: #71717a; --nc-border: #e4e4e7; --nc-hover: #f4f4f5; --nc-primary: #18181b; --nc-primary-fg: #fff; --nc-wa: #16803d; --nc-wa-hover: #116b32; --nc-error: #b91c1c; --nc-error-bg: #fef2f2; width: min(100%, 520px); margin-inline: auto; box-sizing: border-box; border: 1px solid var(--nc-border); border-radius: 12px; background: var(--nc-bg); color: var(--nc-fg); font: inherit; font-size: 14px; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 :is(.dark, [data-theme="dark"]) .nm-contact { --nc-bg: #18181b; --nc-fg: #fafafa; --nc-muted: #a1a1aa; --nc-border: #3f3f46; --nc-hover: #27272a; --nc-primary: #fafafa; --nc-primary-fg: #18181b; --nc-wa: #4ade80; --nc-wa-hover: #86efac; --nc-error: #fca5a5; --nc-error-bg: #3f1d1d; }
 .nm-contact *, .nm-contact *::before, .nm-contact *::after { box-sizing: border-box; }

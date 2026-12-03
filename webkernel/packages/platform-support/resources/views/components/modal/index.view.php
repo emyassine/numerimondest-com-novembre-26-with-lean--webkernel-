@@ -84,6 +84,7 @@ use Webkernel\Platform\Support\View\ComponentAttributeBag as PlatformComponentAt
 
     $wireSubmitHandler = $attributes->get('wire:submit.prevent');
     $attributes = $attributes->except(['wire:submit.prevent']);
+    $wireKeyPrefix = isset($this) && method_exists($this, 'getId') ? "{$this->getId()}." : '';
 
     $isClickThrough = (bool) $clickThrough;
 
@@ -229,7 +230,7 @@ use Webkernel\Platform\Support\View\ComponentAttributeBag as PlatformComponentAt
                 wire:submit.prevent="{!! $wireSubmitHandler !!}"
             @endif
             @if (filled($id))
-                wire:key="{{ isset($this) ? "{$this->getId()}." : '' }}modal.{{ $id }}.window"
+                wire:key="{{ $wireKeyPrefix }}modal.{{ $id }}.window"
             @endif
             @if ($shouldTrapFocusOnModalWindow)
                 x-trap.noreturn{{ $autofocus ? '' : '.noautofocus' }}="isTrapActive"
@@ -250,7 +251,7 @@ use Webkernel\Platform\Support\View\ComponentAttributeBag as PlatformComponentAt
             @if ($heading || $header)
                 <div
                     @if (filled($id))
-                        wire:key="{{ isset($this) ? "{$this->getId()}." : '' }}modal.{{ $id }}.header"
+                        wire:key="{{ $wireKeyPrefix }}modal.{{ $id }}.header"
                     @endif
                     @class([
                         'fi-modal-header',
@@ -312,7 +313,7 @@ use Webkernel\Platform\Support\View\ComponentAttributeBag as PlatformComponentAt
             @if ($hasContent)
                 <div
                     @if (filled($id))
-                        wire:key="{{ isset($this) ? "{$this->getId()}." : '' }}modal.{{ $id }}.content"
+                        wire:key="{{ $wireKeyPrefix }}modal.{{ $id }}.content"
                     @endif
                     class="fi-modal-content"
                 >
@@ -323,7 +324,7 @@ use Webkernel\Platform\Support\View\ComponentAttributeBag as PlatformComponentAt
             @if ($hasFooter)
                 <div
                     @if (filled($id))
-                        wire:key="{{ isset($this) ? "{$this->getId()}." : '' }}modal.{{ $id }}.footer"
+                        wire:key="{{ $wireKeyPrefix }}modal.{{ $id }}.footer"
                     @endif
                     @class([
                         'fi-modal-footer',

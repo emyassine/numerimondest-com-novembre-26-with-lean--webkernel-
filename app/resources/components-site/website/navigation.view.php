@@ -34,6 +34,7 @@ use App\Studio\Integration\Crm\Crm;
     $nav_items['footer'][] = ['key' => 'client-space', 'href' => Crm::clientLoginUrl(), 'label' => 'Client space', 'external' => true];
     $nav_items['footer'][] = ['key' => 'client-registration', 'href' => Crm::clientRegistrationUrl(), 'label' => 'Create account', 'external' => true];
     $nav_items['footer'][] = ['key' => 'staff-login', 'href' => Crm::staffLoginUrl(), 'label' => 'Staff login', 'external' => true];
+    $nav_items['footer'][] = ['key' => 'welcome', 'href' => '#nm-welcome-dialog', 'label' => 'Welcome guide', 'class' => 'nm-footer-privacy', 'data_open_welcome' => true];
     $nav_items['footer'][] = ['key' => 'phone', 'href' => $studio_config['contact']['phone']['href'], 'label' => $studio_config['contact']['phone']['display'], 'class' => 'nm-footer-email'];
     $nav_items['footer'][] = ['key' => 'privacy', 'href' => $nav_base.'/privacy', 'label' => 'Privacy policy', 'class' => 'nm-footer-privacy'];
     $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/pricing-policy', 'label' => 'Pricing and engagement', 'class' => 'nm-footer-privacy'];
@@ -320,7 +321,7 @@ body {
       </span>
       <div class="nm-footer-links">
           @foreach ($nav_items['footer'] as $item)
-              <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
+              <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['data_open_welcome'] ?? false) data-open-welcome @endif @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
           @endforeach
       </div>
   </footer>
