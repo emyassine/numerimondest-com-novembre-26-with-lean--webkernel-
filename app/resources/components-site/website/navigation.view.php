@@ -214,6 +214,15 @@ use App\Studio\Integration\Crm\Crm;
 }
 </style>
 <style>
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#main { flex: 1 0 auto; }
+
 .nm-footer {
   padding: 25px 50px;
   display: grid;
