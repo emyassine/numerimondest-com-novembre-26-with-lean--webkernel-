@@ -20,8 +20,8 @@
     <x-slot name="header"><x-text tag="h1">Find the right mandate for your next move.</x-text></x-slot>
     <x-slot name="description"><x-text tag="lead" class="nm-services-intro">Commissioned outcomes, scoped with clarity. Select individual deliverables, operational sprints, or retained desks—every engagement is led directly by Numerimondes partners under a single written brief.</x-text></x-slot>
     <x-slot name="actions">
-        <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a mandate <span aria-hidden="true">→</span></x-webkernel-platform::button>
-        <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'projects')" color="gray" outlined>View projects <span aria-hidden="true">→</span></x-webkernel-platform::button>
+        <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a mandate <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
+        <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'projects')" color="gray" outlined>View projects <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
     </x-slot>
     <x-studio::imagen :images="[['src' => 'services/img/business-journey-workshop.jpg', 'alt' => 'A team mapping a business journey in a workshop', 'width' => 1200, 'height' => 800]]" storage-key="services-hero-illustration" :priority="true" class="nm-services-hero__illustration" />
 </x-hero>

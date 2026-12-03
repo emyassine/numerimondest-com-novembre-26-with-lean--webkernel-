@@ -72,8 +72,8 @@
             <x-slot name="header"><x-text tag="h1">Business insight.<br>Technology. Specialist teams.</x-text></x-slot>
             <x-slot name="description"><x-text tag="lead">{{ $about['intro'] }}</x-text></x-slot>
             <x-slot name="actions">
-                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a mandate <span aria-hidden="true">→</span></x-webkernel-platform::button>
-                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'services')" color="gray" outlined>Explore services <span aria-hidden="true">→</span></x-webkernel-platform::button>
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a mandate <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
+                <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'services')" color="gray" outlined>Explore services <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
             </x-slot>
             <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero-illustration" :priority="true" class="nm-about-hero-illustration" />
         </x-hero>
