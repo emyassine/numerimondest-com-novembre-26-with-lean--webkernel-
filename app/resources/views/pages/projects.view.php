@@ -121,44 +121,46 @@
                 <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="gray" outlined>Discuss a project <x-webkernel::icon icon="arrow-right" set="lucide" width="14" height="14" aria-hidden="true" /></x-webkernel-platform::button>
             </x-slot>
         </x-hero>
-        <section class="nm-projects nm-projects--grid nm-projects--listing bleed-page-1" aria-label="Numerimondes projects">
-            @foreach ($projects as $project)
-            <article
-                class="nm-project project--{{ $project['slug'] }}"
-                style="position: relative; min-width: 0; overflow: hidden; background: #ded9d1"
-            >
-                <a
-                    class="nm-project-link"
-                    href="{{ simple_site('studio', (($project['kind'] ?? 'initiative') === 'service' ? 'services/' : 'projects/').$project['slug']) }}"
-                    style="position: relative; z-index: 1; display: flex; width: 100%; height: 100%; flex-direction: column; align-items: flex-start; justify-content: space-between; color: #fffcf3; text-decoration: none"
+        <section class="nm-projects--listing bleed-page-1" aria-label="Numerimondes projects">
+            <div class="nm-projects nm-projects--grid">
+                @foreach ($projects as $project)
+                <article
+                    class="nm-project project--{{ $project['slug'] }}"
+                    style="position: relative; min-width: 0; overflow: hidden; background: #ded9d1"
                 >
-                    <img
-                        class="nm-project-image"
-                        src="{{ simple_site('studio', $project['card_image']) }}"
-                        alt="{{ $project['card_image_alt'] ?? $project['name'] }}"
-                        loading="lazy"
-                        style="position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #ded9d1"
-                    />
-                    <div
-                        class="nm-project-tags"
-                        aria-label="Project status and category"
-                        style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center"
+                    <a
+                        class="nm-project-link"
+                        href="{{ simple_site('studio', (($project['kind'] ?? 'initiative') === 'service' ? 'services/' : 'projects/').$project['slug']) }}"
+                        style="position: relative; z-index: 1; display: flex; width: 100%; height: 100%; flex-direction: column; align-items: flex-start; justify-content: space-between; color: #fffcf3; text-decoration: none"
                     >
-                        <x-webkernel-platform::badge color="gray" size="sm">{{ $project['status'] }}</x-webkernel-platform::badge>
-                        <x-webkernel-platform::badge color="gray" size="sm">{{ $project['category'] }}</x-webkernel-platform::badge>
-                    </div>
-                    <div
-                        class="nm-project-info"
-                        style="position: relative; z-index: 2; width: 100%; max-width: 550px"
-                    >
-                        <x-webkernel-platform::section
-                            :heading="$project['name']"
-                            :description="$project['card_description']"
+                        <img
+                            class="nm-project-image"
+                            src="{{ simple_site('studio', $project['card_image']) }}"
+                            alt="{{ $project['card_image_alt'] ?? $project['name'] }}"
+                            loading="lazy"
+                            style="position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #ded9d1"
                         />
-                    </div>
-                </a>
-            </article>
-            @endforeach
+                        <div
+                            class="nm-project-tags"
+                            aria-label="Project status and category"
+                            style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center"
+                        >
+                            <x-webkernel-platform::badge color="gray" size="sm">{{ $project['status'] }}</x-webkernel-platform::badge>
+                            <x-webkernel-platform::badge color="gray" size="sm">{{ $project['category'] }}</x-webkernel-platform::badge>
+                        </div>
+                        <div
+                            class="nm-project-info"
+                            style="position: relative; z-index: 2; width: 100%; max-width: 550px"
+                        >
+                            <x-webkernel-platform::section
+                                :heading="$project['name']"
+                                :description="$project['card_description']"
+                            />
+                        </div>
+                    </a>
+                </article>
+                @endforeach
+            </div>
         </section>
     </main>
 </x-studio::page>
