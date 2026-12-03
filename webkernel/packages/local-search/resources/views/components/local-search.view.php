@@ -70,7 +70,6 @@
 .wk-local-search .search-keyboard-shortcuts { display:flex; flex-wrap:wrap; gap:16px; font-size:.8rem; line-height:14px; opacity:.75; }
 .wk-local-search .search-keyboard-shortcuts span { display:flex; align-items:center; gap:4px; }
 @media(max-width:767px) { .wk-local-search .search-keyboard-shortcuts { display:none; } }
-.wk-local-search .search-keyboard-shortcuts kbd { display:inline-block; min-width:24px; padding:3px 6px; border:1px solid rgb(128 128 128 / .15); border-radius:4px; background:rgb(128 128 128 / .1); box-shadow:0 2px 2px rgb(0 0 0 / .1); text-align:center; vertical-align:middle; font:inherit; }
 .wk-local-search .results { display:flex; flex-direction:column; gap:6px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; margin:0; padding:0; list-style:none; }
 .wk-local-search .results:empty { display:none; }
 .wk-local-search .result { display:flex; align-items:center; gap:8px; border:2px solid var(--vp-local-search-result-border); border-radius:4px; outline:none; line-height:1rem; text-decoration:none; transition:none; }

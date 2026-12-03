@@ -16,6 +16,7 @@
 @import './components/grid.css' layer(components);
 @import './components/icon.css' layer(components);
 @import './components/icon-button.css' layer(components);
+@import './components/kbd.css' layer(components);
 @import './components/input/checkbox.css' layer(components);
 @import './components/input/index.css' layer(components);
 @import './components/input/one-time-code.css' layer(components);

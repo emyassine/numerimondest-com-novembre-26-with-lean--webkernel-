@@ -1,0 +1,36 @@
+kbd {
+    --kbd-color-background: var(--color-background-primary, var(--surface-panel, var(--gray-100, #f3f4f6)));
+    --kbd-color-border: var(--color-gray-300, var(--border-default, #d1d5db));
+    --kbd-color-text: var(--color-text-primary, var(--text-primary, var(--gray-950, #030712)));
+
+    position: relative;
+    top: -1px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: .75rem;
+    padding: 2px 5px;
+    border: 1px solid var(--kbd-color-border);
+    border-radius: .25rem;
+    background-color: var(--kbd-color-background);
+    box-shadow: 0 2px 0 1px var(--kbd-color-border);
+    color: var(--kbd-color-text);
+    cursor: default;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: .75em;
+    line-height: 1;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.dark kbd {
+    --kbd-color-background: var(--color-gray-500, #6b7280);
+    --kbd-color-border: var(--color-gray-700, #374151);
+    --kbd-color-text: var(--color-gray-950, #030712);
+}
+
+kbd:hover {
+    top: 1px;
+    box-shadow: 0 1px 0 .5px var(--kbd-color-border);
+}
