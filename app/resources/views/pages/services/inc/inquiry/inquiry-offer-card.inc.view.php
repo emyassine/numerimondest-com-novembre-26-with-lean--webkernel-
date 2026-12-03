@@ -44,7 +44,7 @@
     <article>
         <a class="nm-inquiry-offer-card-link" href="{{ $service['href'] }}">
             <x-text tag="p" class="nm-inquiry-offer-card-category">{{ $service['category'] }}</x-text>
-            <h3>{{ __t($service['name'] ?? []) }}</h3>
+            <x-text tag="h3">{{ __t($service['name'] ?? []) }}</x-text>
             <x-text tag="p" class="nm-inquiry-offer-card-meta">
                 @if ($priceDisplay !== ''){{ $priceDisplay }} · @endif{{ $service['format'] }}
             </x-text>

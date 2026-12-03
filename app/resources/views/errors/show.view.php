@@ -49,9 +49,9 @@ use Webkernel\Getters\GetAsset;
         .nm-error-logo--darkmode { display:none; }
         .nm-error-brand[data-tone="dark"] .nm-error-logo--lightmode { display:none; }
         .nm-error-brand[data-tone="dark"] .nm-error-logo--darkmode { display:block; }
-        .nm-error-title { margin:42px 0 18px; font:400 16px/1.19 BrownLLMain,Arial,sans-serif; letter-spacing:.19em; text-transform:uppercase; }
-        .nm-error-description { max-width:560px; margin:0; font:400 18px/1.22 Estedad,BrownLLMain,Arial,sans-serif; letter-spacing:.02em; }
-        @media(max-width:600px) { body { padding:22px; } .nm-error-brand { width:min(100%,230px); } .nm-error-title { margin-top:35px; font-size:13px; } .nm-error-description { font-size:16px; } }
+        .nm-error .nm-error-title { margin:42px 0 18px; font:400 16px/1.19 BrownLLMain,Arial,sans-serif; letter-spacing:.19em; text-transform:uppercase; }
+        .nm-error .nm-error-description { max-width:560px; margin:0; font:400 18px/1.22 Estedad,BrownLLMain,Arial,sans-serif; letter-spacing:.02em; }
+        @media(max-width:600px) { body { padding:22px; } .nm-error-brand { width:min(100%,230px); } .nm-error .nm-error-title { margin-top:35px; font-size:13px; } .nm-error .nm-error-description { font-size:16px; } }
     </style>
 </head>
 <body>
@@ -60,7 +60,7 @@ use Webkernel\Getters\GetAsset;
             <img class="nm-error-logo nm-error-logo--lightmode" src="{{ simple_site('studio', 'brand/numerimondes-logo-alone-lightmode.png') }}" alt="Numerimondes">
             <img class="nm-error-logo nm-error-logo--darkmode" src="{{ simple_site('studio', 'brand/numerimondes-logo-alone-darkmode.png') }}" alt="" aria-hidden="true" loading="lazy">
         </div>
-        <h1 class="nm-error-title" id="nm-error-title">{{ $title }}</h1>
+        <x-text tag="h1" class="nm-error-title" id="nm-error-title">{{ $title }}</x-text>
         <x-text tag="p" class="nm-error-description">{{ $description }}</x-text>
     </main>
 </body>

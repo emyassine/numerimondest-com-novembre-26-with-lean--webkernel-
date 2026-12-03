@@ -224,7 +224,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 </style>
 <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
         <div class="nm-fit__summary" data-nm-summary>
-            <h2 class="nm-fit__summary-title">Here are the details shaping your recommendations</h2>
+            <x-text tag="h2" class="nm-fit__summary-title">Here are the details shaping your recommendations</x-text>
             <x-text tag="p" class="nm-fit__summary-profile">
                 @foreach ($summaryGroups['profile'] as $field)
                     {{ $field['before'] }}
@@ -276,7 +276,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
             @if ($step['type'] === 'choice' && $step['more'] !== [])
                 <div data-nm-all-panel="{{ $step['key'] }}" hidden>
                     <header class="nm-fit__all-header">
-                        <h3 class="nm-fit__all-title">All {{ strtolower(str_replace('View all ', '', $step['more_label'])) }}</h3>
+                        <x-text tag="h3" class="nm-fit__all-title">All {{ strtolower(str_replace('View all ', '', $step['more_label'])) }}</x-text>
                     </header>
                     <button type="button" class="nm-fit__all-close" aria-label="Close all options" data-nm-close-all>
                         <x-webkernel::icon icon="x" set="lucide" width="20" height="20" aria-hidden="true" />

@@ -223,7 +223,7 @@ $var = (bool) true;
                         <span class="nm-te__art" aria-hidden="true">{!! $art !!}</span>
                         <div class="nm-te__text">
                             <x-webkernel-platform::badge color="gray" size="sm">{{ $badgeText }}</x-webkernel-platform::badge>
-                            <h3 class="nm-te__title">{{ $engine['title'] }}</h3>
+                            <x-text tag="h3" class="nm-te__title">{{ $engine['title'] }}</x-text>
                             <div class="nm-te__body"><x-text tag="p">{{ $engine['description'] }}</x-text></div>
                         </div>
                     </div>

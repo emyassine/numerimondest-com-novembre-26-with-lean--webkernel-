@@ -192,7 +192,7 @@ use App\Studio\Presentation\ImagenPreloads;
         <div class="nm-service-detail-sections">
             @foreach ($service['sections'] as $section)
                 <section class="nm-service-detail-section">
-                    <h2>{{ $section['title'] }}</h2>
+                    <x-text tag="h2">{{ $section['title'] }}</x-text>
                     <div>
                         @foreach ($section['paragraphs'] ?? [] as $paragraph)
                             <x-text tag="p">{{ $paragraph }}</x-text>
@@ -214,7 +214,7 @@ use App\Studio\Presentation\ImagenPreloads;
                 <div style="display:grid;gap:1rem">
                     @foreach ($service['extensions'] as $extension)
                         <x-webkernel-platform::card compact>
-                            <h3>{{ __t($extension['name'] ?? []) }}</h3>
+                            <x-text tag="h3">{{ __t($extension['name'] ?? []) }}</x-text>
                             @if (! empty($extension['description']))
                                 <x-text tag="p">{{ $extension['description'] }}</x-text>
                             @endif
@@ -228,7 +228,7 @@ use App\Studio\Presentation\ImagenPreloads;
 
         @if ($relatedServices !== [])
             <section class="nm-service-detail-related" aria-labelledby="nm-service-related-title">
-                <h2 id="nm-service-related-title">Services that work alongside this offer</h2>
+                <x-text tag="h2" id="nm-service-related-title">Services that work alongside this offer</x-text>
                 @include('studio::pages.services.inc.catalogue.marketplace-list.inc', [
                     'services' => $relatedServices,
                     'id' => 'related-'.$service['slug'],
@@ -238,7 +238,7 @@ use App\Studio\Presentation\ImagenPreloads;
         @endif
 
         <section class="nm-service-detail-close">
-            <h2>A considered next step</h2>
+            <x-text tag="h2">A considered next step</x-text>
             <x-text tag="p">Yassine, Numerimondes’ founder, and the account manager personally review each request. They will contact you to understand your priorities and identify the right next step.</x-text>
             @include('studio::pages.services.inc.inquiry.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
         </section>

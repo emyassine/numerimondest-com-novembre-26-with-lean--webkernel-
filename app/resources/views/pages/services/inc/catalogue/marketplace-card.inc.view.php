@@ -67,7 +67,7 @@
             <span><span class="nm-marketplace-card-badge">{{ $service['category'] }}</span></span>
         </div>
         <div class="nm-marketplace-card-content">
-            <h3 class="nm-marketplace-card-heading">{{ __t($service['name'] ?? []) }}</h3>
+            <x-text tag="h3" class="nm-marketplace-card-heading">{{ __t($service['name'] ?? []) }}</x-text>
             <x-text tag="p" class="nm-marketplace-card-scope">{{ $description }}</x-text>
             @if (! empty($service['extensions']))<span class="nm-marketplace-card-badge">Configurable · {{ count($service['extensions']) }} {{ count($service['extensions']) === 1 ? 'extension' : 'extensions' }} available</span>@endif
             @if (! empty($service['price_display']))<x-text tag="p" class="nm-marketplace-card-price">{{ $service['price_display'] }}</x-text>@endif
@@ -83,13 +83,13 @@
     <dialog class="nm-offering-dialog" id="{{ $dialogId }}" aria-labelledby="{{ $dialogId }}-title">
         <div class="nm-offering-dialog__body nm-marketplace-card-modal-content">
             <button class="nm-offering-dialog__close" type="button" data-close-offering aria-label="Close details">×</button>
-            <h2 id="{{ $dialogId }}-title">{{ __t($service['name'] ?? []) }}</h2>
+            <x-text tag="h2" id="{{ $dialogId }}-title">{{ __t($service['name'] ?? []) }}</x-text>
             <x-text tag="p" class="nm-marketplace-card-modal-description">{{ $description }}</x-text>
             <x-text tag="p" class="nm-marketplace-card-modal-format">{{ $service['format'] }}</x-text>
             @if (! empty($service['price_display']))<x-text tag="p" class="nm-marketplace-card-modal-price">{{ $service['price_display'] }}</x-text>@endif
             @if (! empty($service['catalog_mandate']))<x-studio::shortlist-button :service="$service" :compact="true" />@endif
             @if (! empty($service['extensions']))
-                <h3>Configurable · {{ count($service['extensions']) }} {{ count($service['extensions']) === 1 ? 'extension' : 'extensions' }} available</h3>
+                <x-text tag="h3">Configurable · {{ count($service['extensions']) }} {{ count($service['extensions']) === 1 ? 'extension' : 'extensions' }} available</x-text>
                 @foreach ($service['extensions'] as $extension)
                     <article class="nm-offering-extension">
                         <strong>{{ __t($extension['name'] ?? []) }}</strong>

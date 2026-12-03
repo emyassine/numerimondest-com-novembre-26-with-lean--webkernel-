@@ -179,7 +179,7 @@ use Webkernel\Session\Session;
         </x-text>
 
         <section class="nm-service-inquiry-selection" aria-labelledby="nm-service-inquiry-selection-title" data-inquiry-selection @if ($selectedServices === []) hidden @endif>
-            <h2 id="nm-service-inquiry-selection-title">Your selected offers <span data-inquiry-selection-count>{{ count($selectedServices) }}</span></h2>
+            <x-text tag="h2" id="nm-service-inquiry-selection-title">Your selected offers <span data-inquiry-selection-count>{{ count($selectedServices) }}</span></x-text>
             <x-text tag="p">These offers are synced with your shortlist. Remove any that you do not want included in this request.</x-text>
             <div class="nm-inquiry-offer-grid" id="nm-service-inquiry-selected" data-inquiry-selected-grid aria-label="Offers selected for this enquiry">
                 @foreach ($selectedServices as $selectedOffer)
@@ -191,7 +191,7 @@ use Webkernel\Session\Session;
 
         @if ($selectedProjects !== [])
             <section class="nm-service-inquiry-projects" aria-labelledby="nm-service-inquiry-projects-title">
-                <h2 id="nm-service-inquiry-projects-title">Project context</h2>
+                <x-text tag="h2" id="nm-service-inquiry-projects-title">Project context</x-text>
                 <ul>
                     @foreach ($selectedProjects as $selectedProject)
                         <li>
@@ -209,7 +209,7 @@ use Webkernel\Session\Session;
 
         @if ($recommendedServices !== [])
             <section class="nm-service-inquiry-recommendations" aria-labelledby="nm-service-inquiry-recommendations-title">
-                <h2 id="nm-service-inquiry-recommendations-title">{{ $selectedServices === [] ? 'Start with an offer' : 'Other offers that may fit' }}</h2>
+                <x-text tag="h2" id="nm-service-inquiry-recommendations-title">{{ $selectedServices === [] ? 'Start with an offer' : 'Other offers that may fit' }}</x-text>
                 <x-text tag="p">Add an offer to your shortlist and it will be included in this request. You can choose more than one.</x-text>
                 <div class="nm-inquiry-offer-grid" id="nm-service-inquiry-recommended" data-inquiry-recommended-grid aria-label="Recommended services to add">
                     @foreach ($recommendedServices as $recommendedOffer)
@@ -222,13 +222,13 @@ use Webkernel\Session\Session;
 
         <section class="nm-service-inquiry-contact" aria-labelledby="nm-service-inquiry-contact-title">
             @if ($isClientConnected)
-                <h2 id="nm-service-inquiry-contact-title">Your client account is connected</h2>
+                <x-text tag="h2" id="nm-service-inquiry-contact-title">Your client account is connected</x-text>
                 <x-text tag="p">Your selected offers are ready. Continue your request in the CRM, or discuss them with Numerimondes on WhatsApp.</x-text>
             @elseif ($isStaffConnected)
-                <h2 id="nm-service-inquiry-contact-title">Your team account is connected</h2>
+                <x-text tag="h2" id="nm-service-inquiry-contact-title">Your team account is connected</x-text>
                 <x-text tag="p">Your selected offers are ready. Open the CRM administration or discuss them with Numerimondes on WhatsApp.</x-text>
             @else
-                <h2 id="nm-service-inquiry-contact-title">Continue with a client account</h2>
+                <x-text tag="h2" id="nm-service-inquiry-contact-title">Continue with a client account</x-text>
                 <x-text tag="p">Create your CRM client account to continue with these selected offers. Already have an account? Sign in, then return here and refresh this page.</x-text>
             @endif
             <div class="nm-service-inquiry-contact-actions">

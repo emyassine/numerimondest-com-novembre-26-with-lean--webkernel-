@@ -172,7 +172,7 @@
                             loading="lazy"
                             decoding="async"
                         >
-                        <h3>{{ $person['name'] }}</h3>
+                        <x-text tag="h3">{{ $person['name'] }}</x-text>
                          <x-text tag="p" class="bigger secondary-text uppercase">{{ $person['role'] }}</x-text>
                          <x-text tag="p" class="bigger mt-4">{{ $person['bio'] }}</x-text>
                         <x-text tag="p" class="bigger secondary-text">{{ $about['profile']['positioning'] }}</x-text>

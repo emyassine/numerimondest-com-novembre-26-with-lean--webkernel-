@@ -53,7 +53,7 @@
                         <div class="nm-home-hero-2__capabilities">
                             @foreach ($practiceAreas as $practiceArea)
                                 <div class="nm-home-hero-2__capability">
-                                    <h3 class="card-heading">{{ __t($practiceArea->name) }}</h3>
+                                    <x-text tag="h3" class="card-heading">{{ __t($practiceArea->name) }}</x-text>
                                     <x-text tag="p" class="small-text secondary-text">{{ __t($practiceArea->description) }}</x-text>
                                 </div>
                             @endforeach
@@ -87,7 +87,7 @@
                 <x-text tag="h2">What could your next opportunity become?</x-text>
             </div>
             <div>
-                <x-text tag="p">Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference. <x-text tag="a-primary" :href="simple_site('studio', 'contact')">Request a private discussion.</x-text></x-text>
+                <x-text tag="lead">Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference. <x-text tag="a-primary" :href="simple_site('studio', 'contact')">Request a private discussion.</x-text></x-text>
             </div>
         </section>
     </main>

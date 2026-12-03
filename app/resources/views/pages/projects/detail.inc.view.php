@@ -206,7 +206,7 @@ use App\Studio\Presentation\ImagenPreloads;
         <div class="nm-project-detail-sections">
             @foreach ($project['sections'] as $section)
                 <section class="nm-project-detail-section">
-                    <h2>{{ $section['title'] }}</h2>
+                    <x-text tag="h2">{{ $section['title'] }}</x-text>
 
                     <div class="nm-project-detail-copy">
                         @foreach ($section['paragraphs'] ?? [] as $paragraph)
@@ -230,7 +230,7 @@ use App\Studio\Presentation\ImagenPreloads;
         </div>
 
         <section class="nm-project-detail-cta">
-            <h2>Explore this with Numerimondes</h2>
+            <x-text tag="h2">Explore this with Numerimondes</x-text>
             <form class="nm-inquiry-request-form" action="{{ simple_site('studio', 'service-inquiry/select') }}" method="post">
                 @csrf
                 @if (is_string($project['call_to_action']['service_slug'] ?? null))<input type="hidden" name="services[]" value="{{ $project['call_to_action']['service_slug'] }}">@endif
@@ -251,7 +251,7 @@ use App\Studio\Presentation\ImagenPreloads;
 
         @if ($relatedProjects !== [])
             <section class="nm-next-project" aria-labelledby="nm-related-projects-title">
-                <h2 id="nm-related-projects-title">Other projects</h2>
+                <x-text tag="h2" id="nm-related-projects-title">Other projects</x-text>
 
                 <div class="nm-projects nm-projects--related" aria-label="Other projects">
                     @foreach ($relatedProjects as $relatedProject)
@@ -259,7 +259,7 @@ use App\Studio\Presentation\ImagenPreloads;
                             <a class="nm-project-link" href="{{ simple_site('studio', (($relatedProject['kind'] ?? 'initiative') === 'service' ? 'services/' : 'projects/').$relatedProject['slug']) }}">
                                 <img class="nm-project-image" src="{{ simple_site('studio', $relatedProject['card_image']) }}" alt="{{ $relatedProject['card_image_alt'] ?? $relatedProject['name'] }}" loading="lazy">
                                 <div class="nm-project-info">
-                                    <div><h3 class="nm-project-name">{{ $relatedProject['name'] }}</h3><x-text tag="p" class="nm-project-description">{{ $relatedProject['card_description'] }}</x-text></div>
+                                    <div><x-text tag="h3" class="nm-project-name">{{ $relatedProject['name'] }}</x-text><x-text tag="p" class="nm-project-description">{{ $relatedProject['card_description'] }}</x-text></div>
                                     <div class="nm-project-tags" aria-label="Project status and category"><span>{{ $relatedProject['status'] }}</span><span>{{ $relatedProject['category'] }}</span></div>
                                 </div>
                             </a>

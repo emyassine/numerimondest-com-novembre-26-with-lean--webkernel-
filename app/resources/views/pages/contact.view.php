@@ -180,7 +180,7 @@
             <div data-contact-view="success" @if (!$contactSuccess) hidden @endif>
                 <div class="nm-contact__success" role="status">
                     <span class="nm-contact__success-icon" data-contact-success-icon aria-hidden="true"></span>
-                    <h2>Message received</h2>
+                    <x-text tag="h2">Message received</x-text>
                     <x-text tag="p">Thank you for getting in touch with Numerimondes.</x-text>
                     <button type="button" class="nm-contact__primary" data-contact-open="root">Back to contact options</button>
                 </div>
