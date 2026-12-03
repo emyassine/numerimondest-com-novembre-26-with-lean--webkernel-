@@ -104,10 +104,10 @@
          under prefers-contrast: more.
 
     GENERATED CATALOGUE
-    On the first component render only when absent, this file writes text.view.php.txt beside
+    On the first component render only when absent, this file writes text.view.php.md beside
     the source. The catalogue is derived from the same $tags and $modifiers arrays used below,
     so it lists every base tag, allowed modifier, semantic element, valid combination grammar,
-    implication, CSS token/rule, and the `as` element choices. Remove that .txt file to rebuild
+    implication, CSS token/rule, and the `as` element choices. Remove that .md file to rebuild
     it after changing this registry. Existing requests only perform a file-existence check; no
     catalogue content is rebuilt when the file already exists.
 
@@ -341,50 +341,58 @@
 
         // Write a human-readable catalogue once, only when the generated sidecar is missing.
         if (function_exists('base_path')) {
-            $manifestPath = base_path('app/resources/components/text.view.php').'.txt';
+            $manifestPath = base_path('app/resources/components/text.view.php').'.md';
             if (! file_exists($manifestPath)) {
                 $styleText = static fn (array $style): string => implode('; ', array_map(
                     static fn ($property, $value): string => $property.': '.$value,
                     array_keys($style),
                     array_values($style),
                 ));
-                $manifestLines = ['tag => element | classes | resolved style'];
-                $manifestTags = [];
-                foreach (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $headingTag) {
-                    if (isset($tags[$headingTag])) {
-                        $manifestTags[$headingTag] = $tags[$headingTag];
-                    }
-                }
-                foreach ($tags as $name => $definition) {
-                    if (! isset($manifestTags[$name])) {
-                        $manifestTags[$name] = $definition;
-                    }
-                }
-                foreach ($manifestTags as $name => $definition) {
-                    $baseStyle = $tags[$name]['style'];
-                    $manifestLines[] = $name.' => '.$definition['element'].' | nm-t nm-t-'.$name.' | '.$styleText($baseStyle);
-                    foreach ($definition['modifiers'] as $modifier) {
-                        $applied = [$modifier];
-                        foreach ($definition['implies'] ?? [] as $trigger => $implied) {
-                            if ($modifier === $trigger && array_intersect($faces, $applied) === []) {
-                                $applied[] = $implied;
-                            }
+                $renderVariantRow = static function (string $tagName, ?string $modifier = null) use ($tags, $modifiers, $faces, $clean, $styleText): string {
+                    $definition = $tags[$tagName];
+                    $applied = $modifier === null ? [] : [$modifier];
+                    foreach ($definition['implies'] ?? [] as $trigger => $implied) {
+                        if ($modifier === $trigger && array_intersect($faces, $applied) === []) {
+                            $applied[] = $implied;
                         }
-                        $applied = array_values(array_filter(array_keys($modifiers), static fn (string $candidate): bool => in_array($candidate, $applied, true)));
-                        $style = $baseStyle;
-                        foreach ($applied as $appliedModifier) {
-                            $style = array_replace($style, $clean($modifiers[$appliedModifier]['style'] ?? [], 'modifier `'.$appliedModifier.'`'));
-                            if (isset($modifiers[$appliedModifier]['on'][$name])) {
-                                $style = array_replace($style, $clean($modifiers[$appliedModifier]['on'][$name], 'modifier `'.$appliedModifier.'` on `'.$name.'`'));
-                            }
-                        }
-                        $classes = 'nm-t nm-t-'.$name.' nm-t--'.implode(' nm-t--', $applied);
-                        $manifestLines[] = $name.'-'.$modifier.' => '.$definition['element'].' | '.$classes.' | '.$styleText($style);
                     }
+                    $applied = array_values(array_filter(array_keys($modifiers), static fn (string $candidate): bool => in_array($candidate, $applied, true)));
+                    $style = $definition['style'];
+                    foreach ($applied as $appliedModifier) {
+                        $style = array_replace($style, $clean($modifiers[$appliedModifier]['style'] ?? [], 'modifier `'.$appliedModifier.'`'));
+                        if (isset($modifiers[$appliedModifier]['on'][$tagName])) {
+                            $style = array_replace($style, $clean($modifiers[$appliedModifier]['on'][$tagName], 'modifier `'.$appliedModifier.'` on `'.$tagName.'`'));
+                        }
+                    }
+                    $tag = $modifier === null ? $tagName : $tagName.'-'.$modifier;
+                    $classes = 'nm-t nm-t-'.$tagName.($applied === [] ? '' : ' nm-t--'.implode(' nm-t--', $applied));
+
+                    return '| `'.$tag.'` | `'.$definition['element'].'` | `'.$classes.'` | `'.$styleText($style).'` |';
+                };
+                $families = [
+                    'Headings' => array_values(array_filter(array_keys($tags), static fn (string $name): bool => preg_match('/^h[1-6]$/D', $name) === 1)),
+                    'Copy' => array_values(array_filter(array_keys($tags), static fn (string $name): bool => in_array($name, ['p', 'lead', 'eyebrow', 'meta', 'caption', 'quote'], true))),
+                    'Inline' => array_values(array_filter(array_keys($tags), static fn (string $name): bool => in_array($name, ['span', 'a'], true))),
+                ];
+                $sections = [];
+                foreach ($families as $family => $names) {
+                    $rows = ['## '.$family, '', '| Tag | HTML | Classes | Resolved style |', '|---|---|---|---|'];
+                    foreach ($names as $name) {
+                        $rows[] = $renderVariantRow($name);
+                        foreach ($tags[$name]['modifiers'] as $modifier) {
+                            $rows[] = $renderVariantRow($name, $modifier);
+                        }
+                    }
+                    $sections[] = implode(PHP_EOL, $rows);
                 }
-                $manifestLines[] = 'as => '.implode(', ', $allowedElements);
-                $manifestLines[] = 'Combine listed suffixes for composed styles; later registry modifiers override earlier declarations.';
-                @file_put_contents($manifestPath, implode(PHP_EOL, $manifestLines).PHP_EOL, LOCK_EX);
+                $catalogue = '# Text component styles'.PHP_EOL.PHP_EOL
+                    .'One row per base tag and allowed single modifier. Suffixes can be combined.'
+                    .PHP_EOL.PHP_EOL.PHP_EOL
+                    .implode(PHP_EOL.PHP_EOL.PHP_EOL, $sections)
+                    .PHP_EOL.PHP_EOL.PHP_EOL
+                    .'## `as` elements'.PHP_EOL
+                    .implode(', ', $allowedElements).PHP_EOL;
+                @file_put_contents($manifestPath, $catalogue, LOCK_EX);
             }
         }
 

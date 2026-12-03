@@ -148,8 +148,22 @@
             <div>
                 @foreach ($about['team'] as $person)
                     <article class="nm-founder-profile">
-                        <x-text tag="h2">Founder</x-text>
-                        <img
+                      <x-text tag="h2-silky">Founder</x-text>
+                      <x-text tag="h2-italic">Founder</x-text>
+                      <x-text tag="h2-ui">Founder</x-text>
+                      <x-text tag="h2-label">Founder</x-text>
+                      <x-text tag="h2-hero">Founder</x-text>
+                      <x-text tag="h2-display">Founder</x-text>
+                      <x-text tag="h2-section">Founder</x-text>
+                      <x-text tag="h2-compact">Founder</x-text>
+                      <x-text tag="h2-muted">Founder</x-text>
+                      <x-text tag="h2-active">Founder</x-text>
+                      <x-text tag="h2-accent">Founder</x-text>
+                      <x-text tag="h2-inverse">Founder</x-text>
+                      <x-text tag="h2-center">Founder</x-text>
+                      <x-text tag="h2-measure">Founder</x-text>
+                      <x-text tag="h2-spaced">Founder</x-text>
+                      <img
                             class="nm-founder-portrait"
                             src="{{ $person['images'][0]['src'] }}"
                             alt="{{ $person['images'][0]['alt'] }}"
