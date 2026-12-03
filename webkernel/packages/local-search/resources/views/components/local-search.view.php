@@ -93,7 +93,7 @@
     @if ($searchHotkeyEnabled)<kbd>⌘ K</kbd>@endif
 </x-webkernel-platform::button>
 
-<x-webkernel-platform::modal :id="$searchModalId" width="5xl" class="wk-local-search-modal" :aria-label="$label" :autofocus="false" teleport="body">
+<x-webkernel-platform::modal :id="$searchModalId" width="5xl" class="wk-local-search-modal" :aria-label="$label" :autofocus="false">
     <section class="wk-local-search" data-local-search="{{ $searchModalId }}" data-hotkey="{{ $searchHotkeyEnabled ? 'true' : 'false' }}" aria-label="{{ $label }}">
         <div class="backdrop" data-search-backdrop></div>
         <div class="shell">
