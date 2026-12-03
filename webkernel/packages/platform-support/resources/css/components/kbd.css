@@ -1,36 +1,125 @@
+/* ==========================================================================
+   <kbd> — touche de clavier 3D
+   Inspiré de l'article "3D Keyboard Key" : capuchon bombé, bord intérieur,
+   tranche de la touche, ombre au sol et animation d'appui.
+   ========================================================================== */
+
 kbd {
-    --kbd-color-background: var(--color-background-primary, var(--surface-panel, var(--color-gray-100, #f3f4f6)));
-    --kbd-color-border: var(--color-gray-300, var(--border-default, #d1d5db));
+    /* ---- Couleurs (surchargeables via vos variables de thème) ---- */
+    --kbd-color-face-top: var(--color-gray-50, #fbf6ee);
+    --kbd-color-face-bottom: var(--color-background-primary, var(--surface-panel, var(--color-gray-100, #eadfce)));
+    --kbd-color-border: var(--color-gray-300, var(--border-default, #c9bca8));
+    --kbd-color-side: var(--color-gray-400, #a89d8a);
     --kbd-color-text: var(--color-text-primary, var(--text-primary, var(--color-gray-950, #030712)));
+    --kbd-color-highlight: rgb(255 255 255 / .85);
+    --kbd-color-inner-shade: rgb(120 105 80 / .28);
+    --kbd-color-ground: rgb(0 0 0 / .28);
+
+    /* ---- Géométrie ---- */
+    --kbd-depth: 3px;
 
     position: relative;
-    top: -1px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: .75rem;
-    padding: 2px 5px;
+    min-width: 1.35em;
+    margin: 0 .12em calc(var(--kbd-depth) + 2px);
+    padding: .3em .55em .32em;
+
     border: 1px solid var(--kbd-color-border);
-    border-radius: .25rem;
-    background-color: var(--kbd-color-background);
-    box-shadow: 0 2px 0 1px var(--kbd-color-border);
+    border-radius: .4rem;
+    background-image: linear-gradient(180deg, var(--kbd-color-face-top) 0%, var(--kbd-color-face-bottom) 100%);
+    box-shadow:
+        /* reflet en haut du capuchon */
+        inset 0 1px 0 var(--kbd-color-highlight),
+        /* creux / ombre intérieure en bas (effet bombé) */
+        inset 0 -.35em .5em -.15em var(--kbd-color-inner-shade),
+        /* tranche de la touche */
+        0 var(--kbd-depth) 0 0 var(--kbd-color-side),
+        0 calc(var(--kbd-depth) + 1px) 0 1px var(--kbd-color-border),
+        /* ombre portée au sol */
+        0 calc(var(--kbd-depth) + 3px) 6px 0 var(--kbd-color-ground);
+
     color: var(--kbd-color-text);
-    cursor: default;
+    cursor: pointer;
     font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     font-size: .75em;
+    font-weight: 600;
     line-height: 1;
     text-align: center;
+    text-shadow: 0 1px 0 var(--kbd-color-highlight);
     vertical-align: middle;
     white-space: nowrap;
+
+    transform: translateY(-1px);
+    transition:
+        transform .1s ease,
+        box-shadow .1s ease;
+
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Liseré intérieur du capuchon (le ::before de l'article) */
+kbd::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--kbd-color-highlight);
+    border-radius: .25rem;
+    opacity: .7;
+    pointer-events: none;
+}
+
+/* Survol : la touche s'enfonce légèrement */
+kbd:hover {
+    transform: translateY(1px);
+    box-shadow:
+        inset 0 1px 0 var(--kbd-color-highlight),
+        inset 0 -.3em .45em -.15em var(--kbd-color-inner-shade),
+        0 calc(var(--kbd-depth) - 1px) 0 0 var(--kbd-color-side),
+        0 var(--kbd-depth) 0 1px var(--kbd-color-border),
+        0 calc(var(--kbd-depth) + 1px) 4px 0 var(--kbd-color-ground);
+}
+
+/* Appui : la touche est enfoncée à fond */
+kbd:active {
+    transform: translateY(var(--kbd-depth));
+    box-shadow:
+        inset 0 .35em .5em -.1em var(--kbd-color-inner-shade),
+        0 0 0 0 var(--kbd-color-side),
+        0 1px 0 1px var(--kbd-color-border),
+        0 1px 2px 0 var(--kbd-color-ground);
+}
+
+kbd:active::before {
+    opacity: .35;
+}
+
+/* Combinaisons : Ctrl + K */
+kbd + kbd {
+    margin-left: .2em;
+}
+
+/* ---- Thème sombre ---- */
+.dark kbd {
+    --kbd-color-face-top: var(--color-gray-600, #5b6472);
+    --kbd-color-face-bottom: var(--color-gray-700, #424a58);
+    --kbd-color-border: var(--color-gray-800, #1f2733);
+    --kbd-color-side: var(--color-gray-900, #161c26);
+    --kbd-color-text: var(--color-gray-50, #f3f4f6);
+    --kbd-color-highlight: rgb(255 255 255 / .22);
+    --kbd-color-inner-shade: rgb(0 0 0 / .45);
+    --kbd-color-ground: rgb(0 0 0 / .6);
 }
 
 .dark kbd {
-    --kbd-color-background: var(--color-gray-500, #6b7280);
-    --kbd-color-border: var(--color-gray-700, #374151);
-    --kbd-color-text: var(--color-gray-950, #030712);
+    text-shadow: 0 -1px 0 rgb(0 0 0 / .5);
 }
 
-kbd:hover {
-    top: 1px;
-    box-shadow: 0 1px 0 .5px var(--kbd-color-border);
+/* ---- Accessibilité ---- */
+@media (prefers-reduced-motion: reduce) {
+    kbd {
+        transition: none;
+    }
 }
