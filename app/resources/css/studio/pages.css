@@ -6,21 +6,7 @@
   align-items: start;
 }
 
-.nm-about-section h2 {
-  margin: 0;
-  font: 400 16px/1.19 var(--nm-title);
-  letter-spacing: .19em;
-  text-transform: uppercase;
-}
-
-.nm-about-section p {
-  max-width: 780px;
-  margin: 0;
-  white-space: pre-line;
-}
-
 @media (max-width: 700px) {
-  .nm-about-section h2 { font-size: 12px; }
   .nm-about-section { grid-template-columns: 1fr; gap: 30px; padding: 50px 0; }
 }
 

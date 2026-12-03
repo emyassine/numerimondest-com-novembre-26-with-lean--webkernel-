@@ -102,7 +102,7 @@
 
         <section class="nm-about-section">
             <div>
-                <h2>Built around the mission</h2>
+                <x-text tag="h2">Built around the mission</x-text>
             </div>
             <div>
                 <x-text tag="p" class="bigger">{{ $about['about'] }}</x-text>
@@ -111,7 +111,7 @@
 
         <section class="nm-about-section">
             <div>
-                <h2>Clear aims. Project-specific outcomes.</h2>
+                <x-text tag="h2">Clear aims. Project-specific outcomes.</x-text>
             </div>
             <div>
                 <x-text tag="p" class="bigger">Expected benefits are assessed for each engagement. Specific results depend on the project and its implementation; examples and visuals on this site are illustrative unless explicitly identified otherwise.</x-text>
@@ -148,7 +148,7 @@
             <div>
                 @foreach ($about['team'] as $person)
                     <article class="nm-founder-profile">
-                        <h2>Founder</h2>
+                        <x-text tag="h2">Founder</x-text>
                         <img
                             class="nm-founder-portrait"
                             src="{{ $person['images'][0]['src'] }}"
