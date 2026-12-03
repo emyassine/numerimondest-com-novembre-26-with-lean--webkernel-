@@ -127,42 +127,45 @@
     </x-slot>
 
     <main id="nm-legal-document-top" class="nm-page nm-legal-document">
-        <x-studio::hero>
-            <x-slot name="eyebrow"><x-text tag="eyebrow">{{ $document['eyebrow'] }}</x-text></x-slot>
-            <x-slot name="header"><x-text tag="h1-display">{{ $document['label'] }}</x-text></x-slot>
-            <x-slot name="description"><x-text tag="p-muted">{{ $document['summary'] }}</x-text></x-slot>
-        </x-studio::hero>
-
-        <div class="nm-legal-document__layout">
-            <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
-                <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-desktop-menu">Menu</button>
-                <div id="nm-legal-desktop-menu" class="nm-legal-document__rail-content">
-                    <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
-                </div>
-            </nav>
-            <article class="nm-legal-document__article">
-                @markdown($documentContent, true)
-            </article>
-            @php $contentsSections = $documentSections; @endphp
-            <aside class="nm-legal-document__contents">
-                <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-toc">On this page</button>
-                <nav id="nm-legal-toc" class="nm-legal-document__rail-content" aria-label="On this page">
-                    <x-text tag="a-quiet" href="#nm-legal-document-top">Return to top</x-text>
-                    @foreach ($contentsSections as $section)
-                        <x-text tag="a-quiet" :href="'#'.$section['id']">{{ $section['label'] }}</x-text>
-                    @endforeach
-                </nav>
-            </aside>
+      <div class="nm-legal-document__layout__root">
+          <div class="nm-legal-document__layout">
+              <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
+                  <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-desktop-menu">Menu</button>
+                  <div id="nm-legal-desktop-menu" class="nm-legal-document__rail-content">
+                      <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
+                  </div>
+              </nav>
+              <div class="nm-legal-document__main-column">
+                  <x-studio::hero>
+                      <x-slot name="eyebrow"><x-text tag="eyebrow">{{ $document['eyebrow'] }}</x-text></x-slot>
+                      <x-slot name="header"><x-text tag="h1-display">{{ $document['label'] }}</x-text></x-slot>
+                      <x-slot name="description"><x-text tag="p-muted">{{ $document['summary'] }}</x-text></x-slot>
+                  </x-studio::hero>
+                  <article class="nm-legal-document__article">
+                      @markdown($documentContent, true)
+                  </article>
+              </div>
+              @php $contentsSections = $documentSections; @endphp
+              <aside class="nm-legal-document__contents">
+                  <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-toc">On this page</button>
+                  <nav id="nm-legal-toc" class="nm-legal-document__rail-content" aria-label="On this page">
+                      <x-text tag="a-quiet" href="#nm-legal-document-top">Return to top</x-text>
+                      @foreach ($contentsSections as $section)
+                          <x-text tag="a-quiet" :href="'#'.$section['id']">{{ $section['label'] }}</x-text>
+                      @endforeach
+                  </nav>
+              </aside>
+          </div>
+          <script>
+          document.querySelectorAll('[data-legal-rail-toggle]').forEach((button) => {
+              button.addEventListener('click', () => {
+                  const expanded = button.getAttribute('aria-expanded') === 'true';
+                  button.setAttribute('aria-expanded', String(!expanded));
+                  const content = document.getElementById(button.getAttribute('aria-controls'));
+                  if (content) content.hidden = expanded;
+              });
+          });
+          </script>
         </div>
-        <script>
-        document.querySelectorAll('[data-legal-rail-toggle]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const expanded = button.getAttribute('aria-expanded') === 'true';
-                button.setAttribute('aria-expanded', String(!expanded));
-                const content = document.getElementById(button.getAttribute('aria-controls'));
-                if (content) content.hidden = expanded;
-            });
-        });
-        </script>
     </main>
 </x-studio::page>
