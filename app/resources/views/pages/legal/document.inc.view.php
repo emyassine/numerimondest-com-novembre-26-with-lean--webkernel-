@@ -65,8 +65,8 @@
 .nm-legal-document__sidebar { border-inline-end:1px solid var(--border-default,#d4d4d8); padding-inline-end:clamp(.75rem,1.4vw,1.25rem); }
 .nm-legal-document__contents { border-inline-start:1px solid var(--border-default,#d4d4d8); padding-inline-start:clamp(.75rem,1.4vw,1.25rem); }
 .nm-legal-document__rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body); text-align:start; cursor:pointer; }
-.nm-legal-document__rail-heading::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg) translateY(-2px); transition:transform 180ms ease; }
-.nm-legal-document__rail-heading[aria-expanded="false"]::after { transform:rotate(225deg) translateY(-2px); }
+.nm-legal-document__rail-heading::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg); transition:transform 180ms ease; }
+.nm-legal-document__rail-heading[aria-expanded="false"]::after { transform:rotate(225deg); }
 .nm-legal-document__rail-content[hidden] { display:none; }
 .nm-legal-document__contents-title { margin:0 0 .35rem; color:var(--text-secondary,#64748b); font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
 .nm-legal-document__contents a { padding:.32rem 0; color:var(--text-secondary,#64748b); font-size:.84rem; line-height:1.4; text-decoration:none; }
@@ -130,10 +130,7 @@
       <div class="nm-legal-document__layout__root">
           <div class="nm-legal-document__layout">
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
-                  <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-desktop-menu">Menu</button>
-                  <div id="nm-legal-desktop-menu" class="nm-legal-document__rail-content">
-                      <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
-                  </div>
+                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="true" :collapsible-children="true" />
               </nav>
               <div class="nm-legal-document__main-column">
                   <x-studio::hero>

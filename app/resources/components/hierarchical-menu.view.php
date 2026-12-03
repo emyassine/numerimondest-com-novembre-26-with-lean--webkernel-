@@ -1,6 +1,10 @@
 @props([
     'items' => [],
     'active' => '',
+    'title' => null,
+    'collapsible' => false,
+    'collapsible_children' => true,
+    'collapsed' => false,
     'default_open' => null,
     'width' => 248,
     'row_height' => 34,
@@ -34,6 +38,11 @@
 
 @once
 <style>
+.branched-menu-component { min-width:0; }
+.branched-menu-component__toggle { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body,inherit); text-align:start; cursor:pointer; }
+.branched-menu-component__toggle::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg); transition:transform 180ms ease; }
+.branched-menu-component__toggle[aria-expanded="false"]::after { transform:rotate(225deg); }
+.branched-menu-component__content[hidden] { display:none; }
 .branched-menu { position:relative; display:flex; flex-direction:column; width:100%; max-width:min(var(--bm-w),100%); padding-inline-start:14px; color:var(--bm-ink); font-family:inherit; font-size:var(--bm-font); line-height:1.2; }
 .branched-menu::before { position:absolute; inset-block:8px 0; inset-inline-start:0; width:1.5px; border-radius:1px; background:linear-gradient(to bottom,var(--bm-line),var(--bm-line) 55%,transparent); content:''; }
 .branched-menu-marker { position:absolute; inset-block-start:-1px; inset-inline-start:0; z-index:1; width:2px; height:16px; border-radius:1px; background:var(--bm-accent); opacity:0; transition:inset-block-start 220ms cubic-bezier(.23,1,.32,1),opacity 150ms ease; }
@@ -57,11 +66,20 @@
 .branched-menu-icon { display:inline-block; width:16px; height:16px; flex:0 0 16px; background-color:currentColor; -webkit-mask:var(--bm-icon) center/contain no-repeat; mask:var(--bm-icon) center/contain no-repeat; }
 .branched-menu-heading:focus-visible,.branched-menu-child:focus-visible { outline:2px solid var(--bm-accent); outline-offset:2px; }
 .branched-menu:dir(rtl) .branched-menu-lines { transform:scaleX(-1); transform-origin:center; }
-.branched-menu-chevron { width:8px; height:8px; margin-inline-start:auto; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); transition:transform 180ms ease; }
-.branched-menu-heading[aria-expanded="true"] .branched-menu-chevron { transform:rotate(225deg) translateY(-2px); }
+.branched-menu-chevron { width:8px; height:8px; margin-inline-start:auto; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; transform:rotate(45deg); transition:transform 180ms ease; }
+.branched-menu-heading[aria-expanded="true"] .branched-menu-chevron { transform:rotate(225deg); }
 </style>
 @endonce
 
+<div class="branched-menu-component" data-branched-menu-component>
+    @if (is_string($title) && $title !== '')
+        @if ($collapsible)
+            <button type="button" class="branched-menu-component__toggle" data-menu-root-toggle aria-expanded="{{ $collapsed ? 'false' : 'true' }}" aria-controls="{{ $menuId }}-content">{{ $title }}</button>
+        @else
+            <div class="branched-menu-component__toggle" aria-hidden="true">{{ $title }}</div>
+        @endif
+    @endif
+<div id="{{ $menuId }}-content" class="branched-menu-component__content" @if ($collapsed && $collapsible) hidden @endif>
 <nav
     id="{{ $menuId }}"
     class="branched-menu"
@@ -85,7 +103,7 @@
                 <a class="branched-menu-heading branched-menu-heading-leaf" href="{{ $menuValue }}" @if ($menuValue === $activeValue) aria-current="page" data-active @endif>
                     <span>{{ $menuLabel }}</span>
                 </a>
-            @else
+            @elseif ($collapsible_children && ($menuItem['collapsible'] ?? true) !== false)
                 <button type="button" class="branched-menu-heading" data-menu-toggle aria-expanded="{{ $menuIsOpen ? 'true' : 'false' }}" aria-controls="{{ $menuId }}-group-{{ $menuIndex }}">
                     <span>{{ $menuLabel }}</span>
                     <span class="branched-menu-chevron" aria-hidden="true"></span>
@@ -114,10 +132,33 @@
                         @endforeach
                     </div>
                 </div>
+            @else
+                <div class="branched-menu-heading" aria-hidden="true"><span>{{ $menuLabel }}</span></div>
+                <div class="branched-menu-children" id="{{ $menuId }}-group-{{ $menuIndex }}" data-menu-children>
+                    <div class="branched-menu-branch-list" style="height:{{ $menuPad * 2 + count($menuChildren) * $row_height }}px">
+                        <svg class="branched-menu-lines" width="{{ (int) $indent }}" height="{{ $menuPad * 2 + count($menuChildren) * $row_height }}" aria-hidden="true">
+                            <path class="branched-menu-trunk" d="{{ $menuTrunkPath }}" />
+                            @foreach ($menuChildren as $childIndex => $menuChild)
+                                @php
+                                    $childY = $menuRowY($childIndex);
+                                    $childBranchPath = 'M 14 '.($childY - $menuRadius).' A '.$menuRadius.' '.$menuRadius.' 0 0 0 '.(14 + $menuRadius).' '.$childY.' H '.$menuEndX;
+                                    $childValue = (string) ($menuChild['value'] ?? '');
+                                @endphp
+                                <path class="branched-menu-branch" d="{{ $childBranchPath }}" />
+                            @endforeach
+                        </svg>
+                        @foreach ($menuChildren as $menuChild)
+                            @php $childValue = (string) ($menuChild['value'] ?? ''); @endphp
+                            <a class="branched-menu-child" href="{{ $childValue }}" @if ($childValue === $activeValue) aria-current="page" data-active @endif><span class="branched-menu-label">{{ $menuChild['label'] ?? $childValue }}</span></a>
+                        @endforeach
+                    </div>
+                </div>
             @endif
         </div>
     @endforeach
 </nav>
+</div>
+</div>
 
 <script>
 (() => {
@@ -151,5 +192,15 @@
         updateMarker();
     };
     document.querySelectorAll('[data-branched-menu]').forEach(setup);
+    document.querySelectorAll('[data-branched-menu-component]').forEach((component) => {
+        const toggle = component.querySelector('[data-menu-root-toggle]');
+        if (!toggle) return;
+        toggle.addEventListener('click', () => {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!expanded));
+            const content = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (content) content.hidden = expanded;
+        });
+    });
 })();
 </script>
