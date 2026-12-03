@@ -18,6 +18,10 @@ If you follow links to LinkedIn, Instagram, X or another external service, that 
 
 The website uses first-party storage for the private shortlist and, on the first visit, remembers that you dismissed or completed the welcome dialog. The shortlist is kept in a necessary, first-party cookie for up to 30 days; selected offers remain on the website unless you submit them with a CRM request or include them in a WhatsApp message. Site search, when available, runs in your browser using a local index. The service selector and selected interface actions may be recorded as daily aggregate counts without visitor, offer, or contact identifiers. Numerimondes does not configure advertising or cross-site behavioral tracking on this site.
 
+When JavaScript is enabled, the contact page saves unfinished contact form fields and WhatsApp message drafts in this browser's local storage so you can return to them later. Saving a draft does not send it to Numerimondes or store it on our servers. A submitted contact form is sent to Numerimondes; choosing to continue on WhatsApp passes the prepared message to WhatsApp. A successful form submission clears the saved contact draft. You can also remove saved drafts by clearing this site's browser storage. Avoid saving drafts on a shared or public device.
+
+The contact page also uses a first-party cookie for up to 30 days to remember which step of the contact options you were viewing. It contains interface state only, not the text of your message or contact form fields. The browser sends this cookie with requests to this website.
+
 ## Hosting and technical logs
 
 Hosting infrastructure may process technical request information for delivery, security and troubleshooting. This can include IP addresses, requested paths, timestamps and browser details. Server region, CDN locations and applicable log or backup arrangements depend on the active deployment configuration.

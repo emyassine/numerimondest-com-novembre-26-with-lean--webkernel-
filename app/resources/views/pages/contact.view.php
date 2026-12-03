@@ -127,6 +127,7 @@
                     </x-webkernel-platform::input.wrapper>
                     <a class="nm-contact__primary nm-contact__primary--whatsapp" data-contact-whatsapp-link target="_blank" rel="noopener noreferrer">Continue on WhatsApp <span data-contact-external-icon></span></a>
                     <p class="nm-contact__hint">Opens WhatsApp. You can review your message before sending it.</p>
+                    <p class="nm-contact__local-storage-note">This draft is saved only in this browser, not on our servers. Continuing shares it with WhatsApp. <a href="{{ simple_site('studio', 'privacy') }}">How browser storage works</a></p>
                 </div>
             </div>
 
@@ -144,6 +145,7 @@
                     <p class="nm-contact__alert" role="alert">{{ $contactErrorMessage }}</p>
                 @endif
                 <noscript><h1>Contact Numerimondes</h1><p>Send a message to our team.</p></noscript>
+                <p class="nm-contact__local-storage-note">With JavaScript enabled, unsent form details and WhatsApp drafts are saved only in this browser, not on Numerimondes servers. Form details reach us only when you submit; continuing on WhatsApp shares the prepared message with WhatsApp. A successful form submission clears saved drafts. <a href="{{ simple_site('studio', 'privacy') }}">How browser storage works</a></p>
                 <form action="{{ simple_site('studio', 'service-inquiry') }}" method="post" class="nm-contact__form" data-contact-form>
                     @csrf
                     <input type="hidden" name="return_to" value="contact">
@@ -225,9 +227,10 @@
 .nm-contact__compose label span, .nm-contact__field small { color: var(--nc-muted); font-size: 11px; font-weight: 400; margin-left: 4px; }
 .nm-contact__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .nm-contact__field { display: grid; gap: 6px; min-width: 0; }
-.nm-contact textarea { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 110px; resize: vertical; }
+.nm-contact textarea { padding: 0.5rem;display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 110px; resize: vertical; }
 .nm-contact .fi-input-wrp { width: 100%; min-width: 0; }
 .nm-contact .fi-input-wrp-content-ctn { width: 100%; min-width: 0; }
+.nm-contact .fi-input-wrp :is(input, textarea):focus-visible { outline: none; }
 .nm-contact__compose textarea { min-height: 76px; }
 .nm-contact__consent { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.5; color: var(--nc-muted); }
 .nm-contact__consent input { flex-shrink: 0; margin-top: 2px; }
@@ -240,6 +243,8 @@
 .nm-contact__primary svg { width: 16px; height: 16px; }
 .nm-contact__hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--nc-muted); text-align: center; }
 .nm-contact__alert { margin: 10px 10px 0; padding: 10px 12px; border: 1px solid var(--nc-error); border-radius: 7px; background: var(--nc-error-bg); color: var(--nc-error); font-size: 13px; }
+.nm-contact__local-storage-note { margin: 10px 10px 0; color: var(--nc-muted); font-size: 11px; line-height: 1.5; }
+.nm-contact__local-storage-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .nm-contact__footer { padding: 11px 22px; border-top: 1px solid var(--nc-border); }
 .nm-contact__text-button { border: 0; padding: 3px 0; background: transparent; color: var(--nc-muted); font: inherit; font-size: 12px; cursor: pointer; }
 .nm-contact__text-button:hover { color: var(--nc-fg); text-decoration: underline; }
@@ -290,8 +295,109 @@
         const waLink = $('[data-contact-whatsapp-link]');
         const history = [];
         const root = { view: 'root' };
+        const stateCookieName = 'nm_contact_ui_state';
+        const draftStorageKey = 'nm_contact_draft_v1';
+        const draftFieldNames = ['name', 'email', 'company', 'phone', 'message'];
         let state = root;
         let submitting = false;
+        const normalizeState = candidate => {
+            if (!candidate || typeof candidate !== 'object') return null;
+            if (candidate.view === 'root' || candidate.view === 'account') return { view: candidate.view };
+            if (candidate.view === 'message') return { view: 'message', ...(candidate.accountHelp === true ? { accountHelp: true } : {}) };
+            if (candidate.view === 'directory') {
+                if (typeof candidate.channel === 'string' && channels[candidate.channel]) return { view: 'directory', channel: candidate.channel };
+                if (candidate.regional === true) return { view: 'directory', regional: true };
+                return null;
+            }
+            if (candidate.view === 'recipient') {
+                const person = recipients.find(item => item.id === candidate.id);
+                if (!person) return null;
+                if (typeof candidate.channel === 'string' && channels[candidate.channel] && person.channels[candidate.channel]) {
+                    return { view: 'recipient', id: person.id, channel: candidate.channel };
+                }
+                if (!candidate.channel) return { view: 'recipient', id: person.id };
+            }
+            return null;
+        };
+        const clearStateCookie = () => {
+            try {
+                document.cookie = `${stateCookieName}=; Path=/; Max-Age=0; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+            } catch (_error) {
+                // Contact remains usable when cookies are unavailable.
+            }
+        };
+        const readStateCookie = () => {
+            const cookie = document.cookie.split('; ').find(item => item.startsWith(`${stateCookieName}=`));
+            if (!cookie) return null;
+            try {
+                const stored = JSON.parse(decodeURIComponent(cookie.slice(stateCookieName.length + 1)));
+                const restoredState = normalizeState(stored.state);
+                if (!restoredState) {
+                    clearStateCookie();
+                    return null;
+                }
+                const restoredHistory = Array.isArray(stored.history)
+                    ? stored.history.map(normalizeState).filter(Boolean).slice(-8)
+                    : [];
+                return { state: restoredState, history: restoredHistory };
+            } catch (_error) {
+                clearStateCookie();
+                return null;
+            }
+        };
+        const persistState = () => {
+            if (state.view === 'success') {
+                clearStateCookie();
+                return;
+            }
+            const value = encodeURIComponent(JSON.stringify({ state, history: history.slice(-8) }));
+            try {
+                document.cookie = `${stateCookieName}=${value}; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+            } catch (_error) {
+                // Contact remains usable when cookies are unavailable.
+            }
+        };
+        const readLocalDraft = () => {
+            try {
+                const value = localStorage.getItem(draftStorageKey);
+                return value ? JSON.parse(value) : null;
+            } catch (_error) {
+                return null;
+            }
+        };
+        const persistLocalDraft = () => {
+            const fields = {};
+            for (const name of draftFieldNames) {
+                const field = form.elements.namedItem(name);
+                if (field && typeof field.value === 'string') fields[name] = field.value;
+            }
+            try {
+                localStorage.setItem(draftStorageKey, JSON.stringify({
+                    fields,
+                    whatsappText: draft.value,
+                    whatsappRecipient: draft.dataset.recipient || null,
+                }));
+            } catch (_error) {
+                // Contact remains usable when browser storage is unavailable.
+            }
+        };
+        const restoreLocalDraft = stored => {
+            if (!stored || typeof stored !== 'object') return;
+            for (const name of draftFieldNames) {
+                const field = form.elements.namedItem(name);
+                const value = stored.fields?.[name];
+                if (field && typeof value === 'string') field.value = value.slice(0, field.maxLength > 0 ? field.maxLength : value.length);
+            }
+            if (typeof stored.whatsappText === 'string') draft.value = stored.whatsappText.slice(0, draft.maxLength);
+            if (typeof stored.whatsappRecipient === 'string') draft.dataset.recipient = stored.whatsappRecipient;
+        };
+        const clearLocalDraft = () => {
+            try {
+                localStorage.removeItem(draftStorageKey);
+            } catch (_error) {
+                // Ignore browser storage restrictions.
+            }
+        };
         const personIcon = person => person.kind === 'company' ? 'company' : 'person';
         const isWeb = url => /^https:\/\//i.test(url);
         const row = ({ icon, label, detail, onClick, href }) => {
@@ -335,12 +441,14 @@
             if (submitting) return;
             history.push(state);
             state = next;
+            persistState();
             render(true);
         };
         const reset = () => {
             if (submitting) return;
             history.length = 0;
             state = root;
+            persistState();
             render(true);
         };
         const renderRoot = () => {
@@ -404,7 +512,11 @@
             const compose = $('[data-contact-whatsapp-compose]');
             compose.hidden = state.channel !== 'whatsapp';
             if (state.channel === 'whatsapp') {
-                if (draft.dataset.recipient !== person.id) { draft.value = ''; draft.dataset.recipient = person.id; }
+                if (draft.dataset.recipient !== person.id) {
+                    draft.value = '';
+                    draft.dataset.recipient = person.id;
+                    persistLocalDraft();
+                }
                 updateWhatsAppLink();
             } else {
                 const available = state.channel ? [state.channel] : Object.keys(person.channels);
@@ -452,6 +564,7 @@
         back.addEventListener('click', () => {
             if (!history.length || submitting) return;
             state = history.pop();
+            persistState();
             render(true);
         });
         for (const node of component.querySelectorAll('[data-contact-open]')) node.addEventListener('click', () => {
@@ -459,9 +572,16 @@
             if (node.dataset.contactOpen === 'account-help') go({view:'message', accountHelp:true});
         });
         search.addEventListener('input', renderDirectory);
-        draft.addEventListener('input', updateWhatsAppLink);
+        draft.addEventListener('input', () => {
+            updateWhatsAppLink();
+            persistLocalDraft();
+        });
+        form.addEventListener('input', persistLocalDraft);
+        form.addEventListener('change', persistLocalDraft);
         form.addEventListener('submit', event => {
             if (submitting) { event.preventDefault(); return; }
+            persistLocalDraft();
+            persistState();
             submitting = true;
             submit.disabled = true;
             back.disabled = true;
@@ -481,7 +601,33 @@
             form.removeAttribute('aria-busy');
         });
         renderRoot();
-        if (config.initial !== 'root') { history.push(root); state = {view:config.initial}; }
+        if (config.initial === 'success') {
+            clearLocalDraft();
+            clearStateCookie();
+            history.push(root);
+            state = {view: 'success'};
+        } else {
+            restoreLocalDraft(readLocalDraft());
+            if (config.initial !== 'root') {
+                const storedState = readStateCookie();
+                if (config.initial === 'message' && storedState?.state.view === 'message') {
+                    history.push(...storedState.history);
+                    state = storedState.state;
+                    if (history.length === 0) history.push(root);
+                } else {
+                    history.push(root);
+                    state = {view:config.initial};
+                }
+                persistState();
+            } else {
+                const storedState = readStateCookie();
+                if (storedState) {
+                    history.push(...storedState.history);
+                    state = storedState.state;
+                    if (state.view !== 'root' && history.length === 0) history.push(root);
+                }
+            }
+        }
         header.hidden = false;
         render();
         component.dataset.contactReady = 'true';
