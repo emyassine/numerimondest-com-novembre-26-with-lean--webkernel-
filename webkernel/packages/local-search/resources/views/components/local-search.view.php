@@ -32,15 +32,21 @@
     --vp-local-search-highlight-bg: var(--text-accent,#3451b2);
     --vp-local-search-highlight-text: #fff;
 }
-.wk-local-search-modal.fi-modal-open { position:fixed; inset:0; z-index:60; }
+.wk-local-search-modal.fi-modal-open { position:fixed; inset:0; z-index:1000; }
 .wk-local-search-modal > .fi-modal-close-overlay { z-index:60; background:rgb(0 0 0 / .6); }
 .wk-local-search-modal > .fi-modal-window-ctn { z-index:60; overflow-y:auto; }
 .wk-local-search-modal > .fi-modal-window-ctn > .fi-modal-window { width:100%; max-width:900px; margin:auto; padding:0; overflow:visible; border:0; background:transparent; box-shadow:none; outline:none; }
 .wk-local-search-modal .fi-modal-content { display:block; gap:0; padding:0; }
 .wk-local-search { position:relative; z-index:100; display:flex; justify-content:center; width:100%; pointer-events:none; color:var(--vp-c-text-1); font:400 14px/1.5 var(--nm-body,inherit); }
 .wk-local-search .backdrop { display:none; }
-.wk-local-search .shell { position:relative; display:flex; flex-direction:column; gap:16px; width:min(calc(100vw - 60px),900px); height:min-content; max-height:min(calc(100vh - 128px),900px); margin:0 auto; padding:12px; overflow:hidden; border-radius:6px; background:var(--vp-local-search-bg); pointer-events:auto; }
-@media(max-width:767px) { .wk-local-search-modal > .fi-modal-window-ctn { align-items:start; padding:0; }.wk-local-search-modal > .fi-modal-window-ctn > .fi-modal-window { max-width:none; margin:0; }.wk-local-search .shell { width:100%; height:min(100dvh,100vh); max-height:none; border-radius:0; } }
+.wk-local-search .shell { position:relative; display:flex; flex-direction:column; gap:12px; width:min(calc(100vw - 48px),900px); max-height:min(72dvh,680px); margin:0 auto; padding:12px; overflow:hidden; border-radius:6px; background:var(--vp-local-search-bg); pointer-events:auto; }
+.wk-local-search .results { flex:0 1 auto; min-height:0; max-height:calc(min(72dvh,680px) - 112px); }
+@media(max-width:767px) {
+    .wk-local-search-modal > .fi-modal-window-ctn { display:flex; align-items:flex-start; justify-content:center; min-height:100dvh; padding:12px; overflow-y:auto; }
+    .wk-local-search-modal > .fi-modal-window-ctn > .fi-modal-window { width:100%; max-width:none; margin:0; }
+    .wk-local-search .shell { width:100%; max-height:calc(100dvh - 24px); gap:10px; padding:10px; border-radius:8px; }
+    .wk-local-search .results { max-height:calc(100dvh - 118px); }
+}
 .wk-local-search .search-bar { display:flex; align-items:center; padding:0 12px; border:1px solid var(--vp-c-divider); border-radius:4px; cursor:text; }
 @media(max-width:767px) { .wk-local-search .search-bar { padding:0 8px; } }
 .wk-local-search .search-bar:focus-within { border-color:var(--vp-c-brand-1); }
@@ -343,6 +349,19 @@
         const target = event.target;
         return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName));
     };
+    const setSiteChromeBehindSearch = (isOpen) => document.documentElement.classList.toggle('wk-local-search-open', isOpen);
+    window.addEventListener('open-modal', (event) => {
+        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(true);
+    });
+    window.addEventListener('close-modal', (event) => {
+        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(false);
+    });
+    window.addEventListener('close-modal-quietly', (event) => {
+        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(false);
+    });
+    document.addEventListener('modal-closed', (event) => {
+        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(false);
+    });
     document.addEventListener('click', (event) => {
         const trigger = event.target instanceof Element ? event.target.closest('[data-local-search-open]') : null;
         if (!trigger) return;
@@ -367,7 +386,10 @@
         const modalId = event.detail?.id;
         if (typeof modalId !== 'string' || modalId === '') return;
         const component = document.querySelector(`[data-local-search="${CSS.escape(modalId)}"]`);
-        if (component) initialize(component);
+        if (component) {
+            setSiteChromeBehindSearch(true);
+            initialize(component);
+        }
     });
     document.querySelectorAll('[data-local-search]').forEach(initialize);
 })();
