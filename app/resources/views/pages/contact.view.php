@@ -220,12 +220,14 @@
 .nm-contact__identity-name { font-weight: 600; margin: 0 0 3px; font-size: 15px; }
 .nm-contact__identity-description, .nm-contact__identity-country { margin: 0; color: var(--nc-muted); font-size: 13px; line-height: 1.5; }
 .nm-contact__identity-country { margin-top: 4px; }
-.nm-contact__compose, .nm-contact__form { display: grid; gap: 14px; padding: 15px 10px 16px; }
-.nm-contact__compose label, .nm-contact__field { font-size: 13px; font-weight: 500; }
+.nm-contact__compose, .nm-contact__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; padding: 15px 10px 16px; }
+.nm-contact__compose label, .nm-contact__field { min-width: 0; font-size: 13px; font-weight: 500; }
 .nm-contact__compose label span, .nm-contact__field small { color: var(--nc-muted); font-size: 11px; font-weight: 400; margin-left: 4px; }
 .nm-contact__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .nm-contact__field { display: grid; gap: 6px; min-width: 0; }
-.nm-contact textarea { min-height: 110px; resize: vertical; }
+.nm-contact textarea { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 110px; resize: vertical; }
+.nm-contact .fi-input-wrp { width: 100%; min-width: 0; }
+.nm-contact .fi-input-wrp-content-ctn { width: 100%; min-width: 0; }
 .nm-contact__compose textarea { min-height: 76px; }
 .nm-contact__consent { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.5; color: var(--nc-muted); }
 .nm-contact__consent input { flex-shrink: 0; margin-top: 2px; }
