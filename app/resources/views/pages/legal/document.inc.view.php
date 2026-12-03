@@ -1,4 +1,4 @@
-@props(['document' => [], 'documentContent' => '', 'documentPath' => '', 'documentNavigation' => []])
+@props(['document' => [], 'documentContent' => '', 'documentPath' => '', 'documentNavigation' => [], 'searchDocuments' => []])
 
 @php
     $menuSlideOverPosition = \Webkernel\Platform\Support\Enums\SlideOverPosition::Start;
@@ -60,8 +60,13 @@
 .nm-legal-document .nm-hero__copy { gap:.65rem; }
 .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:none; }
 .nm-legal-mobile-toolbar { display:none; }
-.nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
-.nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:5.5rem; margin-block-start:-1rem; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
+.nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); grid-template-rows:auto 1fr; gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
+.nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:5.5rem; grid-row:2; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
+.nm-legal-document__sidebar { grid-column:1; }
+.nm-legal-document__main-column { grid-column:2; grid-row:1 / span 2; display:grid; grid-template-rows:subgrid; min-width:0; }
+.nm-legal-document__main-column > .nm-hero { grid-row:1; }
+.nm-legal-document__main-column > .nm-legal-document__article { grid-row:2; }
+.nm-legal-document__contents { grid-column:3; }
 .nm-legal-document__sidebar { border-inline-end:1px solid var(--border-default,#d4d4d8); padding-inline-end:clamp(.75rem,1.4vw,1.25rem); }
 .nm-legal-document__contents { border-inline-start:1px solid var(--border-default,#d4d4d8); padding-inline-start:clamp(.75rem,1.4vw,1.25rem); }
 .nm-legal-document__rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body); text-align:start; cursor:pointer; }
@@ -88,15 +93,14 @@
 .nm-legal-mobile-menu a:hover,.nm-legal-mobile-menu [aria-current="page"] { background:var(--surface-muted,#f4f4f5); color:var(--text-accent,#3451b2); }
 .nm-legal-mobile-toc { min-width:min(20rem,calc(100vw - 2rem)); }
 @media(min-width:761px) and (max-width:1050px) {
-    .nm-legal-document__layout { grid-template-columns:minmax(155px,200px) minmax(0,1fr); }
-    .nm-legal-document__contents { grid-column:2; position:static; display:flex; flex-wrap:wrap; gap:.25rem .9rem; padding:1rem 0 0; border-top:1px solid var(--border-default,#e4e4e7); border-inline-start:0; }
-    .nm-legal-document__contents-title { flex-basis:100%; }
+    .nm-legal-document__layout { grid-template-columns:minmax(130px,180px) minmax(0,1fr) minmax(120px,155px); gap:1rem; }
 }
 @media(max-width:760px) {
     .nm-legal-document { padding-bottom:64px; }
     .nm-legal-document .nm-hero { padding-block:6.5rem 2rem; }
     .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:flex; position:sticky; z-index:30; top:0; min-height:52px; margin-top:0; padding-inline:18px; background:var(--surface-panel,#fff); }
     .nm-legal-document__layout { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+    .nm-legal-document__main-column { grid-column:1; grid-row:auto; display:block; }
     .nm-legal-document__sidebar,.nm-legal-document__contents { display:none; }
 }
 </style>
@@ -108,7 +112,7 @@
                 <x-slot name="trigger">
                     <button type="button"><x-webkernel::icon icon="menu" set="lucide" width="16" height="16" aria-hidden="true" /> Menu</button>
                 </x-slot>
-                <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
+                <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" :search-documents="$searchDocuments" />
             </x-webkernel-platform::modal>
 
             <x-webkernel-platform::dropdown placement="bottom-end" width="sm" offset="4" shift teleport>
@@ -130,7 +134,7 @@
       <div class="nm-legal-document__layout__root">
           <div class="nm-legal-document__layout">
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
-                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="false" :collapsible-children="false" />
+                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :search-documents="$searchDocuments" :collapsible="true" :collapsible-children="true" />
               </nav>
               <div class="nm-legal-document__main-column">
                   <x-studio::hero>

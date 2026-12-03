@@ -1,9 +1,10 @@
 @props([
     'items' => [],
+    'search_documents' => [],
     'active' => '',
     'title' => null,
     'collapsible' => false,
-    'collapsible_children' => false,
+    'collapsible_children' => true,
     'collapsed' => false,
     'default_open' => null,
     'width' => 248,
@@ -40,9 +41,18 @@
 <style>
 .branched-menu-component { min-width:0; }
 .branched-menu-component__toggle { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body,inherit); text-align:start; cursor:pointer; }
-.branched-menu-component__toggle::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg); transition:transform 180ms ease; }
+.branched-menu-component__toggle[aria-expanded]::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg); transition:transform 180ms ease; }
 .branched-menu-component__toggle[aria-expanded="false"]::after { transform:rotate(225deg); }
 .branched-menu-component__content[hidden] { display:none; }
+.branched-menu-search { display:grid; gap:.45rem; margin:0 0 .8rem; }
+.branched-menu-search .fi-input-wrp { min-width:0; }
+.branched-menu-search-results { display:grid; gap:.2rem; margin-block-end:.75rem; }
+.branched-menu-search-results[hidden] { display:none; }
+.branched-menu-search-result { display:grid; gap:.2rem; border-radius:5px; padding:.5rem .55rem; color:var(--text-primary,#303036); text-decoration:none; }
+.branched-menu-search-result:hover,.branched-menu-search-result:focus-visible { background:var(--surface-muted,#f4f4f5); color:var(--text-accent,#3451b2); }
+.branched-menu-search-result strong { font-size:.8rem; font-weight:500; }
+.branched-menu-search-result small,.branched-menu-search-empty { color:var(--text-secondary,#71717a); font-size:.72rem; line-height:1.45; }
+.branched-menu-search-empty { margin:0; padding:.45rem .55rem; }
 .branched-menu { position:relative; display:flex; flex-direction:column; width:100%; max-width:min(var(--bm-w),100%); padding-inline-start:14px; color:var(--bm-ink); font-family:inherit; font-size:var(--bm-font); line-height:1.2; }
 .branched-menu::before { position:absolute; inset-block:8px 0; inset-inline-start:0; width:1.5px; border-radius:1px; background:linear-gradient(to bottom,var(--bm-line),var(--bm-line) 55%,transparent); content:''; }
 .branched-menu-marker { position:absolute; inset-block-start:-1px; inset-inline-start:0; z-index:1; width:2px; height:16px; border-radius:1px; background:var(--bm-accent); opacity:0; transition:inset-block-start 220ms cubic-bezier(.23,1,.32,1),opacity 150ms ease; }
@@ -69,6 +79,7 @@
 .branched-menu-chevron { width:8px; height:8px; margin-inline-start:auto; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; transform:rotate(45deg); transition:transform 180ms ease; }
 .branched-menu-heading[aria-expanded="true"] .branched-menu-chevron { transform:rotate(225deg); }
 </style>
+<script src="{{ \Webkernel\Getters\GetAsset::url('numerimondes/website', 'app/resources/assets/vendor/minisearch/minisearch-7.2.0.js') }}"></script>
 @endonce
 
 <div class="branched-menu-component" data-branched-menu-component>
@@ -80,6 +91,16 @@
         @endif
     @endif
 <div id="{{ $menuId }}-content" class="branched-menu-component__content" @if ($collapsed && $collapsible) hidden @endif>
+@php $searchIndex = is_array($search_documents) ? $search_documents : []; @endphp
+@if ($searchIndex !== [])
+    <div class="branched-menu-search" data-menu-search-container>
+        <x-webkernel-platform::input.wrapper>
+            <x-webkernel-platform::input type="search" data-menu-search aria-label="Search legal documents" placeholder="Search documents" autocomplete="off" />
+        </x-webkernel-platform::input.wrapper>
+        <div class="branched-menu-search-results" data-menu-search-results hidden></div>
+        <script type="application/json" data-menu-search-index>{!! json_encode($searchIndex, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+    </div>
+@endif
 <nav
     id="{{ $menuId }}"
     class="branched-menu"
@@ -200,6 +221,47 @@
             toggle.setAttribute('aria-expanded', String(!expanded));
             const content = document.getElementById(toggle.getAttribute('aria-controls'));
             if (content) content.hidden = expanded;
+        });
+    });
+    document.querySelectorAll('[data-menu-search]').forEach((input) => {
+        if (input.dataset.ready) return;
+        input.dataset.ready = 'true';
+        const container = input.closest('[data-menu-search-container]');
+        const menu = container?.parentElement?.querySelector('[data-branched-menu]');
+        const results = container?.querySelector('[data-menu-search-results]');
+        const indexNode = container?.querySelector('[data-menu-search-index]');
+        if (!container || !menu || !results || !indexNode || !window.MiniSearch) return;
+        let documents = [];
+        try { documents = JSON.parse(indexNode.textContent || '[]'); } catch { return; }
+        const searchIndex = new window.MiniSearch({ fields:['title','content'], storeFields:['title','href','content'] });
+        searchIndex.addAll(documents);
+        input.addEventListener('input', () => {
+            const query = input.value.trim();
+            results.replaceChildren();
+            menu.hidden = query !== '';
+            results.hidden = query === '';
+            if (!query) return;
+            const matches = searchIndex.search(query, { prefix:true, fuzzy:0.2 }).slice(0,8);
+            if (matches.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'branched-menu-search-empty';
+                empty.textContent = 'No matching documents.';
+                results.append(empty);
+                return;
+            }
+            for (const match of matches) {
+                const link = document.createElement('a');
+                link.className = 'branched-menu-search-result';
+                link.href = match.href;
+                const title = document.createElement('strong');
+                title.textContent = match.title;
+                const excerpt = document.createElement('small');
+                const content = String(match.content || '');
+                const index = content.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+                excerpt.textContent = index < 0 ? content.slice(0,130) : `…${content.slice(Math.max(0,index-45),index+100)}…`;
+                link.append(title,excerpt);
+                results.append(link);
+            }
         });
     });
 })();

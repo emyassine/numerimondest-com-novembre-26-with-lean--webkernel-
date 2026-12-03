@@ -71,11 +71,45 @@ final class LegalDocumentPageProvider implements PageProvider
             ];
         }
 
+        $searchDocuments = [];
+        foreach (config('legal-documents.documents', []) as $searchPath => $searchDocument) {
+            $searchContentPath = is_array($searchDocument) ? ($searchDocument['content'] ?? null) : null;
+            if (! is_string($searchPath) || ! is_string($searchContentPath)
+                || preg_match('/\A[a-z0-9_\/-]+\.en\.md\z/i', $searchContentPath) !== 1
+            ) {
+                continue;
+            }
+            $absoluteSearchPath = base_path('app/resources/views/content/'.$searchContentPath);
+            $searchSource = is_file($absoluteSearchPath) ? file_get_contents($absoluteSearchPath) : false;
+            if (! is_string($searchSource)) {
+                continue;
+            }
+            if (($searchDocument['company_tokens'] ?? false) === true) {
+                $studioConfig = config('nm-studio', []);
+                $company = $studioConfig['company'] ?? [];
+                $phone = $studioConfig['contact']['phone'] ?? [];
+                $searchSource = strtr($searchSource, [
+                    '[[company_name]]' => (string) ($company['name'] ?? 'Numerimondes'),
+                    '[[company_location]]' => (string) ($company['location'] ?? 'Casablanca, Morocco'),
+                    '[[company_phone]]' => (string) ($phone['display'] ?? ''),
+                ]);
+            }
+            $searchText = preg_replace('/^\s*#{1,6}\s+|\*\*|__|[`*_>#]/m', ' ', $searchSource) ?? $searchSource;
+            $searchText = preg_replace('/\[([^\]]+)\]\([^)]+\)/', '$1', $searchText) ?? $searchText;
+            $searchDocuments[] = [
+                'id' => $searchPath,
+                'title' => (string) ($searchDocument['label'] ?? $searchPath),
+                'href' => simple_site('studio', $searchPath),
+                'content' => trim(preg_replace('/\s+/', ' ', $searchText) ?? $searchText),
+            ];
+        }
+
         return ['props' => [
             'document' => $document,
             'documentContent' => $content,
             'documentPath' => $path,
             'documentNavigation' => $documentNavigation,
+            'searchDocuments' => $searchDocuments,
         ]];
     }
 }
