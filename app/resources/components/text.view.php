@@ -1,214 +1,404 @@
 {{--
-    <x-text> typography and registry guide
+    &lt;x-text> typography registry (single file by design)
 
-    TAGS AND VARIANTS
-    The `tag` prop selects both the semantic HTML element and its visual role. A base tag owns
-    its element and base style; each `-suffix` is a style overlay, and nested suffixes compose
-    in order. For example, `h2-hero-silky` resolves as h2 -> hero -> silky. Keep variants in
-    this registry instead of inventing one-off heading classes. To add a style, add one root
-    entry with `element` and `style`, then add `'-name' => ['style' => [...]]` for its variant.
-    A variant can contain more `-suffix` entries. Styles are CSS property/value maps; an overlay
-    replaces only the properties it names. Keep registry data here so its API and intent stay
-    reviewable together.
+    USAGE
+        &lt;x-text tag="h1-hero">Title&lt;/x-text&gt;
+        &lt;x-text tag="h2-silky-muted" as="h1">Looks like an h2, is an h1&lt;/x-text&gt;
+        &lt;x-text tag="p-small-muted" class="my-override">Copy&lt;/x-text&gt;
 
-    - p: body copy. p-muted and p-active change only its semantic text color; p-small uses the
-      compact size and removes paragraph margin. lead is larger introductory copy; lead-muted
-      also uses the secondary text color. eyebrow is a compact uppercase section label.
-    - h1 and h2: semantic headings in the Brown title face, tracked and uppercase by default.
-      `-silky` changes the face to the display serif, removes uppercase, and tightens tracking;
-      it retains that semantic level's design-system size. `-hero` adds responsive display sizing
-      (clamp(2rem, 4vw, 3.6rem)); h1-hero combines this scale with silky typography. On h2, hero
-      sizing and silky typography are separate composable variants, so h2-hero-silky states both.
-      `h1-contact` is the compact heading inside the contact flow; `h2-label` is a small uppercase
-      section label.
-    - h3 through h6: semantic heading levels using the standard title face. Each level accepts
-      `-silky` for the display face; h1 and h2 also accept `-compact` for a smaller heading.
-    - span, span-muted, span-active: inline text with optional semantic color.
-    - a-primary: inline primary action link; it does not change the semantic anchor element.
+    The `tag` prop is  <base>[-modifier]...  where
+      - base      picks the semantic HTML element and its base voice (p, lead, h1..h6, ...).
+      - modifier  is a reusable presentation overlay. Order inside the string does NOT matter;
+                  precedence is the declaration order in $modifiers below (later wins).
+      - `as`      (optional) swaps the rendered element without changing the look. Use it when
+                  the document outline needs a different level than the visual role.
+    Names are lowercase letters and digits only (no hyphens inside a name), so a tag always
+    parses with a single explode('-').
 
-    FONT SYSTEM (defaults in css/studio/base.css and css/nm-studio.css)
-    - --nm-title is the BrownLLMain title stack, with Arial/sans-serif fallback. Standard
-      headings and eyebrows use it. BrownLLMain is the site's branded uppercase/label face; its
-      @font-face is loaded by components-site/website/website.view.php.
-    - --font-display is the theme's display stack (Romie, Georgia, serif fallback). Silky and
-      hero headings use it for editorial display typography. Romie is loaded by
-      css/numerimondes-silky.css. Keep it tokenized so the theme can change the display face
-      without editing this view.
-    - --nm-body resolves to --nm-font-stack. Its Latin order is Estedad, BrownLLMain, Arial;
-      Arabic uses IBM Plex Sans Arabic, Estedad, Rubik, Noto Naskh Arabic; Hebrew uses Noto Sans
-      Hebrew and David Libre; CJK uses Noto Sans JP/SC/KR plus Hiragino/PingFang; Urdu uses Noto
-      Nastaliq Urdu then Arabic faces. `:lang(...)` rules in base.css reorder these stacks per
-      language. The eyebrow uses this body stack.
+    WHY THIS FILE WORKS THE WAY IT DOES
+    1. Classes, not inline styles. The previous version wrote every declaration into style="".
+       Inline styles beat every class, so page classes (.bigger, .nm-fit__heading, .nm-project-
+       detail-meta, ...) and the language rules in base.css (:lang(ar) h1 ...) could never win.
+       Now one stylesheet is emitted once per request and each element gets classes:
+           nm-t  nm-t-<base>  nm-t--<modifier> ...
+       Specificity is a single class (0,1,0): it beats bare element rules such as `p {}`, and
+       ties with other single-class rules, where ORDER decides. Anything with two classes, a
+       `.nm-page` prefix or an inline style still overrides this component, as it should.
+    2. Built once, resolved once. The registry, the validated CSS and a per-tag cache live in
+       the container (`nm.text`) for the request. After the first &lt;x-text>, each instance is one
+       cache lookup instead of rebuilding arrays and re-parsing the tag.
+    3. Safe by default. Unknown base, unknown modifier, malformed tag or invalid `as`:
+         - APP_DEBUG on  -> InvalidArgumentException that lists what is allowed.
+         - APP_DEBUG off -> logs a warning once and renders the closest valid result,
+                            so a typo never takes a page down.
+       Every CSS property/value is checked when the registry is built (no ; { } < > @ ! url()
+       expression()). A typo in the registry fails loudly in dev and is skipped in production.
+    4. Data, not logic. To extend the system you edit arrays only (see HOW TO EXTEND).
 
-    TYPE SCALE (defaults in css/studio/text-styles.css)
-    - --nm-text-size (14px) and --nm-text-leading (1.55) are body-copy size and line height.
-    - --nm-text-lead-size (1rem fallback) and --nm-text-lead-leading (1.55 fallback) tune leads.
-    - --nm-text-small-size (.8rem) and --nm-text-small-leading (1.45) tune compact copy.
-    - --nm-text-label-size (.75rem) tunes eyebrows and section labels.
-    - --nm-heading-h1-size through --nm-heading-h6-size are the optional heading-level tokens
-      introduced by this registry. Their fallbacks form a descending semantic scale; a theme can
-      set any of them without changing markup. --nm-heading-leading is the shared heading rhythm.
-      --nm-heading-compact-size is an optional override for the `-compact` variant.
-    Defaults live in the stylesheet; fallbacks here keep the component usable if it is omitted.
+    TAGS (base voices)
+      p, lead            body copy and introductory copy (14px / 1rem by default).
+      eyebrow            compact uppercase label in the body face, muted by default.
+      meta               tiny uppercase metadata line (e.g. "Category . Status").
+      caption            figcaption-sized muted text (element: figcaption).
+      quote              editorial pull quote in the display face (element: blockquote).
+      h1 .. h6           headings in the studio voice: Brown title face, tracked, uppercase.
+      span, a            inline text; modifiers add colour or link treatment.
 
-    COLOR TOKENS
-    --text-primary and --text-secondary are semantic theme colors defined by nm-studio as #111
-    and translucent #111. --text-accent is used when supplied by the active theme; otherwise
-    a-primary falls through to --primary-600, then #2563eb. The primary palette scale is mapped
-    by dependable-ui.themes.css. Prefer semantic tokens over literal colors.
+    MODIFIERS (grouped in precedence order; later groups win)
+      FACES (the typographic voice)
+        silky     display serif (Romie), sentence case, tight tracking. Keeps the level's size.
+        italic    silky in Romie italic, for emphasis headings.
+        ui        body face, sentence case, 650 weight: interface headings inside cards/flows.
+        label     small uppercase section label (block, bottom margin). h2-label = old h2-label.
+        contact   h1 only: the compact interface heading used by the contact flow.
+      SIZES (independent of face; one coherent ladder)
+        hero      clamp(2rem, 4vw, 3.6rem)       -- page statement. h1-hero implies silky
+                                                    unless you also pass a face modifier.
+        display   clamp(1.5rem, 2.8vw, 2.4rem)   -- major section statement.
+        section   clamp(1.125rem, 1.8vw, 1.5rem) -- sub-section title.
+        (level)   h1..h6 default sizes, descending, unchanged from the old registry.
+        compact   one step below the level default; per-level token, defined for h1..h6.
+        small     p/span compact size, margin 0.
+      COLOUR     muted, active, accent, inverse (text on photos; --text-inverse, default #fffcf3).
+      LAYOUT     center, measure (max-width: --nm-text-measure, 38rem), spaced (bottom margin),
+                 strong (weight 600).
+      LINKS      primary (accent + underline), quiet (inherits colour, underline on hover).
 
-    RELATED SITE ROOT TOKENS (defined in css/studio/base.css)
-    --nm-ink (#111), --nm-muted (translucent ink), and --nm-line (translucent ink border) are
-    the site's foundational ink, muted ink, and divider colors. This component uses semantic
-    theme text colors instead, so those roles can respond to theme changes consistently.
+    Examples: h1-hero . h2-hero-silky . h2-display-silky . h3-section-silky . h2-label .
+              h1-silky-inverse-hero . p-muted . lead-muted . span-active . a-primary
+
+    FONT ROLES (tokens come from css/studio/base.css and the theme)
+      --nm-title      Brown, tracked uppercase studio voice (standard headings).
+      --font-display  Romie, editorial voice (silky, italic, hero on h1, quote).
+      --nm-body       prose, labels, ui voice. base.css reorders it per :lang(), so scripts
+                      other than Latin get their own stack automatically.
+      Script guard: tracked or negative letter-spacing breaks joined and non-cased scripts, so
+      Arabic, Persian, Urdu, Hebrew, Japanese, Chinese, Korean and Thai always get 0 spacing.
+
+    SCALE TOKENS (all optional; fallbacks in this file keep the component usable alone)
+      --nm-text-size, --nm-text-leading                 body copy
+      --nm-text-lead-size, --nm-text-lead-leading       lead
+      --nm-text-small-size, --nm-text-small-leading     small
+      --nm-text-label-size                              eyebrow / label
+      --nm-heading-h1-size .. --nm-heading-h6-size      level defaults
+      --nm-heading-h1-compact-size .. h6                -compact per level
+      --nm-heading-leading                              shared heading line height
+      --nm-display-hero-size / -display-size / -display-section-size   display ladder
+      --nm-text-measure, --nm-text-gap                  measure and spacing helpers
+    COLOUR TOKENS: --text-primary, --text-secondary, --text-accent (falls back to
+      --primary-600, then #2563eb), --text-inverse. Prefer tokens over literal colours.
 
     DESIGN RULES
-    1. The tag always states semantic HTML; suffixes only change presentation.
-    2. Keep one base declaration per semantic tag and put differences in inherited suffixes.
-    3. Use the title face for the tracked uppercase studio voice, the display face for silky
-       editorial headings, and the body stack for readable prose and labels.
-    4. Use semantic theme colors and overridable CSS variables; hard-coded fallbacks are only
-       there to preserve a readable result when a theme token is absent.
-    5. Keep heading rhythm responsive, ordered by semantic level, and independent of global
-       element selectors. This lets pages tune the design system by token without CSS overrides.
---}}
-@props(['tag' => 'p'])
-@php
-    $paragraphStyle = [
-        'font-size' => 'var(--nm-text-size, 14px)',
-        'line-height' => 'var(--nm-text-leading, 1.55)',
-        'font-weight' => '400',
-        'white-space' => 'normal',
-    ];
-    $leadStyle = [...$paragraphStyle, 'font-size' => 'var(--nm-text-lead-size, 1rem)', 'line-height' => 'var(--nm-text-lead-leading, 1.55)'];
-    $headingStyle = [
-        'margin' => '0',
-        'font-family' => 'var(--nm-title, BrownLLMain, Arial, sans-serif)',
-        'font-weight' => '400',
-        'letter-spacing' => '.19em',
-        'line-height' => 'var(--nm-heading-leading, 1.2)',
-        'text-transform' => 'uppercase',
-    ];
-    $silkyHeadingStyle = [
-        'margin' => '0',
-        'color' => 'inherit',
-        'font-family' => 'var(--font-display, Romie, Georgia, serif)',
-        'font-weight' => '400',
-        'letter-spacing' => '-.025em',
-        'line-height' => '1.12',
-        'text-transform' => 'none',
-    ];
-    $heroSizeStyle = [
-        'margin' => '0', 'color' => 'inherit',
-        'font-size' => 'clamp(2rem, 4vw, 3.6rem)',
-        'line-height' => '1.12',
-    ];
-    $heroHeadingStyle = [...$silkyHeadingStyle, 'font-size' => 'clamp(2rem, 4vw, 3.6rem)'];
-    // One descending, overridable scale keeps native heading levels visually related.
-    $headingSizes = [
-        'h1' => 'var(--nm-heading-h1-size, clamp(1.75rem, 3vw, 2.5rem))',
-        'h2' => 'var(--nm-heading-h2-size, clamp(.75rem, 1.3vw, 1rem))',
-        'h3' => 'var(--nm-heading-h3-size, var(--nm-text-heading-size, .9rem))',
-        'h4' => 'var(--nm-heading-h4-size, .85rem)',
-        'h5' => 'var(--nm-heading-h5-size, .8rem)',
-        'h6' => 'var(--nm-heading-h6-size, .75rem)',
-    ];
-    $headingLevelStyle = static fn (string $level): array => [...$headingStyle, 'font-size' => $headingSizes[$level]];
+      1. The tag states semantics; modifiers only change presentation. Use `as` when the
+         visual role and the outline level differ.
+      2. One base declaration per tag. Differences live in modifiers, written once and reused.
+      3. Face, size, colour and layout are separate axes. A new style should be a combination
+         of existing modifiers before it becomes a new one.
+      4. Sizes form one descending ladder, level defaults < section < display < hero, all
+         fluid (clamp) and token-overridable, so pages tune by token, never by CSS overrides.
+      5. Use title face for the studio voice, display face for editorial headings, body face
+         for prose and labels.
+      6. Tokens first; literal fallbacks only keep output readable when a theme token is absent.
+      7. Never use !important here. Pages must always be able to override with a class.
+      8. Small text must stay legible: nothing below .6875rem (11px), and muted text darkens
+         under prefers-contrast: more.
 
-    // Suffix variants inherit their parent style; nested suffixes compose in order.
-    $tags = [
-        'p' => ['element' => 'p', 'style' => $paragraphStyle,
-            '-muted' => ['style' => ['color' => 'var(--text-secondary, #64748b)']],
-            '-active' => ['style' => ['color' => 'var(--text-primary, #111)']],
-            '-small' => ['style' => ['margin' => '0', 'font-size' => 'var(--nm-text-small-size, .8rem)', 'line-height' => 'var(--nm-text-small-leading, 1.45)']],
-        ],
-        'lead' => ['element' => 'p', 'style' => $leadStyle,
-            '-muted' => ['style' => ['color' => 'var(--text-secondary, #64748b)']],
-        ],
-        'eyebrow' => ['element' => 'p', 'style' => [
-            'color' => 'var(--text-secondary, #64748b)',
-            'font-family' => 'var(--nm-body, inherit)',
-            'font-size' => 'var(--nm-text-label-size, .75rem)',
+    HOW TO EXTEND
+      New modifier : add an entry to $modifiers (position = precedence), then add its name to
+                     the `modifiers` list of each tag that should accept it.
+      New tag      : add an entry to $tags with `element`, `style` and `modifiers`.
+      New level-specific value for a modifier: use its `on` map ('h3' => [...]).
+      One tag implies a modifier: `implies` => ['hero' => 'silky'] (applied only when no face
+      modifier was given explicitly).
+      Raw CSS (focus states, media queries): append a string to $rawCss.
+      Run with APP_DEBUG=true after editing: mistakes throw with a precise message.
+--}}
+@props(['tag' => 'p', 'as' => null])
+@php
+    if (! app()->bound('nm.text')) {
+        $debug = (bool) config('app.debug', false);
+
+        // ---- helpers -----------------------------------------------------------------------
+        $tok = static fn (string $name, string $fallback): string => 'var(--'.$name.', '.$fallback.')';
+        $clean = static function (array $style, string $where) use ($debug): array {
+            $out = [];
+            foreach ($style as $property => $value) {
+                $valid = is_string($property)
+                    && preg_match('/^(?:--[a-z0-9-]+|[a-z][a-z0-9-]*)$/D', $property) === 1
+                    && is_string($value) && $value !== ''
+                    && preg_match('/[;{}<>\\\\@!]|url\s*\(|expression\s*\(/i', $value) !== 1;
+                if (! $valid) {
+                    if ($debug) {
+                        throw new \InvalidArgumentException('Text component registry: invalid CSS declaration in '.$where.': '.json_encode([$property => $value]));
+                    }
+                    continue;
+                }
+                $out[$property] = $value;
+            }
+
+            return $out;
+        };
+
+        // ---- colour and font roles -----------------------------------------------------------
+        $ink = $tok('text-primary', '#111');
+        $muted = $tok('text-secondary', '#64748b');
+        $accent = $tok('text-accent', 'var(--primary-600, #2563eb)');
+        $inverse = $tok('text-inverse', '#fffcf3');
+        $titleFont = $tok('nm-title', 'BrownLLMain, Arial, sans-serif');
+        $displayFont = $tok('font-display', 'Romie, Georgia, serif');
+        $bodyFont = $tok('nm-body', 'inherit');
+        $labelSize = $tok('nm-text-label-size', '.75rem');
+
+        // ---- base voices ---------------------------------------------------------------------
+        $paragraph = [
+            'font-size' => $tok('nm-text-size', '14px'),
+            'line-height' => $tok('nm-text-leading', '1.55'),
+            'font-weight' => '400',
+            'white-space' => 'normal',
+            'text-wrap' => 'pretty',
+        ];
+        $heading = [
+            'margin' => '0',
+            'font-family' => $titleFont,
+            'font-weight' => '400',
+            'letter-spacing' => '.19em',
+            'line-height' => $tok('nm-heading-leading', '1.2'),
+            'text-transform' => 'uppercase',
+            'text-wrap' => 'balance',
+            'overflow-wrap' => 'break-word',
+        ];
+        $silky = [
+            'font-family' => $displayFont,
+            'font-weight' => '400',
+            'letter-spacing' => '-.025em',
+            'line-height' => '1.12',
+            'text-transform' => 'none',
+        ];
+        $ui = [
+            'font-family' => $bodyFont,
+            'font-weight' => '650',
+            'letter-spacing' => '-.035em',
+            'line-height' => '1.25',
+            'text-transform' => 'none',
+        ];
+        $label = [
+            'display' => 'block',
+            'margin' => '0 0 1.25rem',
+            'color' => $muted,
+            'font-size' => $labelSize,
             'font-weight' => '600',
             'line-height' => '1.4',
             'letter-spacing' => '.14em',
             'text-transform' => 'uppercase',
-        ]],
-        'h1' => ['element' => 'h1', 'style' => $headingLevelStyle('h1'),
-            '-silky' => ['style' => $silkyHeadingStyle],
-            '-hero' => ['style' => $heroHeadingStyle],
-            '-compact' => ['style' => ['font-size' => 'var(--nm-heading-compact-size, clamp(1.5rem, 2.4vw, 2rem))']],
-            '-contact' => ['style' => [
-                'margin' => '0', 'font-family' => 'inherit', 'font-size' => '20px',
-                'font-weight' => '650', 'letter-spacing' => '-.035em', 'line-height' => '1.25',
-                'text-transform' => 'none',
-            ]],
-        ],
-        'h2' => ['element' => 'h2', 'style' => $headingLevelStyle('h2'),
-            '-hero' => ['style' => $heroSizeStyle, '-silky' => ['style' => $silkyHeadingStyle]],
-            '-silky' => ['style' => $silkyHeadingStyle],
-            '-compact' => ['style' => ['font-size' => 'var(--nm-heading-compact-size, .875rem)']],
-            '-label' => ['style' => [
-            'display' => 'block', 'margin' => '0 0 1.25rem',
-            'color' => 'var(--text-secondary, #64748b)', 'font-size' => 'var(--nm-text-label-size, .75rem)',
-            'font-weight' => '600', 'line-height' => '1.4', 'letter-spacing' => '.14em',
-            'text-transform' => 'uppercase',
-            ]],
-        ],
-        'h3' => ['element' => 'h3', 'style' => $headingLevelStyle('h3'), '-silky' => ['style' => $silkyHeadingStyle]],
-        'h4' => ['element' => 'h4', 'style' => $headingLevelStyle('h4'), '-silky' => ['style' => $silkyHeadingStyle]],
-        'h5' => ['element' => 'h5', 'style' => $headingLevelStyle('h5'), '-silky' => ['style' => $silkyHeadingStyle]],
-        'h6' => ['element' => 'h6', 'style' => $headingLevelStyle('h6'), '-silky' => ['style' => $silkyHeadingStyle]],
-        'span' => ['element' => 'span', 'style' => [], '-muted' => ['style' => ['color' => 'var(--text-secondary, #64748b)']], '-active' => ['style' => ['color' => 'var(--text-primary, #111)']]],
-        'a' => ['element' => 'a', 'style' => [], '-primary' => ['style' => [
-            'display' => 'inline',
-            'color' => 'var(--text-accent, var(--primary-600, #2563eb))',
-            'font-weight' => '600',
-            'text-decoration' => 'underline',
-            'text-underline-offset' => '.18em',
-        ]]],
-    ];
+        ];
 
-    if (! is_string($tag)) {
-        throw new \InvalidArgumentException('Unknown text style registry key.');
-    }
+        // ---- heading levels: [default size, compact size] --------------------------------------
+        $levels = [
+            'h1' => ['clamp(1.75rem, 3vw, 2.5rem)', 'clamp(1.5rem, 2.4vw, 2rem)'],
+            'h2' => ['clamp(.75rem, 1.3vw, 1rem)', '.875rem'],
+            'h3' => ['var(--nm-text-heading-size, .9rem)', '.8rem'],
+            'h4' => ['.85rem', '.78rem'],
+            'h5' => ['.8rem', '.75rem'],
+            'h6' => ['.75rem', '.7rem'],
+        ];
 
-    $separator = strpos($tag, '-');
-    $baseTag = $separator === false ? $tag : substr($tag, 0, $separator);
-    $baseDefinition = $tags[$baseTag] ?? null;
-    $textDefinition = null;
-    if (is_array($baseDefinition)) {
-        $textDefinition = ['element' => $baseDefinition['element'], 'style' => $baseDefinition['style']];
-        $remaining = $separator === false ? '' : substr($tag, $separator);
-        while ($remaining !== '') {
-            $matchedVariant = null;
-            foreach ($baseDefinition as $variant => $variantDefinition) {
-                if (is_string($variant) && str_starts_with($variant, '-') && str_starts_with($remaining, $variant)) {
-                    $matchedVariant = $variant;
-                    break;
+        // ---- modifiers (ORDER = PRECEDENCE: faces, sizes, colour, layout, links) -----------------
+        $compactOn = [];
+        foreach ($levels as $level => [, $compactSize]) {
+            $compactOn[$level] = ['font-size' => $tok('nm-heading-'.$level.'-compact-size', $compactSize)];
+        }
+        $modifiers = [
+            // faces
+            'silky' => ['style' => $silky],
+            'italic' => ['style' => [...$silky, 'font-style' => 'italic']],
+            'ui' => ['style' => $ui],
+            'label' => ['style' => $label],
+            'contact' => ['style' => [...$ui, 'font-size' => '1.25rem']],
+            // sizes
+            'hero' => ['style' => ['font-size' => $tok('nm-display-hero-size', 'clamp(2rem, 4vw, 3.6rem)'), 'line-height' => '1.12']],
+            'display' => ['style' => ['font-size' => $tok('nm-display-size', 'clamp(1.5rem, 2.8vw, 2.4rem)'), 'line-height' => '1.15']],
+            'section' => ['style' => ['font-size' => $tok('nm-display-section-size', 'clamp(1.125rem, 1.8vw, 1.5rem)'), 'line-height' => '1.25']],
+            'compact' => ['style' => [], 'on' => $compactOn],
+            'small' => ['style' => [
+                'margin' => '0',
+                'font-size' => $tok('nm-text-small-size', '.8rem'),
+                'line-height' => $tok('nm-text-small-leading', '1.45'),
+            ]],
+            // colour
+            'muted' => ['style' => ['color' => $muted]],
+            'active' => ['style' => ['color' => $ink]],
+            'accent' => ['style' => ['color' => $accent]],
+            'inverse' => ['style' => ['color' => $inverse]],
+            // layout
+            'center' => ['style' => ['text-align' => 'center']],
+            'measure' => ['style' => ['max-width' => $tok('nm-text-measure', '38rem')]],
+            'spaced' => ['style' => ['margin-block-end' => $tok('nm-text-gap', '1em')]],
+            'strong' => ['style' => ['font-weight' => '600']],
+            // links
+            'primary' => ['style' => [
+                'display' => 'inline',
+                'color' => $accent,
+                'font-weight' => '600',
+                'text-decoration' => 'underline',
+                'text-underline-offset' => '.18em',
+            ]],
+            'quiet' => ['style' => ['color' => 'inherit', 'text-decoration' => 'none']],
+        ];
+        $faces = ['silky', 'italic', 'ui', 'label', 'contact'];
+
+        // ---- tags (base voices) --------------------------------------------------------------
+        $textMods = ['muted', 'active', 'accent', 'inverse', 'center', 'measure', 'spaced'];
+        $headingMods = ['silky', 'italic', 'ui', 'label', 'hero', 'display', 'section', 'compact', ...$textMods];
+        $tags = [
+            'p' => ['element' => 'p', 'style' => $paragraph, 'modifiers' => ['small', 'strong', ...$textMods]],
+            'lead' => ['element' => 'p', 'style' => [
+                ...$paragraph,
+                'font-size' => $tok('nm-text-lead-size', '1rem'),
+                'line-height' => $tok('nm-text-lead-leading', '1.55'),
+            ], 'modifiers' => ['strong', ...$textMods]],
+            'eyebrow' => ['element' => 'p', 'style' => [
+                'color' => $muted,
+                'font-family' => $bodyFont,
+                'font-size' => $labelSize,
+                'font-weight' => '600',
+                'line-height' => '1.4',
+                'letter-spacing' => '.14em',
+                'text-transform' => 'uppercase',
+            ], 'modifiers' => ['active', 'accent', 'inverse', 'center', 'spaced']],
+            'meta' => ['element' => 'p', 'style' => [
+                'margin' => '0',
+                'color' => $muted,
+                'font-family' => $bodyFont,
+                'font-size' => $tok('nm-text-meta-size', '.6875rem'),
+                'font-weight' => '400',
+                'line-height' => '1.5',
+                'letter-spacing' => '.12em',
+                'text-transform' => 'uppercase',
+            ], 'modifiers' => ['active', 'inverse', 'center', 'spaced']],
+            'caption' => ['element' => 'figcaption', 'style' => [
+                'color' => $muted,
+                'font-size' => $tok('nm-text-small-size', '.8rem'),
+                'line-height' => '1.4',
+            ], 'modifiers' => ['active', 'inverse', 'center', 'spaced']],
+            'quote' => ['element' => 'blockquote', 'style' => [
+                ...$silky,
+                'margin' => '0',
+                'font-size' => $tok('nm-display-section-size', 'clamp(1.125rem, 1.8vw, 1.5rem)'),
+                'line-height' => '1.3',
+                'text-wrap' => 'pretty',
+            ], 'modifiers' => ['italic', 'muted', 'active', 'inverse', 'center', 'measure', 'spaced']],
+            'span' => ['element' => 'span', 'style' => [], 'modifiers' => ['small', 'strong', 'muted', 'active', 'accent', 'inverse']],
+            'a' => ['element' => 'a', 'style' => [], 'modifiers' => ['primary', 'quiet', 'muted', 'active', 'accent', 'inverse']],
+        ];
+        foreach ($levels as $level => [$size]) {
+            $tags[$level] = [
+                'element' => $level,
+                'style' => [...$heading, 'font-size' => $tok('nm-heading-'.$level.'-size', $size)],
+                'modifiers' => $headingMods,
+            ];
+        }
+        $tags['h1']['modifiers'][] = 'contact';
+        $tags['h1']['implies'] = ['hero' => 'silky']; // h1-hero keeps its editorial display face.
+
+        // ---- raw CSS: states, media, script safety -------------------------------------------
+        $rawCss = [
+            '.nm-t-a:focus-visible{outline:2px solid currentColor;outline-offset:.18em;border-radius:2px}',
+            '.nm-t--quiet:hover{text-decoration:underline}',
+            '.nm-t:is(:lang(ar),:lang(fa),:lang(ur),:lang(he),:lang(ja),:lang(zh),:lang(ko),:lang(th)){letter-spacing:0}',
+            '@media (prefers-contrast:more){.nm-t--muted,.nm-t-eyebrow,.nm-t-meta,.nm-t-caption{color:var(--text-primary,#111)}}',
+        ];
+
+        // ---- validate, then compile to one stylesheet ----------------------------------------
+        $rule = static fn (string $selector, array $style): string => $style === [] ? '' : $selector.'{'
+            .implode(';', array_map(static fn ($property, $value) => $property.':'.$value, array_keys($style), $style)).'}';
+        $css = '';
+        foreach ($tags as $name => $definition) {
+            $tags[$name]['style'] = $clean($definition['style'], 'tag `'.$name.'`');
+            $tags[$name]['allow'] = array_flip($definition['modifiers']);
+            foreach ($definition['modifiers'] as $modifier) {
+                if ($debug && ! isset($modifiers[$modifier])) {
+                    throw new \InvalidArgumentException('Text component registry: tag `'.$name.'` lists unknown modifier `'.$modifier.'`.');
                 }
             }
-            if ($matchedVariant === null) {
-                $textDefinition = null;
-                break;
-            }
-            $remaining = substr($remaining, strlen($matchedVariant));
-            $baseDefinition = $baseDefinition[$matchedVariant];
-            $textDefinition['style'] = array_replace($textDefinition['style'], $baseDefinition['style'] ?? []);
+            $css .= $rule('.nm-t-'.$name, $tags[$name]['style']);
         }
-    }
-    if ($textDefinition === null) {
-        throw new \InvalidArgumentException('Unknown text style registry key.');
-    }
-    $textTag = $textDefinition['element'];
-    $textStyles = array_map(
-        static fn ($property, $value) => $property.': '.$value,
-        array_keys($textDefinition['style']),
-        array_values($textDefinition['style']),
-    );
-    $textAttributes = $textDefinition['style'] === []
-        ? $attributes
-        : $attributes->style($textStyles);
-@endphp
+        foreach ($modifiers as $name => $definition) {
+            $css .= $rule('.nm-t--'.$name, $clean($definition['style'] ?? [], 'modifier `'.$name.'`'));
+            foreach ($definition['on'] ?? [] as $onTag => $style) {
+                $css .= $rule(':where(.nm-t-'.$onTag.').nm-t--'.$name, $clean($style, 'modifier `'.$name.'` on `'.$onTag.'`'));
+            }
+        }
+        $css .= implode('', $rawCss);
 
-{!! '<'.$textTag.' '.$textAttributes.'>' !!}{{ $slot }}{!! '</'.$textTag.'>' !!}
+        app()->instance('nm.text', (object) [
+            'tags' => $tags,
+            'faces' => $faces,
+            'css' => $css,
+            'debug' => $debug,
+            'cache' => new \ArrayObject(),
+            'elements' => array_flip(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'a', 'small', 'strong', 'em', 'label', 'legend', 'figcaption', 'blockquote', 'li', 'dt', 'dd', 'summary']),
+        ]);
+    }
+
+    // ---- resolve this instance (cached per tag|as for the request) ----------------------------
+    $nm = app('nm.text');
+    $nmKey = (is_string($tag) ? $tag : '#').'|'.(is_string($as) ? $as : '');
+    $nmResolved = $nm->cache[$nmKey] ?? null;
+
+    if ($nmResolved === null) {
+        $issues = [];
+        $raw = is_string($tag) ? strtolower(trim($tag)) : '';
+        if ($raw === '' || strlen($raw) > 48 || preg_match('/^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$/D', $raw) !== 1) {
+            $issues[] = 'malformed tag (expected e.g. "h2-hero-silky")';
+            $raw = 'p';
+        }
+        $parts = explode('-', $raw);
+        $base = array_shift($parts);
+        if (! isset($nm->tags[$base])) {
+            $issues[] = 'unknown base `'.$base.'` (available: '.implode(', ', array_keys($nm->tags)).')';
+            $base = 'p';
+            $parts = [];
+        }
+        $definition = $nm->tags[$base];
+        $applied = [];
+        foreach (array_unique($parts) as $part) {
+            if (isset($definition['allow'][$part])) {
+                $applied[] = $part;
+            } else {
+                $issues[] = '`'.$part.'` is not a modifier of `'.$base.'` (allowed: '.implode(', ', $definition['modifiers']).')';
+            }
+        }
+        foreach ($definition['implies'] ?? [] as $trigger => $implied) {
+            if (in_array($trigger, $applied, true) && array_intersect($nm->faces, $applied) === []) {
+                $applied[] = $implied;
+            }
+        }
+        $element = $definition['element'];
+        if ($as !== null && $as !== '') {
+            if (is_string($as) && isset($nm->elements[strtolower($as)])) {
+                $element = strtolower($as);
+            } else {
+                $issues[] = '`as` must be one of: '.implode(', ', array_keys($nm->elements));
+            }
+        }
+        if ($issues !== []) {
+            $message = 'Text component tag ['.(is_string($tag) ? $tag : gettype($tag)).']: '.implode('; ', $issues).'.';
+            if ($nm->debug) {
+                throw new \InvalidArgumentException($message);
+            }
+            logger()->warning($message);
+        }
+        $nmResolved = [
+            'element' => $element,
+            'class' => 'nm-t nm-t-'.$base.($applied === [] ? '' : ' nm-t--'.implode(' nm-t--', $applied)),
+        ];
+        $nm->cache[$nmKey] = $nmResolved;
+    }
+
+    $nmElement = $nmResolved['element'];
+    $nmAttributes = $attributes->class($nmResolved['class']);
+@endphp
+@once
+<style data-nm-text>{!! $nm->css !!}</style>
+@endonce
+<{{ $nmElement }} {{ $nmAttributes }}>{{ $slot }}</{{ $nmElement }}>
