@@ -64,6 +64,7 @@ li {
   font-weight: 400;
   letter-spacing: -.025em;
   line-height: 1.12;
+  text-transform: none;
 }
 .h1-silky em { color: var(--text-secondary, #475569); }
 

@@ -99,9 +99,7 @@
         }
         .nm-page { width: 100%; margin: 0; padding: 0; }
         .nm-page [x-cloak] { display: none !important; }
-        .nm-page h1,
-        .nm-page h2,
-        .nm-page h3 {
+        :where(.nm-page h1, .nm-page h2, .nm-page h3) {
             font-family: var(--nm-title);
             font-weight: 400;
             text-transform: uppercase;
@@ -114,13 +112,13 @@
             place-items: center;
             text-align: center;
         }
-        .nm-page-heading h1 {
+        :where(.nm-page-heading h1) {
             margin: 0;
             font: 400 16px/1.63 var(--nm-title);
             letter-spacing: .19em;
             text-transform: uppercase;
         }
-        .nm-page-heading h1.silky-ri {
+        :where(.nm-page-heading h1.silky-ri) {
             font: 400 18px/1.63 Romie, Georgia, serif;
             font-style: italic;
             letter-spacing: normal;
