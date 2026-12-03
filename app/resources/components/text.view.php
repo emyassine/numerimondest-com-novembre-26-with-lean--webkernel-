@@ -2,9 +2,9 @@
     &lt;x-text> typography registry (single file by design)
 
     USAGE
-        &lt;x-text tag="h1-hero">Title&lt;/x-text&gt;
-        &lt;x-text tag="h2-silky-muted" as="h1">Looks like an h2, is an h1&lt;/x-text&gt;
-        &lt;x-text tag="p-small-muted" class="my-override">Copy&lt;/x-text&gt;
+      &lt; x-text tag="h1-hero">Title &lt;/x-text&gt;
+      &lt; x-text tag="h2-silky-muted" as="h1">Looks like an h2, is an h1 &lt;/x-text&gt;
+      &lt; x-text tag="p-small-muted" class="my-override">Copy &lt;/x-text&gt;
 
     The `tag` prop is  <base>[-modifier]...  where
       - base      picks the semantic HTML element and its base voice (p, lead, h1..h6, ...).
@@ -118,7 +118,7 @@
     if (! app()->bound('nm.text')) {
         $debug = (bool) config('app.debug', false);
 
-        // ---- helpers -----------------------------------------------------------------------
+        // ---- helpers ------------------------------------------
         $tok = static fn (string $name, string $fallback): string => 'var(--'.$name.', '.$fallback.')';
         $clean = static function (array $style, string $where) use ($debug): array {
             $out = [];
@@ -139,7 +139,7 @@
             return $out;
         };
 
-        // ---- colour and font roles -----------------------------------------------------------
+        // ---- colour and font roles ------------------------------
         $ink = $tok('text-primary', '#111');
         $muted = $tok('text-secondary', '#64748b');
         $accent = $tok('text-accent', 'var(--primary-600, #2563eb)');
@@ -149,7 +149,7 @@
         $bodyFont = $tok('nm-body', 'inherit');
         $labelSize = $tok('nm-text-label-size', '.75rem');
 
-        // ---- base voices ---------------------------------------------------------------------
+        // ---- base voices ----------------------------------------
         $paragraph = [
             'font-size' => $tok('nm-text-size', '14px'),
             'line-height' => $tok('nm-text-leading', '1.55'),
@@ -246,7 +246,7 @@
         ];
         $faces = ['silky', 'italic', 'ui', 'label', 'contact'];
 
-        // ---- tags (base voices) --------------------------------------------------------------
+        // ---- tags (base voices) ---------------------------------
         $textMods = ['muted', 'active', 'accent', 'inverse', 'center', 'measure', 'spaced'];
         $headingMods = ['silky', 'italic', 'ui', 'label', 'hero', 'display', 'section', 'compact', ...$textMods];
         $tags = [
