@@ -1,5 +1,22 @@
 @props(['tag' => 'p'])
-
+{{--
+    Text style tokens used below:
+    - --nm-text-size and --nm-text-leading are the site's default body size and line height.
+      Their defaults are declared in css/studio/text-styles.css; the component supplies a
+      fallback so it remains readable when that stylesheet is unavailable.
+    - --nm-text-lead-size and --nm-text-lead-leading let the site tune lead copy independently.
+      They intentionally have component fallbacks because no global value is required.
+    - --nm-text-small-size, --nm-text-small-leading, and --nm-text-label-size control compact
+      supporting text and labels; their site defaults also live in css/studio/text-styles.css.
+    - --nm-title and --nm-body are the site's title and body font stacks, defined in
+      css/studio/base.css. --nm-body resolves through --nm-font-stack, which selects sensible
+      language-specific font fallbacks there.
+    - --text-primary, --text-secondary, and --text-accent are theme-level semantic colors.
+      Theme styles define them (for example css/nm-studio.css); local fallbacks keep text usable
+      when no theme token is available. --primary-600 is the theme's primary color fallback.
+    Keep these values as CSS variables so themes and accessibility preferences can adjust them
+    without changing this component's semantic tag registry.
+--}}
 @php
     $paragraphStyle = [
         'font-size' => 'var(--nm-text-size, 14px)',
