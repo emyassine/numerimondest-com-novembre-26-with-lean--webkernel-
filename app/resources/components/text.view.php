@@ -103,6 +103,14 @@
       8. Small text must stay legible: nothing below .6875rem (11px), and muted text darkens
          under prefers-contrast: more.
 
+    GENERATED CATALOGUE
+    On the first component render only when absent, this file writes text.view.php.txt beside
+    the source. The catalogue is derived from the same $tags and $modifiers arrays used below,
+    so it lists every base tag, allowed modifier, semantic element, valid combination grammar,
+    implication, CSS token/rule, and the `as` element choices. Remove that .txt file to rebuild
+    it after changing this registry. Existing requests only perform a file-existence check; no
+    catalogue content is rebuilt when the file already exists.
+
     HOW TO EXTEND
       New modifier : add an entry to $modifiers (position = precedence), then add its name to
                      the `modifiers` list of each tag that should accept it.
@@ -209,40 +217,40 @@
         }
         $modifiers = [
             // faces
-            'silky' => ['style' => $silky],
-            'italic' => ['style' => [...$silky, 'font-style' => 'italic']],
-            'ui' => ['style' => $ui],
-            'label' => ['style' => $label],
-            'contact' => ['style' => [...$ui, 'font-size' => '1.25rem']],
+            'silky' => ['group' => 'face', 'style' => $silky],
+            'italic' => ['group' => 'face', 'style' => [...$silky, 'font-style' => 'italic']],
+            'ui' => ['group' => 'face', 'style' => $ui],
+            'label' => ['group' => 'face', 'style' => $label],
+            'contact' => ['group' => 'face', 'style' => [...$ui, 'font-size' => '1.25rem']],
             // sizes
-            'hero' => ['style' => ['font-size' => $tok('nm-display-hero-size', 'clamp(2rem, 4vw, 3.6rem)'), 'line-height' => '1.12']],
-            'display' => ['style' => ['font-size' => $tok('nm-display-size', 'clamp(1.5rem, 2.8vw, 2.4rem)'), 'line-height' => '1.15']],
-            'section' => ['style' => ['font-size' => $tok('nm-display-section-size', 'clamp(1.125rem, 1.8vw, 1.5rem)'), 'line-height' => '1.25']],
-            'compact' => ['style' => [], 'on' => $compactOn],
-            'small' => ['style' => [
+            'hero' => ['group' => 'size', 'style' => ['font-size' => $tok('nm-display-hero-size', 'clamp(2rem, 4vw, 3.6rem)'), 'line-height' => '1.12']],
+            'display' => ['group' => 'size', 'style' => ['font-size' => $tok('nm-display-size', 'clamp(1.5rem, 2.8vw, 2.4rem)'), 'line-height' => '1.15']],
+            'section' => ['group' => 'size', 'style' => ['font-size' => $tok('nm-display-section-size', 'clamp(1.125rem, 1.8vw, 1.5rem)'), 'line-height' => '1.25']],
+            'compact' => ['group' => 'size', 'style' => [], 'on' => $compactOn],
+            'small' => ['group' => 'size', 'style' => [
                 'margin' => '0',
                 'font-size' => $tok('nm-text-small-size', '.8rem'),
                 'line-height' => $tok('nm-text-small-leading', '1.45'),
             ]],
             // colour
-            'muted' => ['style' => ['color' => $muted]],
-            'active' => ['style' => ['color' => $ink]],
-            'accent' => ['style' => ['color' => $accent]],
-            'inverse' => ['style' => ['color' => $inverse]],
+            'muted' => ['group' => 'color', 'style' => ['color' => $muted]],
+            'active' => ['group' => 'color', 'style' => ['color' => $ink]],
+            'accent' => ['group' => 'color', 'style' => ['color' => $accent]],
+            'inverse' => ['group' => 'color', 'style' => ['color' => $inverse]],
             // layout
-            'center' => ['style' => ['text-align' => 'center']],
-            'measure' => ['style' => ['max-width' => $tok('nm-text-measure', '38rem')]],
-            'spaced' => ['style' => ['margin-block-end' => $tok('nm-text-gap', '1em')]],
-            'strong' => ['style' => ['font-weight' => '600']],
+            'center' => ['group' => 'layout', 'style' => ['text-align' => 'center']],
+            'measure' => ['group' => 'layout', 'style' => ['max-width' => $tok('nm-text-measure', '38rem')]],
+            'spaced' => ['group' => 'layout', 'style' => ['margin-block-end' => $tok('nm-text-gap', '1em')]],
+            'strong' => ['group' => 'weight', 'style' => ['font-weight' => '600']],
             // links
-            'primary' => ['style' => [
+            'primary' => ['group' => 'link', 'style' => [
                 'display' => 'inline',
                 'color' => $accent,
                 'font-weight' => '600',
                 'text-decoration' => 'underline',
                 'text-underline-offset' => '.18em',
             ]],
-            'quiet' => ['style' => ['color' => 'inherit', 'text-decoration' => 'none']],
+            'quiet' => ['group' => 'link', 'style' => ['color' => 'inherit', 'text-decoration' => 'none']],
         ];
         $faces = ['silky', 'italic', 'ui', 'label', 'contact'];
 
@@ -329,6 +337,56 @@
             }
         }
         $css .= implode('', $rawCss);
+        $allowedElements = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'a', 'small', 'strong', 'em', 'label', 'legend', 'figcaption', 'blockquote', 'li', 'dt', 'dd', 'summary'];
+
+        // Write a human-readable catalogue once, only when the generated sidecar is missing.
+        if (function_exists('base_path')) {
+            $manifestPath = base_path('app/resources/components/text.view.php').'.txt';
+            if (! file_exists($manifestPath)) {
+                $styleText = static fn (array $style): string => implode('; ', array_map(
+                    static fn ($property, $value): string => $property.': '.$value,
+                    array_keys($style),
+                    array_values($style),
+                ));
+                $manifestLines = ['tag => element | classes | resolved style'];
+                $manifestTags = [];
+                foreach (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $headingTag) {
+                    if (isset($tags[$headingTag])) {
+                        $manifestTags[$headingTag] = $tags[$headingTag];
+                    }
+                }
+                foreach ($tags as $name => $definition) {
+                    if (! isset($manifestTags[$name])) {
+                        $manifestTags[$name] = $definition;
+                    }
+                }
+                foreach ($manifestTags as $name => $definition) {
+                    $baseStyle = $tags[$name]['style'];
+                    $manifestLines[] = $name.' => '.$definition['element'].' | nm-t nm-t-'.$name.' | '.$styleText($baseStyle);
+                    foreach ($definition['modifiers'] as $modifier) {
+                        $applied = [$modifier];
+                        foreach ($definition['implies'] ?? [] as $trigger => $implied) {
+                            if ($modifier === $trigger && array_intersect($faces, $applied) === []) {
+                                $applied[] = $implied;
+                            }
+                        }
+                        $applied = array_values(array_filter(array_keys($modifiers), static fn (string $candidate): bool => in_array($candidate, $applied, true)));
+                        $style = $baseStyle;
+                        foreach ($applied as $appliedModifier) {
+                            $style = array_replace($style, $clean($modifiers[$appliedModifier]['style'] ?? [], 'modifier `'.$appliedModifier.'`'));
+                            if (isset($modifiers[$appliedModifier]['on'][$name])) {
+                                $style = array_replace($style, $clean($modifiers[$appliedModifier]['on'][$name], 'modifier `'.$appliedModifier.'` on `'.$name.'`'));
+                            }
+                        }
+                        $classes = 'nm-t nm-t-'.$name.' nm-t--'.implode(' nm-t--', $applied);
+                        $manifestLines[] = $name.'-'.$modifier.' => '.$definition['element'].' | '.$classes.' | '.$styleText($style);
+                    }
+                }
+                $manifestLines[] = 'as => '.implode(', ', $allowedElements);
+                $manifestLines[] = 'Combine listed suffixes for composed styles; later registry modifiers override earlier declarations.';
+                @file_put_contents($manifestPath, implode(PHP_EOL, $manifestLines).PHP_EOL, LOCK_EX);
+            }
+        }
 
         app()->instance('nm.text', (object) [
             'tags' => $tags,
@@ -336,7 +394,7 @@
             'css' => $css,
             'debug' => $debug,
             'cache' => new \ArrayObject(),
-            'elements' => array_flip(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'a', 'small', 'strong', 'em', 'label', 'legend', 'figcaption', 'blockquote', 'li', 'dt', 'dd', 'summary']),
+            'elements' => array_flip($allowedElements),
         ]);
     }
 
