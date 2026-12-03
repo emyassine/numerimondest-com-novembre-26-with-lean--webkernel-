@@ -33,6 +33,24 @@
     $isPolicy = ($document['kind'] ?? '') === 'policy';
     $catalogPath = $isPolicy ? 'policies' : 'legal';
     $catalogLabel = $isPolicy ? 'Policies' : 'Legal documents';
+    $legalSidebarItems = [];
+    $activeSidebarHref = simple_site('studio', $documentPath);
+    $registeredDocuments = config('legal-documents.documents', []);
+    foreach ([['kind' => 'legal', 'label' => 'Legal documents'], ['kind' => 'policy', 'label' => 'Policies']] as $sidebarGroup) {
+        $sidebarChildren = [];
+        foreach ($registeredDocuments as $registeredPath => $registeredDocument) {
+            if (($registeredDocument['kind'] ?? null) !== $sidebarGroup['kind']) {
+                continue;
+            }
+            $sidebarChildren[] = [
+                'value' => simple_site('studio', $registeredPath),
+                'label' => (string) ($registeredDocument['label'] ?? $registeredPath),
+            ];
+        }
+        if ($sidebarChildren !== []) {
+            $legalSidebarItems[] = ['label' => $sidebarGroup['label'], 'children' => $sidebarChildren];
+        }
+    }
 @endphp
 
 <style>
@@ -42,12 +60,14 @@
 .nm-legal-document .nm-hero__copy { gap:.65rem; }
 .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:none; }
 .nm-legal-mobile-toolbar { display:none; }
-.nm-legal-document__layout { display:grid; grid-template-columns:minmax(170px,210px) minmax(0,1fr) minmax(145px,180px); gap:clamp(1.5rem,3vw,3rem); align-items:start; }
-.nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:7rem; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
-.nm-legal-document__sidebar-title { margin:0 0 .3rem; color:var(--text-primary,#18181b); font-size:.83rem; font-weight:600; }
-.nm-legal-document__sidebar a { padding:.32rem 0; color:var(--text-secondary,#64748b); font-size:.88rem; line-height:1.4; text-decoration:none; }
-.nm-legal-document__sidebar a:hover,.nm-legal-document__sidebar [aria-current="page"] { color:var(--text-accent,#3451b2); }
-.nm-legal-document__sidebar-divider { height:1px; margin:.8rem 0; border:0; background:var(--border-default,#e4e4e7); }
+.nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
+.nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:7rem; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
+.nm-legal-document__sidebar { border-inline-end:1px solid var(--border-default,#d4d4d8); padding-inline-end:clamp(.75rem,1.4vw,1.25rem); }
+.nm-legal-document__contents { border-inline-start:1px solid var(--border-default,#d4d4d8); padding-inline-start:clamp(.75rem,1.4vw,1.25rem); }
+.nm-legal-document__rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body); text-align:start; cursor:pointer; }
+.nm-legal-document__rail-heading::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg) translateY(-2px); transition:transform 180ms ease; }
+.nm-legal-document__rail-heading[aria-expanded="false"]::after { transform:rotate(225deg) translateY(-2px); }
+.nm-legal-document__rail-content[hidden] { display:none; }
 .nm-legal-document__contents-title { margin:0 0 .35rem; color:var(--text-secondary,#64748b); font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
 .nm-legal-document__contents a { padding:.32rem 0; color:var(--text-secondary,#64748b); font-size:.84rem; line-height:1.4; text-decoration:none; }
 .nm-legal-document__contents a:hover { color:var(--text-primary,#18181b); }
@@ -68,8 +88,8 @@
 .nm-legal-mobile-menu a:hover,.nm-legal-mobile-menu [aria-current="page"] { background:var(--surface-muted,#f4f4f5); color:var(--text-accent,#3451b2); }
 .nm-legal-mobile-toc { min-width:min(20rem,calc(100vw - 2rem)); }
 @media(min-width:761px) and (max-width:1050px) {
-    .nm-legal-document__layout { grid-template-columns:minmax(150px,190px) minmax(0,1fr); }
-    .nm-legal-document__contents { grid-column:2; position:static; display:flex; flex-wrap:wrap; gap:.25rem .9rem; padding-top:1rem; border-top:1px solid var(--border-default,#e4e4e7); }
+    .nm-legal-document__layout { grid-template-columns:minmax(155px,200px) minmax(0,1fr); }
+    .nm-legal-document__contents { grid-column:2; position:static; display:flex; flex-wrap:wrap; gap:.25rem .9rem; padding:1rem 0 0; border-top:1px solid var(--border-default,#e4e4e7); border-inline-start:0; }
     .nm-legal-document__contents-title { flex-basis:100%; }
 }
 @media(max-width:760px) {
@@ -88,13 +108,7 @@
                 <x-slot name="trigger">
                     <button type="button"><x-webkernel::icon icon="menu" set="lucide" width="16" height="16" aria-hidden="true" /> Menu</button>
                 </x-slot>
-                <nav class="nm-legal-mobile-menu" aria-label="Legal document menu">
-                    <a href="{{ simple_site('studio', $catalogPath) }}">{{ $catalogLabel }}</a>
-                    @php $mobileDocumentItems = $documentNavigation; @endphp
-                    @foreach ($mobileDocumentItems as $navigationDocument)
-                        <a href="{{ simple_site('studio', $navigationDocument['path']) }}" @if ($navigationDocument['path'] === $documentPath) aria-current="page" @endif>{{ $navigationDocument['label'] }}</a>
-                    @endforeach
-                </nav>
+                <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
             </x-webkernel-platform::modal>
 
             <x-webkernel-platform::dropdown placement="bottom-end" width="sm" offset="4" shift teleport>
@@ -120,24 +134,35 @@
         </x-studio::hero>
 
         <div class="nm-legal-document__layout">
-            @php $sidebarDocumentItems = $documentNavigation; @endphp
             <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
-                <x-text tag="p-small" class="nm-legal-document__sidebar-title">{{ $catalogLabel }}</x-text>
-                <a href="{{ simple_site('studio', $catalogPath) }}">All {{ strtolower($catalogLabel) }}</a>
-                @foreach ($sidebarDocumentItems as $navigationDocument)
-                    <a href="{{ simple_site('studio', $navigationDocument['path']) }}" @if ($navigationDocument['path'] === $documentPath) aria-current="page" @endif>{{ $navigationDocument['label'] }}</a>
-                @endforeach
+                <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-desktop-menu">Menu</button>
+                <div id="nm-legal-desktop-menu" class="nm-legal-document__rail-content">
+                    <x-hierarchical-menu :items="$legalSidebarItems" :active="$activeSidebarHref" />
+                </div>
             </nav>
             <article class="nm-legal-document__article">
                 @markdown($documentContent, true)
             </article>
             @php $contentsSections = $documentSections; @endphp
-            <nav class="nm-legal-document__contents" aria-label="On this page">
-                <x-text tag="p-small" class="nm-legal-document__contents-title">On this page</x-text>
-                @foreach ($contentsSections as $section)
-                    <x-text tag="a-quiet" :href="'#'.$section['id']">{{ $section['label'] }}</x-text>
-                @endforeach
-            </nav>
+            <aside class="nm-legal-document__contents">
+                <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-toc">On this page</button>
+                <nav id="nm-legal-toc" class="nm-legal-document__rail-content" aria-label="On this page">
+                    <x-text tag="a-quiet" href="#nm-legal-document-top">Return to top</x-text>
+                    @foreach ($contentsSections as $section)
+                        <x-text tag="a-quiet" :href="'#'.$section['id']">{{ $section['label'] }}</x-text>
+                    @endforeach
+                </nav>
+            </aside>
         </div>
+        <script>
+        document.querySelectorAll('[data-legal-rail-toggle]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const expanded = button.getAttribute('aria-expanded') === 'true';
+                button.setAttribute('aria-expanded', String(!expanded));
+                const content = document.getElementById(button.getAttribute('aria-controls'));
+                if (content) content.hidden = expanded;
+            });
+        });
+        </script>
     </main>
 </x-studio::page>
