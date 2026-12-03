@@ -130,7 +130,7 @@
       <div class="nm-legal-document__layout__root">
           <div class="nm-legal-document__layout">
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
-                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="true" :collapsible-children="true" />
+                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="false" :collapsible-children="false" />
               </nav>
               <div class="nm-legal-document__main-column">
                   <x-studio::hero>

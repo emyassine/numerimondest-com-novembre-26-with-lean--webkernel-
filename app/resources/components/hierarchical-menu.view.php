@@ -3,7 +3,7 @@
     'active' => '',
     'title' => null,
     'collapsible' => false,
-    'collapsible_children' => true,
+    'collapsible_children' => false,
     'collapsed' => false,
     'default_open' => null,
     'width' => 248,
