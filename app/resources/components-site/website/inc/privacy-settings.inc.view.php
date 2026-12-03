@@ -26,7 +26,7 @@
     @if ($surface === 'page')
         <header class="nm-privacy-settings__intro">
             <p class="nm-privacy-settings__eyebrow">Your browser, your choices</p>
-            <h1 class="h1-silky">Cookie and accessibility settings</h1>
+            <h1 class="h1-silky silky-m">Cookie and accessibility settings</h1>
             <p class="nm-privacy-settings__intro-copy">Review storage this page can access and adjust how the site appears on this device.</p>
         </header>
     @endif
