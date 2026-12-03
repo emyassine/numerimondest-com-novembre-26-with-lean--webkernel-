@@ -5,47 +5,109 @@
     $privacyPageUrl = simple_site('studio', 'privacy');
 @endphp
 
-<section class="grid gap-4 text-[15px] text-gray-900" data-nm-privacy-settings data-surface="{{ $surface }}" aria-label="Privacy and accessibility settings">
+@once
+<style>
+.nm-privacy-settings { display:grid; gap:1rem; color:var(--nm-ink,#18181b); }
+.nm-privacy-settings__intro { display:grid; gap:.5rem; margin-bottom:.5rem; }
+.nm-privacy-settings__eyebrow { margin:0; color:var(--text-secondary,#71717a); font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+.nm-privacy-settings__intro h1 { margin:0; }
+.nm-privacy-settings__intro-copy { margin:0; color:var(--text-secondary,#71717a); font-size:.9rem; }
+.nm-privacy-settings__preference { display:flex; justify-content:flex-end; }
+.nm-privacy-settings__trigger { width:min(12rem,100%); justify-content:space-between; }
+.nm-privacy-settings__trigger-content,.nm-privacy-settings__option { display:flex; align-items:center; gap:.55rem; }
+.nm-privacy-settings__option-icon,.nm-privacy-settings__trigger-icon { display:inline-flex; flex:0 0 auto; }
+.nm-privacy-settings__notice,.nm-privacy-settings__status { margin:.5rem 0; color:var(--text-secondary,#71717a); font-size:.85rem; }
+.nm-privacy-settings__inventory,.nm-privacy-settings__storage-list { display:grid; }
+@media(max-width:600px) { .nm-privacy-settings__preference { justify-content:stretch; } .nm-privacy-settings__trigger { width:100%; } }
+</style>
+@endonce
+
+<section class="nm-privacy-settings" data-nm-privacy-settings data-surface="{{ $surface }}" aria-label="Privacy and accessibility settings">
     @if ($surface === 'page')
-        <header class="grid gap-2 mb-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Your browser, your choices</p>
+        <header class="nm-privacy-settings__intro">
+            <p class="nm-privacy-settings__eyebrow">Your browser, your choices</p>
             <h1 class="h1-silky">Cookie and accessibility settings</h1>
-            <p class="text-sm text-gray-500">Review storage this page can access and adjust how the site appears on this device.</p>
+            <p class="nm-privacy-settings__intro-copy">Review storage this page can access and adjust how the site appears on this device.</p>
         </header>
     @endif
-
-    <x-webkernel-platform::section class="nm-privacy-settings__section" :compact="false" heading="Accessibility" description="These preferences are saved in this browser and apply to this site." icon="heroicon-o-eye">
-        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] items-center gap-2 sm:gap-3 border-t border-gray-200 py-2">
-            <label for="nm-preference-text-scale-{{ $surface }}">Text size</label>
-            <x-webkernel-platform::input.wrapper>
-                <x-webkernel-platform::input.select :id="'nm-preference-text-scale-' . $surface" data-preference="textScale" aria-label="Text size">
-                    <option value="1">Default</option><option value="1.15">Large</option><option value="1.3">Extra large</option><option value="1.5">Largest</option>
-                </x-webkernel-platform::input.select>
-            </x-webkernel-platform::input.wrapper>
-            <small class="sm:col-span-2 text-xs text-gray-500" id="nm-preference-text-scale-help-{{ $surface }}">Changes the site text size. You can change it at any time.</small>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] items-center gap-2 sm:gap-3 border-t border-gray-200 py-2">
-            <label for="nm-preference-contrast-{{ $surface }}">Contrast</label>
-            <x-webkernel-platform::input.wrapper>
-                <x-webkernel-platform::input.select :id="'nm-preference-contrast-' . $surface" data-preference="contrast" aria-label="Contrast">
-                    <option value="system">Use device setting</option><option value="normal">Standard contrast</option><option value="more">Higher contrast</option>
-                </x-webkernel-platform::input.select>
-            </x-webkernel-platform::input.wrapper>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] items-center gap-2 sm:gap-3 border-t border-gray-200 py-2">
-            <label for="nm-preference-motion-{{ $surface }}">Motion</label>
-            <x-webkernel-platform::input.wrapper>
-                <x-webkernel-platform::input.select :id="'nm-preference-motion-' . $surface" data-preference="motion" aria-label="Motion">
-                    <option value="system">Use device setting</option><option value="reduce">Reduce motion</option><option value="full">Allow motion</option>
-                </x-webkernel-platform::input.select>
-            </x-webkernel-platform::input.wrapper>
-        </div>
-    </x-webkernel-platform::section>
+    @php
+        $accessibilityPreferences = [
+        [
+            'key' => 'textScale',
+            'label' => 'Text size',
+            'help' => 'Changes the site text size. You can change it at any time.',
+            'options' => [
+                ['value' => '1', 'label' => 'Default', 'icon' => 'type'],
+                ['value' => '1.15', 'label' => 'Large', 'icon' => 'text-cursor'],
+                ['value' => '1.3', 'label' => 'Extra large', 'icon' => 'case-sensitive'],
+                ['value' => '1.5', 'label' => 'Largest', 'icon' => 'text'],
+            ],
+        ],
+        [
+            'key' => 'contrast',
+            'label' => 'Contrast',
+            'options' => [
+                ['value' => 'system', 'label' => 'Use device setting', 'icon' => 'monitor'],
+                ['value' => 'normal', 'label' => 'Standard contrast', 'icon' => 'sun'],
+                ['value' => 'more', 'label' => 'Higher contrast', 'icon' => 'contrast'],
+            ],
+        ],
+        [
+            'key' => 'motion',
+            'label' => 'Motion',
+            'options' => [
+                ['value' => 'system', 'label' => 'Use device setting', 'icon' => 'monitor'],
+                ['value' => 'reduce', 'label' => 'Reduce motion', 'icon' => 'accessibility'],
+                ['value' => 'full', 'label' => 'Allow motion', 'icon' => 'move'],
+            ],
+        ],
+      ];
+    @endphp
+    @foreach ($accessibilityPreferences as $preference)
+        @php $preferenceOptions = $preference['options']; @endphp
+        <x-webkernel-platform::section
+            :compact="true"
+            :heading="$preference['label']"
+            :description="$preference['help'] ?? 'Choose how this site appears on your device.'"
+            icon="heroicon-o-eye"
+        >
+            <x-slot name="afterHeader">
+                <div class="nm-privacy-settings__preference">
+                <x-webkernel-platform::dropdown placement="bottom-start" size offset="4" shift>
+                    <x-slot name="trigger">
+                        <x-webkernel-platform::button color="gray" outlined size="sm" class="nm-privacy-settings__trigger" :aria-label="$preference['label']">
+                            <span class="nm-privacy-settings__trigger-content">
+                                <span class="nm-privacy-settings__trigger-icon" data-preference-icon="{{ $preference['key'] }}">{!! icon($preferenceOptions[0]['icon'], set: 'lucide', width: 16, height: 16, attributes: ['aria-hidden' => true]) !!}</span>
+                                <span class="nm-privacy-settings__trigger-label" data-preference-label="{{ $preference['key'] }}">{{ $preferenceOptions[0]['label'] }}</span>
+                            </span>
+                            <x-webkernel::icon icon="chevron-down" set="lucide" width="14" height="14" aria-hidden="true" />
+                        </x-webkernel-platform::button>
+                    </x-slot>
+                    <x-webkernel-platform::dropdown.list>
+                        @foreach ($preferenceOptions as $option)
+                            <x-webkernel-platform::dropdown.list.item
+                                :data-preference-option="$preference['key']"
+                                :data-value="$option['value']"
+                                :data-label="$option['label']"
+                                :data-icon="$option['icon']"
+                            >
+                                <span class="nm-privacy-settings__option">
+                                    <span class="nm-privacy-settings__option-icon" data-preference-option-icon>{!! icon($option['icon'], set: 'lucide', width: 16, height: 16, attributes: ['aria-hidden' => true]) !!}</span>
+                                    <span>{{ $option['label'] }}</span>
+                                </span>
+                            </x-webkernel-platform::dropdown.list.item>
+                        @endforeach
+                    </x-webkernel-platform::dropdown.list>
+                </x-webkernel-platform::dropdown>
+                </div>
+            </x-slot>
+        </x-webkernel-platform::section>
+    @endforeach
     <x-webkernel-platform::section :compact="false" heading="Cookies and browser storage" description="This inventory is limited to the current site in this browser." icon="heroicon-o-circle-stack">
-        <p class="my-2 text-sm text-gray-500" data-storage-note>Storage stays in your browser unless you submit a form or choose to send information to another service. Removing an item may reset a preference or feature. Page scripts cannot read HttpOnly cookies, storage belonging to other websites, or data blocked by your browser.</p>
-        <div class="grid" data-storage-inventory aria-live="polite">
-            <p class="my-2 text-sm text-gray-500" data-storage-status>Checking storage available to this page…</p>
-            <div class="grid" data-storage-list hidden></div>
+        <p class="nm-privacy-settings__notice" data-storage-note>Storage stays in your browser unless you submit a form or choose to send information to another service. Removing an item may reset a preference or feature. Page scripts cannot read HttpOnly cookies, storage belonging to other websites, or data blocked by your browser.</p>
+        <div class="nm-privacy-settings__inventory" data-storage-inventory aria-live="polite">
+            <p class="nm-privacy-settings__status" data-storage-status>Checking storage available to this page…</p>
+            <div class="nm-privacy-settings__storage-list" data-storage-list hidden></div>
         </div>
         <x-studio::card-item :href="$privacyPageUrl" icon="shield-check" title="Read the privacy policy" description="Learn what the site stores and what happens when you contact us." icon-color="gray" />
         @if ($surface === 'modal')
@@ -61,18 +123,32 @@ const initPrivacySettings = () => {
     const roots = document.querySelectorAll('[data-nm-privacy-settings]:not([data-ready])');
     for (const root of roots) {
         root.dataset.ready = 'true';
-        const selects = root.querySelectorAll('[data-preference]');
         const preferences = globalThis.DependableUI?.preferences;
         const syncPreferences = () => {
             const current = preferences?.get?.();
             if (!current) return;
-            for (const select of selects) select.value = String(current[select.dataset.preference]);
+            for (const trigger of root.querySelectorAll('[data-preference-label]')) {
+                const key = trigger.dataset.preferenceLabel;
+                const value = String(current[key]);
+                const option = [...root.querySelectorAll('[data-preference-option]')].find(item => item.dataset.preferenceOption === key && item.dataset.value === value);
+                if (option) trigger.textContent = option.dataset.label;
+                const triggerIcon = root.querySelector(`[data-preference-icon="${key}"]`);
+                const optionIcon = option?.querySelector('[data-preference-option-icon]');
+                if (triggerIcon && optionIcon) triggerIcon.replaceChildren(...[...optionIcon.childNodes].map(node => node.cloneNode(true)));
+                for (const item of root.querySelectorAll(`[data-preference-option="${key}"]`)) {
+                    if (item.dataset.value === value) item.setAttribute('aria-current', 'true');
+                    else item.removeAttribute('aria-current');
+                }
+            }
         };
         syncPreferences();
-        for (const select of selects) select.addEventListener('change', () => {
-            if (!preferences?.set) return;
-            const value = select.dataset.preference === 'textScale' ? Number(select.value) : select.value;
-            preferences.set({ [select.dataset.preference]: value });
+        root.addEventListener('click', event => {
+            const option = event.target.closest('[data-preference-option]');
+            if (!option || !root.contains(option) || !preferences?.set) return;
+            const key = option.dataset.preferenceOption;
+            const value = key === 'textScale' ? Number(option.dataset.value) : option.dataset.value;
+            preferences.set({ [key]: value });
+            syncPreferences();
         });
 
         const list = root.querySelector('[data-storage-list]');
