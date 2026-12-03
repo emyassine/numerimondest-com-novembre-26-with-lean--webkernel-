@@ -77,6 +77,7 @@
 @media(max-width:767px) { .wk-local-search .result>div { margin:8px; } }
 .wk-local-search .titles { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:4px; padding:2px 0; }
 .wk-local-search .title { display:flex; align-items:center; gap:4px; }
+.wk-local-search .title > svg { display:block; flex:0 0 14px; width:14px; height:14px; }
 .wk-local-search .title.main { font-weight:500; }
 .wk-local-search .title-icon { color:var(--vp-c-brand-1); font-weight:500; opacity:.5; }
 .wk-local-search .title svg { opacity:.5; }
@@ -111,31 +112,13 @@
     the top stacking level so its overlay covers fixed site chrome.
 --}}
 <x-webkernel-platform::modal :id="$searchModalId" width="5xl" class="wk-local-search-modal" :aria-label="$label" :autofocus="false">
-    <section class="wk-local-search" data-local-search="{{ $searchModalId }}" data-hotkey="{{ $searchHotkeyEnabled ? 'true' : 'false' }}" aria-label="{{ $label }}">
-        <div class="backdrop" data-search-backdrop></div>
-        <div class="shell">
-            <form class="search-bar" data-search-form>
-                <label title="Search" id="{{ $searchModalId }}-label" for="{{ $searchModalId }}-input">
-                    <x-webkernel::icon icon="search" set="lucide" class="search-icon local-search-icon" aria-hidden="true" />
-                </label>
-                <div class="search-actions before">
-                    <x-webkernel-platform::icon-button color="gray" icon="heroicon-o-arrow-left" label="Close search" class="back-button" data-search-close />
-                </div>
-                <x-webkernel-platform::input :id="$searchModalId.'-input'" class="search-input" data-search-input type="search" :placeholder="$placeholder" maxlength="64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" :aria-labelledby="$searchModalId.'-label'" aria-autocomplete="both" :aria-controls="$searchModalId.'-results'" />
-                <div class="search-actions">
-                    <x-webkernel-platform::icon-button color="gray" icon="heroicon-o-list-bullet" label="Display detailed list" class="toggle-layout-button" data-search-details aria-pressed="false" />
-                    <x-webkernel-platform::icon-button color="gray" icon="heroicon-o-x-mark" label="Reset search" class="clear-button" data-search-reset :disabled="true" />
-                </div>
-            </form>
-            <ul id="{{ $searchModalId }}-results" class="results" data-search-results role="listbox" aria-labelledby="{{ $searchModalId }}-label" aria-live="polite"></ul>
-            <div class="search-keyboard-shortcuts" aria-label="Search keyboard shortcuts">
-                <span><kbd><x-webkernel::icon icon="arrow-up" set="lucide" class="navigate-icon" aria-hidden="true" /></kbd><kbd><x-webkernel::icon icon="arrow-down" set="lucide" class="navigate-icon" aria-hidden="true" /></kbd> to navigate</span>
-                <span><kbd><x-webkernel::icon icon="corner-down-left" set="lucide" class="navigate-icon" aria-hidden="true" /></kbd> to select</span>
-                <span><kbd>esc</kbd> to close</span>
-            </div>
-            <script type="application/json" data-search-index>{!! json_encode($searchDocuments, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
-        </div>
-    </section>
+    @include('webkernel::local-search.inc', [
+        'search_id' => $searchModalId,
+        'search_label' => $label,
+        'search_placeholder' => $placeholder,
+        'search_documents' => $searchDocuments,
+        'search_hotkey_enabled' => $searchHotkeyEnabled,
+    ])
 </x-webkernel-platform::modal>
 
 @once

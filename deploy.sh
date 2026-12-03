@@ -158,7 +158,10 @@ load_composer_path_repositories() {
 
     while IFS= read -r package_name; do
         [[ -n "$package_name" ]] && locked_packages["$package_name"]=1
-    done < <(jq -r '[.packages[], .["packages-dev"][]?] | .[].name' "$ROOT/composer.lock")
+    # Production deploys run Composer with --no-dev, so only production lock
+    # entries are deployment inputs. Dev-only path packages are not installed
+    # on the target and must not be transferred or passed to `composer reinstall`.
+    done < <(jq -r '.packages[].name' "$ROOT/composer.lock")
 
     while IFS= read -r repository; do
         [[ -n "$repository" ]] || continue
@@ -421,9 +424,12 @@ if [[ -n "$WEBKERNEL_TARGETS" ]]; then
         for REPOSITORY_PATH in "${COMPOSER_PATH_REPOSITORIES[@]}"; do
             REMOTE_COMMAND+="; test -f '$REPOSITORY_PATH/composer.json' || { echo 'Missing Composer path repository: $REPOSITORY_PATH' >&2; exit 20; }"
         done
-        if [[ "$COMPOSER_CHANGED" == true ]]; then
-            REMOTE_COMMAND+="; mkdir -p runtime/cache/deploy; RECOVERY_DIR=\$(mktemp -d runtime/cache/deploy/composer-recovery.XXXXXX); cp -a internal/dependencies \"\$RECOVERY_DIR/dependencies\"; COMPOSER_OK=0; for ATTEMPT in 1 2; do if APP_ENV=production APP_URL=$DEPLOY_URL_Q composer install --no-dev --optimize-autoloader --no-interaction --no-progress; then COMPOSER_OK=1; break; fi; echo \"Composer install failed on attempt \$ATTEMPT; restoring installed dependencies before retry.\" >&2; rm -rf internal/dependencies; cp -a \"\$RECOVERY_DIR/dependencies\" internal/dependencies; done; if [ \"\$COMPOSER_OK\" -ne 1 ]; then echo 'Composer install failed after recovery retry.' >&2; exit 21; fi; rm -rf \"\$RECOVERY_DIR\""
-        fi
+        REMOTE_COMMAND+="; NEED_COMPOSER_INSTALL=0"
+        for PACKAGE_NAME in "${COMPOSER_PATH_PACKAGES[@]}"; do
+            printf -v PACKAGE_INSTALL_PATH_Q '%q' "internal/dependencies/$PACKAGE_NAME"
+            REMOTE_COMMAND+="; if [ ! -e $PACKAGE_INSTALL_PATH_Q ]; then NEED_COMPOSER_INSTALL=1; fi"
+        done
+        REMOTE_COMMAND+="; if [ '$COMPOSER_CHANGED' = true ] || [ \"\$NEED_COMPOSER_INSTALL\" -eq 1 ]; then mkdir -p runtime/cache/deploy; RECOVERY_DIR=\$(mktemp -d runtime/cache/deploy/composer-recovery.XXXXXX); cp -a internal/dependencies \"\$RECOVERY_DIR/dependencies\"; COMPOSER_OK=0; for ATTEMPT in 1 2; do if APP_ENV=production APP_URL=$DEPLOY_URL_Q composer install --no-dev --optimize-autoloader --no-interaction --no-progress; then COMPOSER_OK=1; break; fi; echo \"Composer install failed on attempt \$ATTEMPT; restoring installed dependencies before retry.\" >&2; rm -rf internal/dependencies; cp -a \"\$RECOVERY_DIR/dependencies\" internal/dependencies; done; if [ \"\$COMPOSER_OK\" -ne 1 ]; then echo 'Composer install failed after recovery retry.' >&2; exit 21; fi; rm -rf \"\$RECOVERY_DIR\"; fi"
         COMPOSER_PATH_PACKAGE_ARGUMENTS=''
         for PACKAGE_NAME in "${COMPOSER_PATH_PACKAGES[@]}"; do
             printf -v PACKAGE_NAME_Q '%q' "$PACKAGE_NAME"

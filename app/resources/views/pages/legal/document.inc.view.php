@@ -152,7 +152,9 @@
               </article>
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
                   <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" data-local-search-open="nm-local-search-modal" aria-label="Search legal documents">Search documents <kbd>⌘ K</kbd></x-webkernel-platform::button>
-                  <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="true" :collapsible-children="true" />
+                  <div style="margin-top:1rem;" >
+                    <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :collapsible="false" :collapsible-children="false" />
+                  </div>
               </nav>
               @php $contentsSections = $documentSections; @endphp
               <aside class="nm-legal-document__contents">
