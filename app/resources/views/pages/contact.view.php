@@ -132,9 +132,10 @@
 
             <div data-contact-view="account" hidden>
                 <div class="nm-contact__list" data-contact-account-list>
-                    <x-card-item href="{{ Crm::clientLoginUrl() }}" target="_blank" rel="noopener noreferrer" icon="log-in" trailing-icon="arrow-up-right" title="Sign in to your account" description="Access your projects, requests and support tickets." />
-                    <x-card-item href="{{ Crm::clientRegistrationUrl() }}" target="_blank" rel="noopener noreferrer" icon="user-round-plus" trailing-icon="arrow-up-right" title="Create a client account" description="Register to manage your requests." />
-                    <x-card-item tag="button" icon="life-buoy" title="Get account assistance" description="Ask for help with access or an existing account." data-contact-open="account-help" />
+                    <x-studio::card-item :href="Crm::clientLoginUrl()" target="_blank" rel="noopener noreferrer" icon="log-in" trailing-icon="arrow-up-right" title="Sign in to your account" description="Access your projects, requests and support tickets."></x-studio::card-item>
+                    <x-studio::card-item :href="Crm::clientRegistrationUrl()" target="_blank" rel="noopener noreferrer" icon="user-round-plus" trailing-icon="arrow-up-right" title="Create a client account" description="Register to manage your requests."></x-studio::card-item>
+                    <x-studio::card-item :href="Crm::staffLoginUrl()" target="_blank" rel="noopener noreferrer" icon="briefcase-business" trailing-icon="arrow-up-right" title="Staff and administrator login" description="Sign in to the CRM team workspace."></x-studio::card-item>
+                    <x-studio::card-item tag="button" icon="life-buoy" title="Get account assistance" description="Ask for help with access or an existing account." data-contact-open="account-help"></x-studio::card-item>
                 </div>
             </div>
 
@@ -186,8 +187,8 @@
         <footer class="nm-contact__footer" data-contact-footer hidden>
             <button type="button" data-contact-open="root" class="nm-contact__text-button">All contact options</button>
         </footer>
-        <template data-contact-card-template="link"><x-card-item href="#" icon="link" title="" /></template>
-        <template data-contact-card-template="button"><x-card-item tag="button" icon="link" title="" /></template>
+        <template data-contact-card-template="link"><x-studio::card-item href="#" icon="link" title=""></x-studio::card-item></template>
+        <template data-contact-card-template="button"><x-studio::card-item tag="button" icon="link" title=""></x-studio::card-item></template>
     </section>
 </main>
 
