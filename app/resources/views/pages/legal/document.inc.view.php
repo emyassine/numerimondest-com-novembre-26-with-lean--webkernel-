@@ -61,7 +61,7 @@
 .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:none; }
 .nm-legal-mobile-toolbar { display:none; }
 .nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
-.nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:7rem; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
+.nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:5.5rem; margin-block-start:-1rem; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
 .nm-legal-document__sidebar { border-inline-end:1px solid var(--border-default,#d4d4d8); padding-inline-end:clamp(.75rem,1.4vw,1.25rem); }
 .nm-legal-document__contents { border-inline-start:1px solid var(--border-default,#d4d4d8); padding-inline-start:clamp(.75rem,1.4vw,1.25rem); }
 .nm-legal-document__rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body); text-align:start; cursor:pointer; }
