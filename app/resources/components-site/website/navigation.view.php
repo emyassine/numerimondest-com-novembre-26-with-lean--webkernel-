@@ -253,6 +253,13 @@ body {
 .nm-footer-email:hover,
 .nm-footer-privacy:hover { opacity: .56; }
 
+.nm-footer-links a,
+.nm-footer-email,
+.nm-footer-privacy {
+  color: var(--text-secondary, #475569);
+  color: color-mix(in srgb, var(--text-secondary, #475569) 82%, var(--text-primary, #111) 18%);
+}
+
 .nm-footer-copy {
   color: var(--text-secondary, #64748b);
   font: 400 .6875rem/1.6 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
