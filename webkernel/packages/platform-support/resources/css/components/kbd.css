@@ -1,7 +1,7 @@
 kbd {
-    --kbd-color-background: var(--color-background-primary, var(--surface-panel, var(--gray-100, #f3f4f6)));
+    --kbd-color-background: var(--color-background-primary, var(--surface-panel, var(--color-gray-100, #f3f4f6)));
     --kbd-color-border: var(--color-gray-300, var(--border-default, #d1d5db));
-    --kbd-color-text: var(--color-text-primary, var(--text-primary, var(--gray-950, #030712)));
+    --kbd-color-text: var(--color-text-primary, var(--text-primary, var(--color-gray-950, #030712)));
 
     position: relative;
     top: -1px;
