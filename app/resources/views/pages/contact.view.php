@@ -91,7 +91,7 @@
                 {!! icon('arrow-left', set: 'lucide', width: 19, height: 19, attributes: ['aria-hidden' => true]) !!}
             </button>
             <div class="nm-contact__heading">
-                <h1 class="nm-contact__title" tabindex="-1" data-contact-title>Get in touch</h1>
+                <x-text tag="h1-contact" class="nm-contact__title" tabindex="-1" data-contact-title>Get in touch</x-text>
                 <x-text tag="p" class="nm-contact__description" data-contact-description>Choose how you would like to reach us.</x-text>
             </div>
         </header>
@@ -144,7 +144,7 @@
                 @if ($contactErrorMessage !== '')
                     <x-text tag="p" class="nm-contact__alert" role="alert">{{ $contactErrorMessage }}</x-text>
                 @endif
-                <noscript><h1>Contact Numerimondes</h1><x-text tag="p">Send a message to our team.</x-text></noscript>
+                <noscript><x-text tag="h1-hero">Contact Numerimondes</x-text><x-text tag="p">Send a message to our team.</x-text></noscript>
                 <x-text tag="p" class="nm-contact__local-storage-note">With JavaScript enabled, unsent form details and WhatsApp drafts are saved only in this browser, not on Numerimondes servers. Form details reach us only when you submit; continuing on WhatsApp shares the prepared message with WhatsApp. A successful form submission clears saved drafts. <a href="{{ simple_site('studio', 'privacy') }}">How browser storage works</a></x-text>
                 <form action="{{ simple_site('studio', 'service-inquiry') }}" method="post" class="nm-contact__form" data-contact-form>
                     @csrf

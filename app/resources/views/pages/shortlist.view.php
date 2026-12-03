@@ -48,7 +48,7 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
         .nm-shortlist-page { width:100%; max-width:1040px; min-height:70vh; margin:0 auto; padding:180px 0 120px; }
         .nm-shortlist-heading { max-width:760px; margin-bottom:48px; }
         .nm-shortlist-kicker { margin:0 0 18px; color:#77746e; font:400 10px/1.4 var(--nm-title); letter-spacing:.15em; text-transform:uppercase; }
-        .nm-shortlist-heading h1 { margin:0 0 22px; font:400 clamp(18px,2.2vw,30px)/1.4 var(--nm-title); letter-spacing:.12em; text-transform:uppercase; }
+        .nm-shortlist-heading h1 { margin:0 0 22px; }
         .nm-shortlist-heading p:last-child { margin:0; font:400 17px/1.5 var(--nm-body); }
         .nm-shortlist-empty { padding:55px 0; border-top:1px solid var(--border-default,var(--nm-line)); }
         .nm-shortlist-empty[hidden],[data-shortlist-cta][hidden] { display:none; }
@@ -61,7 +61,6 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
             .nm-shortlist-page { padding:130px 0 75px; }
             .nm-shortlist-heading { margin-bottom:32px; }
             .nm-shortlist-kicker { font-size:8px; }
-            .nm-shortlist-heading h1 { font-size:17px; }
             .nm-shortlist-heading p:last-child,.nm-shortlist-empty p { font-size:15px; }
             .nm-shortlist-action { font-size:8px; }
             .nm-inquiry-offer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -71,7 +70,7 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
     <main class="nm-page nm-shortlist-page">
         <header class="nm-shortlist-heading">
             <x-text tag="p" class="nm-shortlist-kicker">Numerimondes · Private shortlist</x-text>
-            <h1>Your shortlist</h1>
+            <x-text tag="h1-hero" style="margin-bottom:22px">Your shortlist</x-text>
             <x-text tag="p">Add or remove offers here or from a service page. Your shortlist stays in sync with the private discussion form, so the offers you choose travel with your request.</x-text>
         </header>
 

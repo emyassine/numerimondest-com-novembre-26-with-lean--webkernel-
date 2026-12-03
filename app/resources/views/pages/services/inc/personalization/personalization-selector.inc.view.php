@@ -59,13 +59,12 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 .nm-fit__visuals, .nm-fit__content { min-width: 0; }
 .nm-fit__visual { min-width: 0; aspect-ratio: 1 / 1; overflow: hidden; background: #eee; }
 .nm-fit__visual > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.nm-page .nm-fit__heading { margin: 0 0 .55rem; font: 500 clamp(1.45rem, 2.2vw, 1.9rem)/1.2 var(--nm-body); letter-spacing: -.015em; text-transform: none; }
+.nm-page .nm-fit__heading { margin: 0 0 .55rem; }
 .nm-fit__intro { margin: 0 0 1.25rem; color: var(--nm-fit-muted); font: 400 .95rem/1.5 var(--nm-body); }
 @media (max-width: 760px) {
     .nm-fit-section { margin-top: 1.75rem; margin-bottom: 2rem; }
     .nm-fit-layout { grid-template-columns: 1fr; gap: 1.5rem; }
     .nm-fit__visual { aspect-ratio: 16 / 10; }
-    .nm-fit__heading { font-size: clamp(1.4rem, 6vw, 1.8rem); }
     .nm-fit__intro { margin-bottom: 1rem; font-size: .9rem; }
 }
 </style>
@@ -73,7 +72,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 <section class="nm-fit-section" data-nm-fit-component aria-labelledby="{{ $id }}-heading">
     <div class="nm-fit__main" data-nm-fit-main>
         <header class="nm-fit__section-intro">
-            <h2 class="nm-fit__heading" id="{{ $id }}-heading">{{ $heading }}</h2>
+            <x-text tag="h2-hero" class="nm-fit__heading" id="{{ $id }}-heading" style="margin-bottom:.55rem">{{ $heading }}</x-text>
             <x-text tag="p" class="nm-fit__intro">{{ $intro }}</x-text>
         </header>
     <div class="nm-fit-layout" data-nm-fit-layout>

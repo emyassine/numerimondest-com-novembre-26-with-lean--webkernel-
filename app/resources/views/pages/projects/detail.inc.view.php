@@ -55,10 +55,6 @@ use App\Studio\Presentation\ImagenPreloads;
 
 .nm-project-detail-summary h1 {
   max-width: 800px;
-  margin: 0 0 24px;
-  font: 400 clamp(22px, 3vw, 42px)/1.35 var(--nm-title);
-  letter-spacing: .12em;
-  text-transform: uppercase;
 }
 
 .nm-project-detail-summary > p { max-width: 760px; margin: 0; font: 400 18px/1.45 var(--nm-body); }
@@ -190,7 +186,7 @@ use App\Studio\Presentation\ImagenPreloads;
             </div>
 
             <div class="nm-project-detail-summary">
-                <h1>{{ $project['headline'] }}</h1>
+                <x-text tag="h1-hero" style="margin-bottom:24px">{{ $project['headline'] }}</x-text>
                 <x-text tag="p">{{ $project['introduction'] }}</x-text>
             </div>
         </header>

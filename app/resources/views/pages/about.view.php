@@ -80,13 +80,7 @@
         .nm-about-intro .nm-imagen__content { display:flex; width:100%; height:100%; padding:90px max(var(--studio-page-gutter,50px),calc((100vw - var(--studio-page-width-desktop,1200px))/2)) 60px; flex-direction:column; justify-content:center; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 48%,rgba(0,0,0,.05)); }
         .nm-about-intro > .nm-imagen.nm-about-hero { position:absolute; inset:0; height:100%; }
         .nm-about-hero .nm-imagen__image { object-position:center 28%; }
-        .nm-about-intro h1 {
-            max-width: 550px;
-            margin: 0;
-            font: 400 16px/1.63 var(--nm-title);
-            letter-spacing: .19em;
-            text-transform: uppercase;
-        }
+        .nm-about-intro h1 { max-width: 550px; }
         .nm-about-intro p {
             max-width: 550px;
             margin: 30px 0 0;
@@ -95,13 +89,13 @@
             .nm-about-intro { height:76vh; height:76svh; min-height:500px; padding:0; align-items:flex-start; text-align:left; }
             .nm-about-intro .nm-imagen__content { padding:85px var(--studio-page-gutter,20px) 45px; align-items:flex-start; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.4)); }
             .nm-about-intro p { margin:30px 0 0; }
-            .nm-about-intro h1 { max-width: 12.49rem; font-size: 12px; }
+            .nm-about-intro h1 { max-width: 12.49rem; }
         }
     </style>
     <main class="nm-page nm-about-page">
         <section class="nm-about-intro bleed-page" data-srs-header-tone="light">
             <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
-                <h1>Business insight.<br>Technology. Specialist teams.</h1>
+                <x-text tag="h1-hero">Business insight.<br>Technology. Specialist teams.</x-text>
                 <x-text tag="p" class="bigger">{{ $about['intro'] }}</x-text>
             </x-studio::imagen>
         </section>

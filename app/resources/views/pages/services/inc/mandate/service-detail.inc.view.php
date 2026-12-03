@@ -50,10 +50,6 @@ use App\Studio\Presentation\ImagenPreloads;
 
 .nm-service-detail-intro h1 {
   max-width: 850px;
-  margin: 27px 0;
-  font: 400 clamp(20px, 2.2vw, 32px)/1.45 var(--nm-title);
-  letter-spacing: .16em;
-  text-transform: uppercase;
 }
 
 .nm-service-detail-lead {
@@ -148,7 +144,7 @@ use App\Studio\Presentation\ImagenPreloads;
   .nm-service-detail-category,
   .nm-service-detail-cta,
   .nm-service-detail-close a { font-size: 8px; }
-  .nm-service-detail-intro h1 { margin: 22px 0; font-size: 18px; }
+  .nm-service-detail-intro h1 { max-width: 100%; }
   .nm-service-detail-lead { font-size: 15px; }
   .nm-service-detail-price { font-size: 17px; }
   .nm-service-detail-price span { font-size: 8px; }
@@ -170,7 +166,7 @@ use App\Studio\Presentation\ImagenPreloads;
     <main class="nm-page nm-service-detail">
         <header class="nm-service-detail-intro">
             <x-text tag="p" class="nm-service-detail-category">{{ $service['category'] }} <span aria-hidden="true">·</span> {{ $service['status'] }}</x-text>
-            <h1>{{ __t($service['name'] ?? '') }}</h1>
+            <x-text tag="h1-hero" style="margin:27px 0">{{ __t($service['name'] ?? '') }}</x-text>
             <x-text tag="p" class="nm-service-detail-lead">{{ $service['introduction'] }}</x-text>
             @if (! empty($service['price_display']))
                 <x-text tag="p" class="nm-service-detail-price">{{ $service['price_display'] }} <span>· final scope confirmed in writing</span></x-text>

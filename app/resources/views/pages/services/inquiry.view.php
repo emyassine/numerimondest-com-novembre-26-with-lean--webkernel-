@@ -117,7 +117,6 @@ use Webkernel\Session\Session;
 >
     <style>
         .nm-service-inquiry { width:100%; max-width:1040px; margin:0 auto; padding:180px 0 120px; }
-        .nm-service-inquiry h1 { margin:0; font:400 16px/1.5 var(--nm-title); letter-spacing:.18em; text-transform:uppercase; }
         .nm-service-inquiry-lead { max-width:650px; margin:28px 0 50px; font:400 18px/1.4 var(--nm-body); }
         .nm-service-inquiry-offer { margin:0 0 38px; color:#77746e; font:400 10px/1.5 var(--nm-title); letter-spacing:.14em; text-transform:uppercase; }
         .nm-service-inquiry-selection,.nm-service-inquiry-recommendations { margin:0 0 55px; }
@@ -148,7 +147,6 @@ use Webkernel\Session\Session;
         @media (max-width:700px) {
             .nm-service-inquiry { padding:130px 0 75px; }
             .nm-service-inquiry { padding-top:120px; padding-bottom:75px; }
-            .nm-service-inquiry h1 { font-size:12px; }
             .nm-service-inquiry-lead { margin:20px 0 38px; font-size:15px; }
             .nm-service-inquiry-offer,.nm-service-inquiry label { font-size:8px; }
             .nm-service-inquiry-contact { margin-top:50px; }
@@ -169,7 +167,7 @@ use Webkernel\Session\Session;
                 Private shortlist · {{ count($selectedServices) }} offers
             @endif
         </x-text>
-        <h1>A private discussion.</h1>
+        <x-text tag="h1-hero">A private discussion.</x-text>
         <x-text tag="p" class="nm-service-inquiry-lead">
             @if ($isClientConnected)
                 Your CRM client account is connected. Continue the request in the CRM with the offers you selected here.

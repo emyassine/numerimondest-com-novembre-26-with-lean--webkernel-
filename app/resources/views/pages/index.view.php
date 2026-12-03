@@ -38,7 +38,7 @@
                 <div class="nm-home-hero-2__top">
                     <div>
                         <x-text tag="p" class="label-text eyebrow-label">Advisory · Systems · Global Execution</x-text>
-                        <h1 class="h1-silky">Move with purpose.<br><em>Complex execution,</em><br>delivered cleanly.</h1>
+                        <x-text tag="h1-hero">Move with purpose.<br><em>Complex execution,</em><br>delivered cleanly.</x-text>
                     </div>
                     <div class="nm-home-hero-2__right">
                         <x-text tag="p" class="lead-text secondary-text">The world moves fast. We help your business move with precision—strengthening operations, grounding decisions in frontline research, and building the systems and teams required to turn ambitious mandates into reality.</x-text>
@@ -49,7 +49,7 @@
 
                 <div class="nm-home-hero-2__bottom">
                     <section aria-labelledby="nm-home-practice-title">
-                        <h2 class="label-text section-label" id="nm-home-practice-title">Practice Areas</h2>
+                        <x-text tag="h2-label" id="nm-home-practice-title">Practice Areas</x-text>
                         <div class="nm-home-hero-2__capabilities">
                             @foreach ($practiceAreas as $practiceArea)
                                 <div class="nm-home-hero-2__capability">
@@ -61,7 +61,7 @@
                     </section>
                     <div>
                         <section aria-labelledby="nm-home-ventures-title">
-                            <h2 class="label-text section-label" id="nm-home-ventures-title">Internal Projects // Ventures</h2>
+                            <x-text tag="h2-label" id="nm-home-ventures-title">Internal Projects // Ventures</x-text>
                             <x-webkernel-platform::section :compact="true" class="nm-home-hero-2__ventures">
                                 <x-text tag="p" class="supporting-text secondary-text">Beyond client mandates, we research, architect, and incubate proprietary concepts—from luxury maisons to Rust-based application frameworks.</x-text>
                                 <div class="nm-home-hero-2__tags" aria-label="Studio ventures">
@@ -84,13 +84,10 @@
         @endif
         <section class="nm-about-section nm-home-opportunity">
             <div>
-                <h2>What could your next opportunity become?</h2>
+                <x-text tag="h2-hero">What could your next opportunity become?</x-text>
             </div>
             <div>
-                <x-text tag="p">
-                    Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference.
-                    <a href="{{ simple_site('studio', 'contact') }}">Request a private discussion</a>.
-                </x-text>
+                <x-text tag="p">Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference. <a href="{{ simple_site('studio', 'contact') }}" style="display:inline;color:var(--text-accent,var(--primary-600));font-weight:600;text-decoration:underline;text-underline-offset:.18em">Request a private discussion.</a></x-text>
             </div>
         </section>
     </main>

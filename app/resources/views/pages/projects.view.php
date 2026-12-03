@@ -114,9 +114,9 @@
     </style>
     <main class="nm-page nm-projects-page">
         <section class="nm-about-section" style="margin-top: 5rem; padding-inline: 0">
-            <div><h2>Ideas in development</h2></div>
+            <div><x-text tag="h2-hero">Ideas in development</x-text></div>
             <div>
-            Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.
+                <x-text tag="p">Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.</x-text>
             </div>
         </section>
         <section class="nm-projects nm-projects--grid nm-projects--listing" aria-label="Numerimondes projects">
