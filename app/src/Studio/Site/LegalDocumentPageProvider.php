@@ -72,6 +72,13 @@ final class LegalDocumentPageProvider implements PageProvider
         }
 
         $searchDocuments = [];
+        $plainText = static function (string $source): string {
+            $source = preg_replace('/!\[([^\]]*)\]\([^)]+\)/', '$1', $source) ?? $source;
+            $source = preg_replace('/\[([^\]]+)\]\([^)]+\)/', '$1', $source) ?? $source;
+            $source = strip_tags($source);
+            $source = preg_replace('/[`*_>#~]/', ' ', $source) ?? $source;
+            return trim(preg_replace('/\s+/', ' ', html_entity_decode($source, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? $source);
+        };
         foreach (config('legal-documents.documents', []) as $searchPath => $searchDocument) {
             $searchContentPath = is_array($searchDocument) ? ($searchDocument['content'] ?? null) : null;
             if (! is_string($searchPath) || ! is_string($searchContentPath)
@@ -94,14 +101,45 @@ final class LegalDocumentPageProvider implements PageProvider
                     '[[company_phone]]' => (string) ($phone['display'] ?? ''),
                 ]);
             }
-            $searchText = preg_replace('/^\s*#{1,6}\s+|\*\*|__|[`*_>#]/m', ' ', $searchSource) ?? $searchSource;
-            $searchText = preg_replace('/\[([^\]]+)\]\([^)]+\)/', '$1', $searchText) ?? $searchText;
-            $searchDocuments[] = [
-                'id' => $searchPath,
-                'title' => (string) ($searchDocument['label'] ?? $searchPath),
-                'href' => simple_site('studio', $searchPath),
-                'content' => trim(preg_replace('/\s+/', ' ', $searchText) ?? $searchText),
-            ];
+            $searchLabel = (string) ($searchDocument['label'] ?? $searchPath);
+            $searchHref = simple_site('studio', $searchPath);
+            $sectionTitle = null;
+            $sectionId = null;
+            $sectionNumber = 0;
+            $sectionLines = [];
+            $usedSectionIds = [];
+            $flushSearchSection = static function () use (&$searchDocuments, &$sectionLines, &$sectionTitle, &$sectionId, $searchLabel, $searchHref, $plainText): void {
+                $text = $plainText(implode("\n", $sectionLines));
+                if ($text !== '') {
+                    $id = $sectionId !== null ? $searchHref.'#'.$sectionId : $searchHref;
+                    $searchDocuments[] = [
+                        'id' => $id,
+                        'title' => $sectionTitle ?? $searchLabel,
+                        'titles' => [$searchLabel],
+                        'text' => $text,
+                    ];
+                }
+                $sectionLines = [];
+            };
+            foreach (preg_split('/\R/', $searchSource) ?: [] as $searchLine) {
+                if (preg_match('/^##\s+(.+)$/', $searchLine, $searchHeading) === 1) {
+                    $flushSearchSection();
+                    $sectionNumber++;
+                    $sectionTitle = trim(strip_tags(str_replace(['**', '__', '`', '*', '_'], '', $searchHeading[1])));
+                    $asciiHeading = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $sectionTitle) : false;
+                    $slugSource = is_string($asciiHeading) ? $asciiHeading : $sectionTitle;
+                    $baseId = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $slugSource) ?? '', '-'));
+                    $baseId = $baseId !== '' ? $baseId : 'section-'.$sectionNumber;
+                    $sectionId = $baseId;
+                    for ($suffix = 2; isset($usedSectionIds[$sectionId]); $suffix++) {
+                        $sectionId = $baseId.'-'.$suffix;
+                    }
+                    $usedSectionIds[$sectionId] = true;
+                    continue;
+                }
+                $sectionLines[] = $searchLine;
+            }
+            $flushSearchSection();
         }
 
         return ['props' => [

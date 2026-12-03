@@ -60,15 +60,19 @@
 .nm-legal-document .nm-hero__copy { gap:.65rem; }
 .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:none; }
 .nm-legal-mobile-toolbar { display:none; }
-.nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); grid-template-rows:auto 1fr; gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
+.nm-legal-document__layout { display:grid; grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(160px,200px); grid-template-rows:auto auto; gap:clamp(1.25rem,2.2vw,2rem); align-items:start; }
 .nm-legal-document__sidebar,.nm-legal-document__contents { position:sticky; top:5.5rem; grid-row:2; min-width:0; display:grid; align-content:start; gap:.4rem; padding-block:.4rem; }
 .nm-legal-document__sidebar { grid-column:1; }
-.nm-legal-document__main-column { grid-column:2; grid-row:1 / span 2; display:grid; grid-template-rows:subgrid; min-width:0; }
-.nm-legal-document__main-column > .nm-hero { grid-row:1; }
-.nm-legal-document__main-column > .nm-legal-document__article { grid-row:2; }
+.nm-legal-document__hero { grid-column:2; grid-row:1; min-width:0; }
+.nm-legal-document__article { grid-column:2; grid-row:2; min-width:0; max-width:58rem; }
 .nm-legal-document__contents { grid-column:3; }
 .nm-legal-document__sidebar { border-inline-end:1px solid var(--border-default,#d4d4d8); padding-inline-end:clamp(.75rem,1.4vw,1.25rem); }
 .nm-legal-document__contents { border-inline-start:1px solid var(--border-default,#d4d4d8); padding-inline-start:clamp(.75rem,1.4vw,1.25rem); }
+.nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]) { grid-template-columns:42px minmax(0,1fr) minmax(160px,200px); }
+.nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(190px,248px) minmax(0,1fr) 42px; }
+.nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:42px minmax(0,1fr) 42px; }
+.nm-legal-document__sidebar:has([data-menu-root-toggle][aria-expanded="false"]),.nm-legal-document__contents:has([data-legal-rail-toggle][aria-expanded="false"]) { padding-inline:5px; }
+.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"],.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"] { justify-content:center; overflow:hidden; font-size:0; }
 .nm-legal-document__rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 .45rem; padding:0; border:0; background:none; color:var(--text-primary,#18181b); font:600 .82rem/1.4 var(--nm-body); text-align:start; cursor:pointer; }
 .nm-legal-document__rail-heading::after { width:7px; height:7px; flex:0 0 7px; border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor; content:''; transform:rotate(45deg); transition:transform 180ms ease; }
 .nm-legal-document__rail-heading[aria-expanded="false"]::after { transform:rotate(225deg); }
@@ -76,7 +80,6 @@
 .nm-legal-document__contents-title { margin:0 0 .35rem; color:var(--text-secondary,#64748b); font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
 .nm-legal-document__contents a { padding:.32rem 0; color:var(--text-secondary,#64748b); font-size:.84rem; line-height:1.4; text-decoration:none; }
 .nm-legal-document__contents a:hover { color:var(--text-primary,#18181b); }
-.nm-legal-document__article { min-width:0; max-width:58rem; }
 .nm-legal-document__article .markdown-heading { margin:2.5rem 0 .85rem; color:var(--text-primary,#18181b); font:500 1.25rem/1.3 var(--nm-text-font,"Timeless Sans",ui-sans-serif,system-ui,sans-serif); letter-spacing:-.025em; text-transform:none; scroll-margin-top:7rem; }
 .nm-legal-document__article .markdown-heading:first-child { margin-top:0; }
 .nm-legal-document__article p,.nm-legal-document__article li { color:var(--text-primary,#242424); font:400 1rem/1.7 var(--nm-text-font,"Timeless Sans",ui-sans-serif,system-ui,sans-serif); letter-spacing:0; }
@@ -94,13 +97,19 @@
 .nm-legal-mobile-toc { min-width:min(20rem,calc(100vw - 2rem)); }
 @media(min-width:761px) and (max-width:1050px) {
     .nm-legal-document__layout { grid-template-columns:minmax(130px,180px) minmax(0,1fr) minmax(120px,155px); gap:1rem; }
+    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]) { grid-template-columns:36px minmax(0,1fr) minmax(120px,155px); }
+    .nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(130px,180px) minmax(0,1fr) 36px; }
+    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:36px minmax(0,1fr) 36px; }
 }
 @media(max-width:760px) {
     .nm-legal-document { padding-bottom:64px; }
     .nm-legal-document .nm-hero { padding-block:6.5rem 2rem; }
     .studio-page-subheader:has(.nm-legal-mobile-toolbar) { display:flex; position:sticky; z-index:30; top:0; min-height:52px; margin-top:0; padding-inline:18px; background:var(--surface-panel,#fff); }
     .nm-legal-document__layout { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
-    .nm-legal-document__main-column { grid-column:1; grid-row:auto; display:block; }
+    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]),.nm-legal-document__layout:has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(0,1fr); }
+    .nm-legal-document__layout:has(.nm-legal-document__sidebar [data-menu-root-toggle][aria-expanded="false"]):has(.nm-legal-document__contents [data-legal-rail-toggle][aria-expanded="false"]) { grid-template-columns:minmax(0,1fr); }
+    .nm-legal-document__hero { grid-column:1; grid-row:1; }
+    .nm-legal-document__article { grid-column:1; grid-row:2; }
     .nm-legal-document__sidebar,.nm-legal-document__contents { display:none; }
 }
 </style>
@@ -131,21 +140,18 @@
     </x-slot>
 
     <main id="nm-legal-document-top" class="nm-page nm-legal-document">
-      <div class="nm-legal-document__layout__root">
-          <div class="nm-legal-document__layout">
+        <div class="nm-legal-document__layout">
+              <x-studio::hero class="nm-legal-document__hero">
+                  <x-slot name="eyebrow"><x-text tag="eyebrow">{{ $document['eyebrow'] }}</x-text></x-slot>
+                  <x-slot name="header"><x-text tag="h1-display">{{ $document['label'] }}</x-text></x-slot>
+                  <x-slot name="description"><x-text tag="p-muted">{{ $document['summary'] }}</x-text></x-slot>
+              </x-studio::hero>
+              <article class="nm-legal-document__article">
+                  @markdown($documentContent, true)
+              </article>
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
                   <x-hierarchical-menu title="Menu" :items="$legalSidebarItems" :active="$activeSidebarHref" :search-documents="$searchDocuments" :collapsible="true" :collapsible-children="true" />
               </nav>
-              <div class="nm-legal-document__main-column">
-                  <x-studio::hero>
-                      <x-slot name="eyebrow"><x-text tag="eyebrow">{{ $document['eyebrow'] }}</x-text></x-slot>
-                      <x-slot name="header"><x-text tag="h1-display">{{ $document['label'] }}</x-text></x-slot>
-                      <x-slot name="description"><x-text tag="p-muted">{{ $document['summary'] }}</x-text></x-slot>
-                  </x-studio::hero>
-                  <article class="nm-legal-document__article">
-                      @markdown($documentContent, true)
-                  </article>
-              </div>
               @php $contentsSections = $documentSections; @endphp
               <aside class="nm-legal-document__contents">
                   <button class="nm-legal-document__rail-heading" type="button" data-legal-rail-toggle aria-expanded="true" aria-controls="nm-legal-toc">On this page</button>
@@ -156,8 +162,8 @@
                       @endforeach
                   </nav>
               </aside>
-          </div>
-          <script>
+        </div>
+        <script>
           document.querySelectorAll('[data-legal-rail-toggle]').forEach((button) => {
               button.addEventListener('click', () => {
                   const expanded = button.getAttribute('aria-expanded') === 'true';
@@ -166,7 +172,6 @@
                   if (content) content.hidden = expanded;
               });
           });
-          </script>
-        </div>
+        </script>
     </main>
 </x-studio::page>
