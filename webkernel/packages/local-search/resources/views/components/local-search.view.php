@@ -32,8 +32,9 @@
     --vp-local-search-highlight-bg: var(--text-accent,#3451b2);
     --vp-local-search-highlight-text: #fff;
 }
-.wk-local-search-modal > .fi-modal-close-overlay { background:rgb(0 0 0 / .6); }
-.wk-local-search-modal > .fi-modal-window-ctn { overflow-y:auto; }
+.wk-local-search-modal.fi-modal-open { position:fixed; inset:0; z-index:60; }
+.wk-local-search-modal > .fi-modal-close-overlay { z-index:60; background:rgb(0 0 0 / .6); }
+.wk-local-search-modal > .fi-modal-window-ctn { z-index:60; overflow-y:auto; }
 .wk-local-search-modal > .fi-modal-window-ctn > .fi-modal-window { width:100%; max-width:900px; margin:auto; padding:0; overflow:visible; border:0; background:transparent; box-shadow:none; outline:none; }
 .wk-local-search-modal .fi-modal-content { display:block; gap:0; padding:0; }
 .wk-local-search { position:relative; z-index:100; display:flex; justify-content:center; width:100%; pointer-events:none; color:var(--vp-c-text-1); font:400 14px/1.5 var(--nm-body,inherit); }
@@ -93,6 +94,14 @@
     @if ($searchHotkeyEnabled)<kbd>⌘ K</kbd>@endif
 </x-webkernel-platform::button>
 
+{{--
+    Keep this Webkernel modal in its rendered DOM location.
+    `teleport="body"` made the modal disappear in this app's
+    deferred Alpine startup, so open-modal and the keyboard shortcut
+    stopped working. Re-test both triggers before changing this.
+    The open modal root owns the top stacking level so its overlay
+    covers fixed site chrome such as the navigation header.
+--}}
 <x-webkernel-platform::modal :id="$searchModalId" width="5xl" class="wk-local-search-modal" :aria-label="$label" :autofocus="false">
     <section class="wk-local-search" data-local-search="{{ $searchModalId }}" data-hotkey="{{ $searchHotkeyEnabled ? 'true' : 'false' }}" aria-label="{{ $label }}">
         <div class="backdrop" data-search-backdrop></div>
