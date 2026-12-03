@@ -34,7 +34,7 @@ use App\Studio\Integration\Crm\Crm;
     $nav_items['footer'][] = ['key' => 'client-space', 'href' => Crm::clientLoginUrl(), 'label' => 'Client space', 'external' => true];
     $nav_items['footer'][] = ['key' => 'client-registration', 'href' => Crm::clientRegistrationUrl(), 'label' => 'Create account', 'external' => true];
     $nav_items['footer'][] = ['key' => 'staff-login', 'href' => Crm::staffLoginUrl(), 'label' => 'Staff login', 'external' => true];
-    $nav_items['footer'][] = ['key' => 'privacy-settings', 'href' => $nav_base.'/cookie-settings', 'label' => 'Cookie and accessibility settings', 'class' => 'nm-footer-privacy', 'data_open_privacy_settings' => true];
+    $nav_items['footer'][] = ['key' => 'privacy-settings', 'href' => $nav_base.'/settings', 'label' => 'Cookie and accessibility settings', 'class' => 'nm-footer-privacy', 'data_open_privacy_settings' => true];
     $nav_items['footer'][] = ['key' => 'phone', 'href' => $studio_config['contact']['phone']['href'], 'label' => $studio_config['contact']['phone']['display'], 'class' => 'nm-footer-email'];
     $nav_items['footer'][] = ['key' => 'privacy', 'href' => $nav_base.'/privacy', 'label' => 'Privacy policy', 'class' => 'nm-footer-privacy'];
     $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/pricing-policy', 'label' => 'Pricing and engagement', 'class' => 'nm-footer-privacy'];

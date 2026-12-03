@@ -1,7 +1,7 @@
 @props(['surface' => 'page'])
 
 @php
-    $settingsPageUrl = simple_site('studio', 'cookie-settings');
+    $settingsPageUrl = simple_site('studio', 'settings');
     $privacyPageUrl = simple_site('studio', 'privacy');
 @endphp
 

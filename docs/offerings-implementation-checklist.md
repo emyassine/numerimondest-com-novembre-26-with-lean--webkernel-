@@ -25,7 +25,7 @@ Updated 2026-11-24. “Verified” means exercised by the named test or actual l
 - `./platform route:list`: offerings, quote, service and inquiry routes resolve; no website `/admin/*` routes remain. Perfex module controller routes are supplied by the Perfex module loader.
 - PHP lint across Studio, migration scripts, offering tests, client package and reference storefront: no syntax errors.
 - All nine inline scripts in the rendered services page pass `node --check`.
-- The Services render test verifies the page shell; privacy and accessibility settings use a shared content partial in both the site-wide modal and `/cookie-settings` page.
+- The Services render test verifies the page shell; privacy and accessibility settings use a shared content partial in both the site-wide modal and `/settings` page.
 - Independent completion audit found actionable gaps in selector behavior, event counters, practice grouping, gateway duplicate data, and related partner detail. Corrections were retested; deployment and production integrations remain external acceptance items.
 
 ## Deployment steps
