@@ -5,7 +5,6 @@
     icon="heroicon-o-sparkles"
     width="md"
     close-button
-    teleport="body"
 >
     <nav class="nm-welcome-dialog__links" aria-label="Explore Numerimondes">
         <a href="{{ simple_site('studio', 'services') }}" data-welcome-complete>Explore services</a>
@@ -37,23 +36,39 @@
     const remember = (state) => {
         document.cookie = `${cookieName}=${state}; Max-Age=15552000; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
     };
-    const dispatch = (name) => document.dispatchEvent(new CustomEvent(name, { bubbles:true, detail:{ id:modalId } }));
-
-    document.querySelectorAll('[data-open-welcome]').forEach((link) => link.addEventListener('click', (event) => {
-        event.preventDefault();
-        dispatch('open-modal');
-    }));
+    const root = () => document.getElementById(modalId);
+    const openModal = () => {
+        const modal = root();
+        modal?.removeAttribute('x-cloak');
+        const component = modal && (window.Alpine?.$data?.(modal) || modal._x_dataStack?.[0]);
+        if (component && typeof component.open === 'function') {
+            component.isOpen = true;
+            component.open();
+            return;
+        }
+        window.dispatchEvent(new CustomEvent('open-modal', { detail:{ id:modalId } }));
+    };
     document.querySelectorAll('[data-welcome-complete]').forEach((link) => link.addEventListener('click', () => remember('completed')));
     window.addEventListener('modal-closed', (event) => {
         if (event.detail?.id === modalId) remember('dismissed');
     });
-
-    const requestedByHash = location.hash === `#${modalId}`;
-    if (requestedByHash || !['dismissed', 'completed'].includes(cookieValue())) {
-        document.addEventListener('alpine:initialized', () => {
-            dispatch('open-modal');
-            if (requestedByHash) history.replaceState(null, '', location.pathname + location.search);
-        }, { once:true });
-    }
+    document.querySelectorAll('[data-open-welcome]').forEach((link) => link.addEventListener('click', (event) => {
+        event.preventDefault();
+        openModal();
+    }));
+    document.addEventListener('alpine:initialized', () => {
+        const state = cookieValue();
+        if (location.hash === `#${modalId}` || !['dismissed', 'completed'].includes(state)) {
+            openModal();
+            if (location.search.includes('welcome-debug')) {
+                const modal = root();
+                const component = window.Alpine?.$data?.(modal) || modal?._x_dataStack?.[0];
+                const output = document.createElement('pre');
+                output.style.cssText = 'position:fixed;z-index:999999;inset:auto 1rem 1rem;padding:1rem;background:white;color:black;font:14px monospace';
+                output.textContent = JSON.stringify({ state:component?.isOpen, cloak:modal?.hasAttribute('x-cloak'), display:modal ? getComputedStyle(modal).display : null }, null, 2);
+                document.body.append(output);
+            }
+        }
+    }, { once:true });
 })();
 </script>

@@ -151,16 +151,16 @@ use Webkernel\Platform\Support\View\ComponentAttributeBag as PlatformComponentAt
     id="{{ $id }}"
     role="{{ $alert ? 'alertdialog' : 'dialog' }}"
     tabindex="-1"
-    x-data="platformModal({
+    x-data='platformModal({
                 id: @js($id),
                 isScrollLocked: @js(! $isClickThrough),
                 shouldRestoreFocus: @js($restoresFocus && (! $isClickThrough)),
-            })"
+            })'
     @if ($id)
         data-fi-modal-id="{{ $id }}"
-        x-on:{{ $closeEventName }}.window="if (($event.detail.id === @js($id)) && isOpen) close()"
-        x-on:{{ $closeQuietlyEventName }}.window="if (($event.detail.id === @js($id)) && isOpen) closeQuietly()"
-        x-on:{{ $openEventName }}.window="if (($event.detail.id === @js($id)) && (! isOpen)) open()"
+        x-on:{{ $closeEventName }}.window='if (($event.detail.id === @js($id)) && isOpen) close()'
+        x-on:{{ $closeQuietlyEventName }}.window='if (($event.detail.id === @js($id)) && isOpen) closeQuietly()'
+        x-on:{{ $openEventName }}.window='if (($event.detail.id === @js($id)) && (! isOpen)) open()'
     @else
         x-on:{{ $closeEventName }}.stop="if (isOpen) close()"
         x-on:{{ $closeQuietlyEventName }}.stop="if (isOpen) closeQuietly()"
