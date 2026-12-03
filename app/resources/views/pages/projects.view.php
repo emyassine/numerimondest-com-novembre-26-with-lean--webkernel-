@@ -6,7 +6,6 @@
 <x-studio::page
     title="Projects — Numerimondes"
     description="Explore projects and initiatives developed by Numerimondes."
-    :page-width="null"
 >
     <style>
         .nm-projects--grid {
@@ -114,6 +113,7 @@
     </style>
     <main class="nm-page nm-projects-page">
         <x-hero class="nm-projects-hero">
+            <x-slot name="eyebrow"><x-text tag="eyebrow">Numerimondes · Projects</x-text></x-slot>
             <x-slot name="header"><x-text tag="h1">Ideas in development</x-text></x-slot>
             <x-slot name="description"><x-text tag="lead">Explore initiatives at different stages of development. Each page identifies its current status and distinguishes concepts from available services.</x-text></x-slot>
             <x-slot name="actions">

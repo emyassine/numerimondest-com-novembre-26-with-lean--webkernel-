@@ -125,8 +125,8 @@
             text-transform: none;
         }
         @media (max-width: 700px) {
-            .studio-page-frame { --studio-page-gutter:20px; width:100%; }
-            .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-mobile) + 40px); }
+            .studio-page-frame { --studio-page-gutter:40px; width:100%; }
+            .studio-page-frame--custom-width { max-width:calc(var(--studio-page-width-mobile) + 80px); }
             .nm-page-heading { min-height: 55vh; }
         }
         @media (min-width:701px) and (max-width:900px) {

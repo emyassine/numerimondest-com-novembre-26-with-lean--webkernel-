@@ -157,6 +157,20 @@
           @font-face { font-family: Estedad; src: url('{{ $fontAssets['estedad']['href'] }}') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
           @font-face { font-family: 'Timeless Sans'; src: url('{{ $fontAssets['timeless_sans']['href'] }}') format('woff2'); font-style: normal; font-weight: 300 800; font-display: swap; }
       </style>
+      <style>
+          body::before,
+          body::after {
+              position: fixed;
+              z-index: 20;
+              inset-block: 0;
+              width: 1px;
+              background: var(--nm-page-rail, rgba(100, 116, 139, .22));
+              content: "";
+              pointer-events: none;
+          }
+          body::before { left: max(20px, calc((100% - 1408px) / 2)); }
+          body::after { right: max(20px, calc((100% - 1408px) / 2)); }
+      </style>
   </head>
   <body>
   <a class="nm-skip" href="#main">Skip to content</a>

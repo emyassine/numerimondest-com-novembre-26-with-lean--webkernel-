@@ -34,7 +34,7 @@ use App\Studio\Integration\Crm\Crm;
     $nav_items['footer'][] = ['key' => 'client-space', 'href' => Crm::clientLoginUrl(), 'label' => 'Client space', 'external' => true];
     $nav_items['footer'][] = ['key' => 'client-registration', 'href' => Crm::clientRegistrationUrl(), 'label' => 'Create account', 'external' => true];
     $nav_items['footer'][] = ['key' => 'staff-login', 'href' => Crm::staffLoginUrl(), 'label' => 'Staff login', 'external' => true];
-    $nav_items['footer'][] = ['key' => 'privacy-settings', 'href' => $nav_base.'/settings', 'label' => 'Cookie and accessibility settings', 'class' => 'nm-footer-privacy', 'data_open_privacy_settings' => true];
+    $nav_items['footer'][] = ['key' => 'privacy-settings', 'href' => $nav_base.'/settings', 'label' => 'Settings', 'class' => 'nm-footer-privacy', 'data_open_privacy_settings' => true];
     $nav_items['footer'][] = ['key' => 'phone', 'href' => $studio_config['contact']['phone']['href'], 'label' => $studio_config['contact']['phone']['display'], 'class' => 'nm-footer-email'];
     $nav_items['footer'][] = ['key' => 'privacy', 'href' => $nav_base.'/privacy', 'label' => 'Privacy policy', 'class' => 'nm-footer-privacy'];
     $nav_items['footer'][] = ['key' => 'pricing-policy', 'href' => $nav_base.'/pricing-policy', 'label' => 'Pricing and engagement', 'class' => 'nm-footer-privacy'];
@@ -48,7 +48,7 @@ use App\Studio\Integration\Crm\Crm;
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  padding: 8px 50px;
+  padding: 8px max(50px, calc((100% - 1308px) / 2));
   display: grid;
   grid-template-columns: 1fr 180px 1fr;
   justify-content: space-between;
@@ -157,7 +157,7 @@ use App\Studio\Integration\Crm\Crm;
   .nm-header[data-scroll-state="up"],
   .nm-header[data-logo-tone="light"],
   .nm-header[data-scroll-state][data-logo-tone] {
-    padding: 8px 20px;
+    padding: 8px 40px;
     grid-template-columns: 1fr 200px 1fr;
     color: var(--nm-ink);
     background: var(--header-background);
@@ -225,23 +225,23 @@ body {
 #main { flex: 1 0 auto; }
 
 .nm-footer {
-  padding: 25px 50px;
+  padding: 32px 50px;
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
   justify-items: center;
-  gap: 30px;
+  gap: 20px;
 }
 
-.nm-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; align-items: center; }
+.nm-footer-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; row-gap: 10px; align-items: center; }
 
 .nm-footer-links a,
 .nm-footer-email,
 .nm-footer-privacy,
 .nm-footer-copy {
-  color: var(--nm-ink);
-  font: 400 10px/1.2 var(--nm-body);
-  letter-spacing: .12em;
+  color: var(--text-secondary, #475569);
+  font: 400 .8125rem/1.5 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
+  letter-spacing: .07em;
   text-decoration: none;
   text-transform: uppercase;
 }
@@ -250,12 +250,18 @@ body {
 .nm-footer-email:hover,
 .nm-footer-privacy:hover { opacity: .56; }
 
-.nm-footer-copy { text-align: center; }
+.nm-footer-copy {
+  color: var(--text-secondary, #64748b);
+  font: 400 .6875rem/1.6 var(--nm-text-font, "Timeless Sans", ui-sans-serif, system-ui, sans-serif);
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+}
 .nm-footer-email, .nm-footer-privacy { justify-self: center; text-align: center; }
 
 @media (max-width: 700px) {
-  .nm-footer { padding: 25px 20px; gap: 20px; }
-  .nm-footer-links { gap: 15px; }
+  .nm-footer { padding: 28px 40px; gap: 16px; }
+  .nm-footer-links { column-gap: 16px; row-gap: 9px; }
 }
 </style>
 

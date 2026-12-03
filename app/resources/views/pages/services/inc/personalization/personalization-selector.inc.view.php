@@ -2,7 +2,7 @@
 @props([
     'industries' => [],
     'business_needs' => [],
-    'heading' => 'We champion the bold to achieve the extraordinary.',
+    'heading' => '',
     'intro' => 'Start with the description that fits your business, then choose your industry or business need. Optional details refine the mandate recommendations.',
     'action' => null,
     'recommendationsAction' => null,
