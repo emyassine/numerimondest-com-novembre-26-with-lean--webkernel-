@@ -70,9 +70,9 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
 
     <main class="nm-page nm-shortlist-page">
         <header class="nm-shortlist-heading">
-            <p class="nm-shortlist-kicker">Numerimondes · Private shortlist</p>
+            <x-text tag="p" class="nm-shortlist-kicker">Numerimondes · Private shortlist</x-text>
             <h1>Your shortlist</h1>
-            <p>Add or remove offers here or from a service page. Your shortlist stays in sync with the private discussion form, so the offers you choose travel with your request.</p>
+            <x-text tag="p">Add or remove offers here or from a service page. Your shortlist stays in sync with the private discussion form, so the offers you choose travel with your request.</x-text>
         </header>
 
         <div class="nm-inquiry-offer-grid" id="nm-shortlist-services" data-shortlist-grid aria-label="Your saved service offers">
@@ -83,18 +83,18 @@ use Numerimondes\Offerings\Catalog\OfferingCatalog;
         @if ($shortlistedServices !== [])
             <x-webkernel-platform::section heading="Indicative total (one-time starting fees)" class="mt-6">
                 @if ($pricedOneTimeCount > 0)
-                    <p>{{ price($oneTimeTotal, $shortlistCurrency, $shortlistCurrency) }}</p>
+                    <x-text tag="p">{{ price($oneTimeTotal, $shortlistCurrency, $shortlistCurrency) }}</x-text>
                 @else
-                    <p>No fixed one-time starting fees are selected.</p>
+                    <x-text tag="p">No fixed one-time starting fees are selected.</x-text>
                 @endif
-                <p>Monthly, quarterly, and percentage-based fees are listed with their offers and excluded from this total.</p>
+                <x-text tag="p">Monthly, quarterly, and percentage-based fees are listed with their offers and excluded from this total.</x-text>
             </x-webkernel-platform::section>
         @endif
         <div data-shortlist-cta @if ($shortlistedServices === []) hidden @endif>
             @include('studio::pages.services.inc.inquiry.inquiry-request-form.inc', ['services' => $shortlistedServices, 'class' => 'nm-shortlist-action nm-shortlist-cta', 'label' => 'Request a private discussion', 'arrow' => true])
         </div>
         <div class="nm-shortlist-empty" data-shortlist-empty @if ($shortlistedServices !== []) hidden @endif>
-            <p>Your shortlist is empty. Save an offer that feels relevant, and we can consider it together.</p>
+            <x-text tag="p">Your shortlist is empty. Save an offer that feels relevant, and we can consider it together.</x-text>
             <a class="nm-shortlist-action" href="{{ simple_site('studio', 'services') }}">Explore services <x-webkernel::icon icon="arrow-up-right" set="lucide" width="14" height="14" aria-hidden="true" /></a>
         </div>
     </main>

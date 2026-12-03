@@ -14,5 +14,6 @@
 
         @include('studio::pages.services.inc.personalization.personalization-selector.inc', $pageData['selector'])
 
+        <div hidden data-nm-text-prototype><x-text tag="p"></x-text></div>
     </main>
 </x-studio::page>

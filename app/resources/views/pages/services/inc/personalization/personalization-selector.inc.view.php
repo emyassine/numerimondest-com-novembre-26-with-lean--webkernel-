@@ -74,7 +74,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
     <div class="nm-fit__main" data-nm-fit-main>
         <header class="nm-fit__section-intro">
             <h2 class="nm-fit__heading" id="{{ $id }}-heading">{{ $heading }}</h2>
-            <p class="nm-fit__intro">{{ $intro }}</p>
+            <x-text tag="p" class="nm-fit__intro">{{ $intro }}</x-text>
         </header>
     <div class="nm-fit-layout" data-nm-fit-layout>
         <div class="nm-fit__visuals">
@@ -188,7 +188,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 						                    @endif
 
 						                    @if ($step['required'])
-						                        <p class="nm-fit__error" role="alert" data-nm-error hidden>{{ $step['error'] }}</p>
+						                        <x-text tag="p" class="nm-fit__error" role="alert" data-nm-error hidden>{{ $step['error'] }}</x-text>
 						                    @endif
 						                </fieldset>
 						            @endforeach
@@ -201,7 +201,7 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
                 <button class="nm-fit__submit" type="submit" data-nm-submit>Show tailored offers</button>
                 <button class="nm-fit__inline-action nm-fit__inline-action--muted" type="button" data-nm-reset hidden>Reset</button>
             </div>
-            <p class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Choose an industry, a business need, or a business profile.</p>
+            <x-text tag="p" class="nm-fit__error" role="alert" data-nm-min-error @unless ($showMinError) hidden @endunless>Choose an industry, a business need, or a business profile.</x-text>
         </form>
 
     </div>
@@ -226,24 +226,24 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
 <div class="nm-fit__result" role="status" aria-live="polite" tabindex="-1" data-nm-result hidden>
         <div class="nm-fit__summary" data-nm-summary>
             <h2 class="nm-fit__summary-title">Here are the details shaping your recommendations</h2>
-            <p class="nm-fit__summary-profile">
+            <x-text tag="p" class="nm-fit__summary-profile">
                 @foreach ($summaryGroups['profile'] as $field)
                     {{ $field['before'] }}
                     @include('studio::styled-select.styled-select', ['id' => $id . '-summary-' . $field['name'], 'ariaLabel' => $field['label'], 'summaryAnswer' => $field['name'], 'className' => 'nm-fit__summary-select', 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? '', 'placeholder' => $field['placeholder']]){{ $field['after'] }}
                 @endforeach
-            </p>
-            <p class="nm-fit__summary-details">
+            </x-text>
+            <x-text tag="p" class="nm-fit__summary-details">
                 @foreach ($summaryGroups['details'] as $field)
                     {{ $field['before'] }}
                     @include('studio::styled-select.styled-select', ['id' => $id . '-summary-' . $field['name'], 'ariaLabel' => $field['label'], 'summaryAnswer' => $field['name'], 'className' => 'nm-fit__summary-select', 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? '', 'placeholder' => $field['placeholder']]){{ $field['after'] }}
                 @endforeach
-            </p>
-            <p class="nm-fit__summary-details">
+            </x-text>
+            <x-text tag="p" class="nm-fit__summary-details">
                 @foreach ($summaryGroups['discovery'] as $field)
                     {{ $field['before'] }}
                     @include('studio::styled-select.styled-select', ['id' => $id . '-summary-' . $field['name'], 'ariaLabel' => $field['label'], 'summaryAnswer' => $field['name'], 'className' => 'nm-fit__summary-select', 'options' => $field['options'], 'optionStyles' => $field['optionStyles'], 'selected' => $initialAnswers[$field['name']] ?? '', 'placeholder' => $field['placeholder']]){{ $field['after'] }}
                 @endforeach
-            </p>
+            </x-text>
         </div>
         {{-- PART [5] : RECOMMENDED OFFERS --}}
 @include('studio::pages.services.inc.personalization.personalization-recommendations.inc', [

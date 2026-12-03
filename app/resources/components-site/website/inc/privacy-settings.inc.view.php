@@ -34,9 +34,9 @@
 <section class="nm-privacy-settings" data-nm-privacy-settings data-surface="{{ $surface }}" aria-label="Privacy and accessibility settings">
     @if ($surface === 'page')
         <header class="nm-privacy-settings__intro">
-            <p class="nm-privacy-settings__eyebrow">Your browser, your choices</p>
-            <h1 class="h1-silky silky-m">Cookie and accessibility settings</h1>
-            <p class="nm-privacy-settings__intro-copy">Review storage this page can access and adjust how the site appears on this device.</p>
+            <x-text tag="p" class="nm-privacy-settings__eyebrow">Your browser, your choices</x-text>
+            <x-text tag="h1-silk">Cookie and accessibility settings</x-text>
+            <x-text tag="p" class="nm-privacy-settings__intro-copy">Review storage this page can access and adjust how the site appears on this device.</x-text>
         </header>
     @endif
     @php
@@ -113,9 +113,9 @@
         </x-webkernel-platform::section>
     @endforeach
     <x-webkernel-platform::section :compact="false" heading="Cookies and browser storage" description="This inventory is limited to the current site in this browser." icon="heroicon-o-circle-stack">
-        <p class="nm-privacy-settings__notice" data-storage-note>Storage stays in your browser unless you submit a form or choose to send information to another service. Removing an item may reset a preference or feature. Page scripts cannot read HttpOnly cookies, storage belonging to other websites, or data blocked by your browser.</p>
+        <x-text tag="p" class="nm-privacy-settings__notice" data-storage-note>Storage stays in your browser unless you submit a form or choose to send information to another service. Removing an item may reset a preference or feature. Page scripts cannot read HttpOnly cookies, storage belonging to other websites, or data blocked by your browser.</x-text>
         <div class="nm-privacy-settings__inventory" data-storage-inventory aria-live="polite">
-            <p class="nm-privacy-settings__status" data-storage-status>Checking storage available to this page…</p>
+            <x-text tag="p" class="nm-privacy-settings__status" data-storage-status>Checking storage available to this page…</x-text>
             <div class="nm-privacy-settings__storage-list" data-storage-list hidden></div>
         </div>
         <x-studio::card-item :href="$privacyPageUrl" icon="shield-check" title="Read the privacy policy" description="Learn what the site stores and what happens when you contact us." icon-color="gray" />

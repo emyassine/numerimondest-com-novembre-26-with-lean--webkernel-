@@ -92,7 +92,7 @@
             </button>
             <div class="nm-contact__heading">
                 <h1 class="nm-contact__title" tabindex="-1" data-contact-title>Get in touch</h1>
-                <p class="nm-contact__description" data-contact-description>Choose how you would like to reach us.</p>
+                <x-text tag="p" class="nm-contact__description" data-contact-description>Choose how you would like to reach us.</x-text>
             </div>
         </header>
 
@@ -107,16 +107,16 @@
                     <input type="search" data-contact-search placeholder="Search people or countries" aria-label="Search contacts">
                 </div>
                 <div class="nm-contact__list" data-contact-directory-list></div>
-                <p class="nm-contact__empty" data-contact-empty hidden>No matching contacts. Try another search.</p>
+                <x-text tag="p" class="nm-contact__empty" data-contact-empty hidden>No matching contacts. Try another search.</x-text>
             </div>
 
             <div data-contact-view="recipient" hidden>
                 <div class="nm-contact__identity">
                     <span class="nm-contact__avatar" data-contact-recipient-icon aria-hidden="true"></span>
                     <div class="nm-contact__identity-copy">
-                        <p class="nm-contact__identity-name" data-contact-recipient-name></p>
-                        <p class="nm-contact__identity-description" data-contact-recipient-description></p>
-                        <p class="nm-contact__identity-country" data-contact-recipient-country hidden></p>
+                        <x-text tag="p" class="nm-contact__identity-name" data-contact-recipient-name></x-text>
+                        <x-text tag="p" class="nm-contact__identity-description" data-contact-recipient-description></x-text>
+                        <x-text tag="p" class="nm-contact__identity-country" data-contact-recipient-country hidden></x-text>
                     </div>
                 </div>
                 <div class="nm-contact__list" data-contact-recipient-list></div>
@@ -126,8 +126,8 @@
                         <textarea id="{{ $contactId }}-draft" data-contact-draft rows="3" maxlength="1000" class="fi-input block w-full" placeholder="Hello, I would like to get in touch."></textarea>
                     </x-webkernel-platform::input.wrapper>
                     <a class="nm-contact__primary nm-contact__primary--whatsapp" data-contact-whatsapp-link target="_blank" rel="noopener noreferrer">Continue on WhatsApp <span data-contact-external-icon></span></a>
-                    <p class="nm-contact__hint">Opens WhatsApp. You can review your message before sending it.</p>
-                    <p class="nm-contact__local-storage-note">This draft is saved only in this browser, not on our servers. Continuing shares it with WhatsApp. <a href="{{ simple_site('studio', 'privacy') }}">How browser storage works</a></p>
+                    <x-text tag="p" class="nm-contact__hint">Opens WhatsApp. You can review your message before sending it.</x-text>
+                    <x-text tag="p" class="nm-contact__local-storage-note">This draft is saved only in this browser, not on our servers. Continuing shares it with WhatsApp. <a href="{{ simple_site('studio', 'privacy') }}">How browser storage works</a></x-text>
                 </div>
             </div>
 
@@ -142,10 +142,10 @@
 
             <div data-contact-view="message" @if ($contactSuccess) hidden @endif>
                 @if ($contactErrorMessage !== '')
-                    <p class="nm-contact__alert" role="alert">{{ $contactErrorMessage }}</p>
+                    <x-text tag="p" class="nm-contact__alert" role="alert">{{ $contactErrorMessage }}</x-text>
                 @endif
-                <noscript><h1>Contact Numerimondes</h1><p>Send a message to our team.</p></noscript>
-                <p class="nm-contact__local-storage-note">With JavaScript enabled, unsent form details and WhatsApp drafts are saved only in this browser, not on Numerimondes servers. Form details reach us only when you submit; continuing on WhatsApp shares the prepared message with WhatsApp. A successful form submission clears saved drafts. <a href="{{ simple_site('studio', 'privacy') }}">How browser storage works</a></p>
+                <noscript><h1>Contact Numerimondes</h1><x-text tag="p">Send a message to our team.</x-text></noscript>
+                <x-text tag="p" class="nm-contact__local-storage-note">With JavaScript enabled, unsent form details and WhatsApp drafts are saved only in this browser, not on Numerimondes servers. Form details reach us only when you submit; continuing on WhatsApp shares the prepared message with WhatsApp. A successful form submission clears saved drafts. <a href="{{ simple_site('studio', 'privacy') }}">How browser storage works</a></x-text>
                 <form action="{{ simple_site('studio', 'service-inquiry') }}" method="post" class="nm-contact__form" data-contact-form>
                     @csrf
                     <input type="hidden" name="return_to" value="contact">
@@ -172,16 +172,16 @@
                         <span>I agree that Numerimondes may use these details to respond. See the <a href="{{ simple_site('studio', 'privacy') }}">privacy notice</a>.</span>
                     </label>
                     <button type="submit" class="nm-contact__primary" data-contact-submit>Send message <span data-contact-submit-icon aria-hidden="true"></span></button>
-                    <p class="nm-contact__hint" role="status" data-contact-form-status hidden></p>
+                    <x-text tag="p" class="nm-contact__hint" role="status" data-contact-form-status hidden></x-text>
                 </form>
-                <noscript><p><a href="{{ Crm::clientLoginUrl() }}">Sign in</a> · <a href="{{ Crm::clientRegistrationUrl() }}">Create a client account</a>@if (isset($companyChannels['whatsapp'])) · <a href="{{ $companyChannels['whatsapp'] }}">WhatsApp</a>@endif</p></noscript>
+                <noscript><x-text tag="p"><a href="{{ Crm::clientLoginUrl() }}">Sign in</a> · <a href="{{ Crm::clientRegistrationUrl() }}">Create a client account</a>@if (isset($companyChannels['whatsapp'])) · <a href="{{ $companyChannels['whatsapp'] }}">WhatsApp</a>@endif</x-text></noscript>
             </div>
 
             <div data-contact-view="success" @if (!$contactSuccess) hidden @endif>
                 <div class="nm-contact__success" role="status">
                     <span class="nm-contact__success-icon" data-contact-success-icon aria-hidden="true"></span>
                     <h2>Message received</h2>
-                    <p>Thank you for getting in touch with Numerimondes.</p>
+                    <x-text tag="p">Thank you for getting in touch with Numerimondes.</x-text>
                     <button type="button" class="nm-contact__primary" data-contact-open="root">Back to contact options</button>
                 </div>
             </div>

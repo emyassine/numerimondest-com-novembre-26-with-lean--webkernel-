@@ -224,7 +224,7 @@ $var = (bool) true;
                         <div class="nm-te__text">
                             <x-webkernel-platform::badge color="gray" size="sm">{{ $badgeText }}</x-webkernel-platform::badge>
                             <h3 class="nm-te__title">{{ $engine['title'] }}</h3>
-                            <div class="nm-te__body"><p>{{ $engine['description'] }}</p></div>
+                            <div class="nm-te__body"><x-text tag="p">{{ $engine['description'] }}</x-text></div>
                         </div>
                     </div>
                 </x-webkernel-platform::section>

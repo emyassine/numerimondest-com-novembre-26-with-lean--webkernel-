@@ -182,16 +182,16 @@ use App\Studio\Presentation\ImagenPreloads;
                         height="{{ $logoDimensions[1] }}"
                     >
                 @else
-                    <p class="nm-project-detail-wordmark">{{ $project['name'] }}</p>
+                    <x-text tag="p" class="nm-project-detail-wordmark">{{ $project['name'] }}</x-text>
                 @endif
-                <p class="nm-project-detail-meta">
+                <x-text tag="p" class="nm-project-detail-meta">
                     {{ $project['category'] }} <span aria-hidden="true">·</span> {{ $project['status'] }}
-                </p>
+                </x-text>
             </div>
 
             <div class="nm-project-detail-summary">
                 <h1>{{ $project['headline'] }}</h1>
-                <p>{{ $project['introduction'] }}</p>
+                <x-text tag="p">{{ $project['introduction'] }}</x-text>
             </div>
         </header>
 
@@ -214,7 +214,7 @@ use App\Studio\Presentation\ImagenPreloads;
 
                     <div class="nm-project-detail-copy">
                         @foreach ($section['paragraphs'] ?? [] as $paragraph)
-                            <p>{{ $paragraph }}</p>
+                            <x-text tag="p">{{ $paragraph }}</x-text>
                         @endforeach
 
                         @if (! empty($section['items']))
@@ -226,7 +226,7 @@ use App\Studio\Presentation\ImagenPreloads;
                         @endif
 
                         @if (! empty($section['note']))
-                            <p class="nm-project-detail-note">{{ $section['note'] }}</p>
+                            <x-text tag="p" class="nm-project-detail-note">{{ $section['note'] }}</x-text>
                         @endif
                     </div>
                 </section>
@@ -263,7 +263,7 @@ use App\Studio\Presentation\ImagenPreloads;
                             <a class="nm-project-link" href="{{ simple_site('studio', (($relatedProject['kind'] ?? 'initiative') === 'service' ? 'services/' : 'projects/').$relatedProject['slug']) }}">
                                 <img class="nm-project-image" src="{{ simple_site('studio', $relatedProject['card_image']) }}" alt="{{ $relatedProject['card_image_alt'] ?? $relatedProject['name'] }}" loading="lazy">
                                 <div class="nm-project-info">
-                                    <div><h3 class="nm-project-name">{{ $relatedProject['name'] }}</h3><p class="nm-project-description">{{ $relatedProject['card_description'] }}</p></div>
+                                    <div><h3 class="nm-project-name">{{ $relatedProject['name'] }}</h3><x-text tag="p" class="nm-project-description">{{ $relatedProject['card_description'] }}</x-text></div>
                                     <div class="nm-project-tags" aria-label="Project status and category"><span>{{ $relatedProject['status'] }}</span><span>{{ $relatedProject['category'] }}</span></div>
                                 </div>
                             </a>

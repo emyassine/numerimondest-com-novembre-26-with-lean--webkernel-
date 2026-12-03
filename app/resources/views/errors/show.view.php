@@ -61,7 +61,7 @@ use Webkernel\Getters\GetAsset;
             <img class="nm-error-logo nm-error-logo--darkmode" src="{{ simple_site('studio', 'brand/numerimondes-logo-alone-darkmode.png') }}" alt="" aria-hidden="true" loading="lazy">
         </div>
         <h1 class="nm-error-title" id="nm-error-title">{{ $title }}</h1>
-        <p class="nm-error-description">{{ $description }}</p>
+        <x-text tag="p" class="nm-error-description">{{ $description }}</x-text>
     </main>
 </body>
 </html>

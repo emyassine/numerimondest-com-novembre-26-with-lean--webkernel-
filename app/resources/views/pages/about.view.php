@@ -102,7 +102,7 @@
         <section class="nm-about-intro bleed-page" data-srs-header-tone="light">
             <x-studio::imagen :images="[['src' => simple_site('studio', 'services/img/operations-team.jpg'), 'alt' => 'A specialist team working together around a table', 'width' => 1200, 'height' => 800]]" storage-key="about-hero" :decorative="true" :priority="true" class="nm-about-hero">
                 <h1>Business insight.<br>Technology. Specialist teams.</h1>
-                <p class="bigger">{{ $about['intro'] }}</p>
+                <x-text tag="p" class="bigger">{{ $about['intro'] }}</x-text>
             </x-studio::imagen>
         </section>
 
@@ -111,7 +111,7 @@
                 <h2>Built around the mission</h2>
             </div>
             <div>
-                <p class="bigger">{{ $about['about'] }}</p>
+                <x-text tag="p" class="bigger">{{ $about['about'] }}</x-text>
             </div>
         </section>
 
@@ -120,7 +120,7 @@
                 <h2>Clear aims. Project-specific outcomes.</h2>
             </div>
             <div>
-                <p class="bigger">Expected benefits are assessed for each engagement. Specific results depend on the project and its implementation; examples and visuals on this site are illustrative unless explicitly identified otherwise.</p>
+                <x-text tag="p" class="bigger">Expected benefits are assessed for each engagement. Specific results depend on the project and its implementation; examples and visuals on this site are illustrative unless explicitly identified otherwise.</x-text>
             </div>
         </section>
 
@@ -165,9 +165,9 @@
                             decoding="async"
                         >
                         <h3>{{ $person['name'] }}</h3>
-                         <p class="bigger secondary-text uppercase">{{ $person['role'] }}</p>
-                         <p class="bigger mt-4">{{ $person['bio'] }}</p>
-                        <p class="bigger secondary-text">{{ $about['profile']['positioning'] }}</p>
+                         <x-text tag="p" class="bigger secondary-text uppercase">{{ $person['role'] }}</x-text>
+                         <x-text tag="p" class="bigger mt-4">{{ $person['bio'] }}</x-text>
+                        <x-text tag="p" class="bigger secondary-text">{{ $about['profile']['positioning'] }}</x-text>
                     </article>
                 @endforeach
             </div>
@@ -194,7 +194,7 @@
                     </dl>
                 </x-webkernel-platform::section>
                 <x-webkernel-platform::section heading="Outside work" icon="heroicon-o-heart" :collapsed="true" :compact="true" class="nm-founder-section">
-                     <p class="bigger">{{ $about['profile']['interests'] }}</p>
+                     <x-text tag="p" class="bigger">{{ $about['profile']['interests'] }}</x-text>
                 </x-webkernel-platform::section>
             </div>
         </section>

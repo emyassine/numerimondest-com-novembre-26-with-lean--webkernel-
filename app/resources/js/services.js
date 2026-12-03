@@ -38,6 +38,17 @@
             let offeringData = [];
             try { offeringData = JSON.parse(document.getElementById('nm-services-offerings')?.textContent || '[]'); } catch {}
             const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' })[character]);
+            const paragraphPlaceholder = (value, className = '') => `<span data-nm-text-variant="p" data-text="${escapeHtml(value)}" data-class="${escapeHtml(className)}"></span>`;
+            const materializeText = (root) => {
+                const prototype = document.querySelector('[data-nm-text-prototype] p');
+                for (const placeholder of root.querySelectorAll('[data-nm-text-variant="p"]')) {
+                    const paragraph = prototype?.cloneNode(false);
+                    if (!paragraph) continue;
+                    if (placeholder.dataset.class) paragraph.className = placeholder.dataset.class;
+                    paragraph.textContent = placeholder.dataset.text || '';
+                    placeholder.replaceWith(paragraph);
+                }
+            };
             const shortlistForm = (service) => {
                 const name = escapeHtml(service.name || 'service');
                 const id = escapeHtml(service.id || '');
@@ -57,8 +68,8 @@
                 const imageAlt = escapeHtml(service.image_alt || service.name);
                 const dialogId = `offering-details-${id}`;
                 const extensions = Array.isArray(service.extensions) ? service.extensions : [];
-                const extensionMarkup = extensions.map((extension) => `<article class="nm-offering-extension"><strong>${escapeHtml(extension.name)}</strong>${extension.description ? `<p>${escapeHtml(extension.description)}</p>` : ''}${extension.price_display ? `<p>+ ${escapeHtml(extension.price_display)}</p>` : ''}${shortlistForm(extension)}</article>`).join('');
-                const dialog = `<dialog class="nm-offering-dialog" id="${dialogId}" aria-labelledby="${dialogId}-title"><div class="nm-offering-dialog__body nm-marketplace-card-modal-content"><button class="nm-offering-dialog__close" type="button" data-close-offering aria-label="Close details">×</button><h2 id="${dialogId}-title">${name}</h2><p>${description}</p><p class="nm-marketplace-card-modal-format">${format}</p>${service.price_display ? `<p class="nm-marketplace-card-modal-price">${escapeHtml(service.price_display)}</p>` : ''}${shortlistForm(service)}${extensions.length ? `<h3>Configurable · ${extensions.length} ${extensions.length === 1 ? 'extension' : 'extensions'} available</h3>${extensionMarkup}` : ''}<a class="nm-offering-dialog__link" href="${href}">View full offer</a></div></dialog>`;
+                const extensionMarkup = extensions.map((extension) => `<article class="nm-offering-extension"><strong>${escapeHtml(extension.name)}</strong>${extension.description ? paragraphPlaceholder(extension.description) : ''}${extension.price_display ? paragraphPlaceholder(`+ ${extension.price_display}`) : ''}${shortlistForm(extension)}</article>`).join('');
+                const dialog = `<dialog class="nm-offering-dialog" id="${dialogId}" aria-labelledby="${dialogId}-title"><div class="nm-offering-dialog__body nm-marketplace-card-modal-content"><button class="nm-offering-dialog__close" type="button" data-close-offering aria-label="Close details">×</button><h2 id="${dialogId}-title">${name}</h2>${paragraphPlaceholder(service.summary || service.description || '')}${paragraphPlaceholder(service.format, 'nm-marketplace-card-modal-format')}${service.price_display ? paragraphPlaceholder(service.price_display, 'nm-marketplace-card-modal-price') : ''}${shortlistForm(service)}${extensions.length ? `<h3>Configurable · ${extensions.length} ${extensions.length === 1 ? 'extension' : 'extensions'} available</h3>${extensionMarkup}` : ''}<a class="nm-offering-dialog__link" href="${href}">View full offer</a></div></dialog>`;
                 const card = document.createElement('section');
                 card.className = `nm-marketplace-card marketplace-service--${id} nm-marketplace-card-item-${index + 1}`;
                 card.dataset.offeringId = service.id;
@@ -68,7 +79,8 @@
                 card.dataset.search = [service.name, service.category, service.summary, service.description, service.format, service.price_display].filter(Boolean).join(' ').toLocaleLowerCase();
                 card.dataset.industries = (service.industries || []).join(',');
                 card.dataset.businessNeeds = (service.business_needs || []).join(',');
-                card.innerHTML = `<a class="nm-marketplace-card-link" href="${href}"><div class="nm-marketplace-card-image-wrap"><img class="nm-marketplace-card-image" src="${image}" alt="${imageAlt}" width="${Number(service.image_width) || 1200}" height="${Number(service.image_height) || 800}" loading="lazy"><span class="nm-marketplace-card-badge">${category}</span></div><div class="nm-marketplace-card-content"><h3 class="nm-marketplace-card-heading">${name}</h3><p class="nm-marketplace-card-scope">${description}</p>${extensions.length ? `<span class="nm-marketplace-card-badge">Configurable · ${extensions.length} ${extensions.length === 1 ? 'extension' : 'extensions'} available</span>` : ''}${service.price_display ? `<p class="nm-marketplace-card-price">${escapeHtml(service.price_display)}</p>` : ''}</div></a><div class="nm-marketplace-card-footer"><p class="nm-marketplace-card-status">${status} · ${format}</p><div class="nm-marketplace-card-actions"><a class="nm-marketplace-card-action" href="${href}">View offer</a><button class="nm-marketplace-card-action nm-marketplace-card-action--primary" type="button" data-open-offering="${dialogId}">Details</button></div></div>${dialog}`;
+                card.innerHTML = `<a class="nm-marketplace-card-link" href="${href}"><div class="nm-marketplace-card-image-wrap"><img class="nm-marketplace-card-image" src="${image}" alt="${imageAlt}" width="${Number(service.image_width) || 1200}" height="${Number(service.image_height) || 800}" loading="lazy"><span class="nm-marketplace-card-badge">${category}</span></div><div class="nm-marketplace-card-content"><h3 class="nm-marketplace-card-heading">${name}</h3>${paragraphPlaceholder(service.summary || service.description || '', 'nm-marketplace-card-scope')}${extensions.length ? `<span class="nm-marketplace-card-badge">Configurable · ${extensions.length} ${extensions.length === 1 ? 'extension' : 'extensions'} available</span>` : ''}${service.price_display ? paragraphPlaceholder(service.price_display, 'nm-marketplace-card-price') : ''}</div></a><div class="nm-marketplace-card-footer">${paragraphPlaceholder(`${service.status} · ${service.format}`, 'nm-marketplace-card-status')}<div class="nm-marketplace-card-actions"><a class="nm-marketplace-card-action" href="${href}">View offer</a><button class="nm-marketplace-card-action nm-marketplace-card-action--primary" type="button" data-open-offering="${dialogId}">Details</button></div></div>${dialog}`;
+                materializeText(card);
                 return card;
             };
             const populateCards = (ids) => {

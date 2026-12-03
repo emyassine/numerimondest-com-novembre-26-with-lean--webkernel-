@@ -43,11 +43,11 @@
 <x-webkernel-platform::card compact class="nm-inquiry-offer-card">
     <article>
         <a class="nm-inquiry-offer-card-link" href="{{ $service['href'] }}">
-            <p class="nm-inquiry-offer-card-category">{{ $service['category'] }}</p>
+            <x-text tag="p" class="nm-inquiry-offer-card-category">{{ $service['category'] }}</x-text>
             <h3>{{ __t($service['name'] ?? []) }}</h3>
-            <p class="nm-inquiry-offer-card-meta">
+            <x-text tag="p" class="nm-inquiry-offer-card-meta">
                 @if ($priceDisplay !== ''){{ $priceDisplay }} · @endif{{ $service['format'] }}
-            </p>
+            </x-text>
         </a>
         <x-studio::shortlist-button :service="$service" :compact="true" />
     </article>

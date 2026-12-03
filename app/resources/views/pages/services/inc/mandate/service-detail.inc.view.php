@@ -169,11 +169,11 @@ use App\Studio\Presentation\ImagenPreloads;
 
     <main class="nm-page nm-service-detail">
         <header class="nm-service-detail-intro">
-            <p class="nm-service-detail-category">{{ $service['category'] }} <span aria-hidden="true">·</span> {{ $service['status'] }}</p>
+            <x-text tag="p" class="nm-service-detail-category">{{ $service['category'] }} <span aria-hidden="true">·</span> {{ $service['status'] }}</x-text>
             <h1>{{ __t($service['name'] ?? '') }}</h1>
-            <p class="nm-service-detail-lead">{{ $service['introduction'] }}</p>
+            <x-text tag="p" class="nm-service-detail-lead">{{ $service['introduction'] }}</x-text>
             @if (! empty($service['price_display']))
-                <p class="nm-service-detail-price">{{ $service['price_display'] }} <span>· final scope confirmed in writing</span></p>
+                <x-text tag="p" class="nm-service-detail-price">{{ $service['price_display'] }} <span>· final scope confirmed in writing</span></x-text>
             @endif
             <div class="nm-service-detail-actions">
                 <x-studio::shortlist-button :service="$service" />
@@ -199,7 +199,7 @@ use App\Studio\Presentation\ImagenPreloads;
                     <h2>{{ $section['title'] }}</h2>
                     <div>
                         @foreach ($section['paragraphs'] ?? [] as $paragraph)
-                            <p>{{ $paragraph }}</p>
+                            <x-text tag="p">{{ $paragraph }}</x-text>
                         @endforeach
                         @if (! empty($section['items']))
                             <ul>
@@ -220,9 +220,9 @@ use App\Studio\Presentation\ImagenPreloads;
                         <x-webkernel-platform::card compact>
                             <h3>{{ __t($extension['name'] ?? []) }}</h3>
                             @if (! empty($extension['description']))
-                                <p>{{ $extension['description'] }}</p>
+                                <x-text tag="p">{{ $extension['description'] }}</x-text>
                             @endif
-                            <p>+ {{ $extension['price_display'] }}</p>
+                            <x-text tag="p">+ {{ $extension['price_display'] }}</x-text>
                             <x-studio::shortlist-button :service="$extension" :compact="true" />
                         </x-webkernel-platform::card>
                     @endforeach
@@ -243,7 +243,7 @@ use App\Studio\Presentation\ImagenPreloads;
 
         <section class="nm-service-detail-close">
             <h2>A considered next step</h2>
-            <p>Yassine, Numerimondes’ founder, and the account manager personally review each request. They will contact you to understand your priorities and identify the right next step.</p>
+            <x-text tag="p">Yassine, Numerimondes’ founder, and the account manager personally review each request. They will contact you to understand your priorities and identify the right next step.</x-text>
             @include('studio::pages.services.inc.inquiry.inquiry-request-form.inc', ['services' => [$service['slug']], 'class' => 'nm-service-detail-cta', 'label' => 'Request a private discussion', 'arrow' => true])
         </section>
     </main>

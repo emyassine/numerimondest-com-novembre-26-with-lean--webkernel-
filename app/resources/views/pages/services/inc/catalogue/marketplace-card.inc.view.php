@@ -68,13 +68,13 @@
         </div>
         <div class="nm-marketplace-card-content">
             <h3 class="nm-marketplace-card-heading">{{ __t($service['name'] ?? []) }}</h3>
-            <p class="nm-marketplace-card-scope">{{ $description }}</p>
+            <x-text tag="p" class="nm-marketplace-card-scope">{{ $description }}</x-text>
             @if (! empty($service['extensions']))<span class="nm-marketplace-card-badge">Configurable · {{ count($service['extensions']) }} {{ count($service['extensions']) === 1 ? 'extension' : 'extensions' }} available</span>@endif
-            @if (! empty($service['price_display']))<p class="nm-marketplace-card-price">{{ $service['price_display'] }}</p>@endif
+            @if (! empty($service['price_display']))<x-text tag="p" class="nm-marketplace-card-price">{{ $service['price_display'] }}</x-text>@endif
         </div>
     </a>
     <div class="nm-marketplace-card-footer">
-        <p class="nm-marketplace-card-status">{{ $service['status'] }} · {{ $service['format'] }}</p>
+        <x-text tag="p" class="nm-marketplace-card-status">{{ $service['status'] }} · {{ $service['format'] }}</x-text>
         <div class="nm-marketplace-card-actions">
             <a class="nm-marketplace-card-action" href="{{ $service['href'] }}">View offer</a>
             <button class="nm-marketplace-card-action nm-marketplace-card-action--primary" type="button" data-open-offering="{{ $dialogId }}">Details</button>
@@ -84,17 +84,17 @@
         <div class="nm-offering-dialog__body nm-marketplace-card-modal-content">
             <button class="nm-offering-dialog__close" type="button" data-close-offering aria-label="Close details">×</button>
             <h2 id="{{ $dialogId }}-title">{{ __t($service['name'] ?? []) }}</h2>
-            <p class="nm-marketplace-card-modal-description">{{ $description }}</p>
-            <p class="nm-marketplace-card-modal-format">{{ $service['format'] }}</p>
-            @if (! empty($service['price_display']))<p class="nm-marketplace-card-modal-price">{{ $service['price_display'] }}</p>@endif
+            <x-text tag="p" class="nm-marketplace-card-modal-description">{{ $description }}</x-text>
+            <x-text tag="p" class="nm-marketplace-card-modal-format">{{ $service['format'] }}</x-text>
+            @if (! empty($service['price_display']))<x-text tag="p" class="nm-marketplace-card-modal-price">{{ $service['price_display'] }}</x-text>@endif
             @if (! empty($service['catalog_mandate']))<x-studio::shortlist-button :service="$service" :compact="true" />@endif
             @if (! empty($service['extensions']))
                 <h3>Configurable · {{ count($service['extensions']) }} {{ count($service['extensions']) === 1 ? 'extension' : 'extensions' }} available</h3>
                 @foreach ($service['extensions'] as $extension)
                     <article class="nm-offering-extension">
                         <strong>{{ __t($extension['name'] ?? []) }}</strong>
-                        @if (! empty($extension['description']))<p>{{ $extension['description'] }}</p>@endif
-                        @if (! empty($extension['price_display']))<p>+ {{ $extension['price_display'] }}</p>@endif
+                        @if (! empty($extension['description']))<x-text tag="p">{{ $extension['description'] }}</x-text>@endif
+                        @if (! empty($extension['price_display']))<x-text tag="p">+ {{ $extension['price_display'] }}</x-text>@endif
                         <x-studio::shortlist-button :service="$extension" :compact="true" />
                     </article>
                 @endforeach

@@ -37,13 +37,13 @@
             <section class="nm-home-hero-2">
                 <div class="nm-home-hero-2__top">
                     <div>
-                        <p class="label-text eyebrow-label">Advisory · Systems · Global Execution</p>
+                        <x-text tag="p" class="label-text eyebrow-label">Advisory · Systems · Global Execution</x-text>
                         <h1 class="h1-silky">Move with purpose.<br><em>Complex execution,</em><br>delivered cleanly.</h1>
                     </div>
                     <div class="nm-home-hero-2__right">
-                        <p class="lead-text secondary-text">The world moves fast. We help your business move with precision—strengthening operations, grounding decisions in frontline research, and building the systems and teams required to turn ambitious mandates into reality.</p>
+                        <x-text tag="p" class="lead-text secondary-text">The world moves fast. We help your business move with precision—strengthening operations, grounding decisions in frontline research, and building the systems and teams required to turn ambitious mandates into reality.</x-text>
                         <x-webkernel-platform::button tag="a" :href="simple_site('studio', 'contact')" color="primary">Discuss a Mandate <span aria-hidden="true">→</span></x-webkernel-platform::button>
-                        <p class="small-text secondary-text">We accept a very limited number of client engagements at any time to ensure direct principal involvement.</p>
+                        <x-text tag="p" class="small-text secondary-text">We accept a very limited number of client engagements at any time to ensure direct principal involvement.</x-text>
                     </div>
                 </div>
 
@@ -54,7 +54,7 @@
                             @foreach ($practiceAreas as $practiceArea)
                                 <div class="nm-home-hero-2__capability">
                                     <h3 class="card-heading">{{ __t($practiceArea->name) }}</h3>
-                                    <p class="small-text secondary-text">{{ __t($practiceArea->description) }}</p>
+                                    <x-text tag="p" class="small-text secondary-text">{{ __t($practiceArea->description) }}</x-text>
                                 </div>
                             @endforeach
                         </div>
@@ -63,7 +63,7 @@
                         <section aria-labelledby="nm-home-ventures-title">
                             <h2 class="label-text section-label" id="nm-home-ventures-title">Internal Projects // Ventures</h2>
                             <x-webkernel-platform::section :compact="true" class="nm-home-hero-2__ventures">
-                                <p class="supporting-text secondary-text">Beyond client mandates, we research, architect, and incubate proprietary concepts—from luxury maisons to Rust-based application frameworks.</p>
+                                <x-text tag="p" class="supporting-text secondary-text">Beyond client mandates, we research, architect, and incubate proprietary concepts—from luxury maisons to Rust-based application frameworks.</x-text>
                                 <div class="nm-home-hero-2__tags" aria-label="Studio ventures">
                                     @foreach ($ventureCatalog as $slug => $venture)
                                         @php [$ventureColor, $ventureIcon] = $venturePresentation[$slug] ?? ['gray', 'briefcase-business']; @endphp
@@ -87,10 +87,10 @@
                 <h2>What could your next opportunity become?</h2>
             </div>
             <div>
-                <p>
+                <x-text tag="p">
                     Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference.
                     <a href="{{ simple_site('studio', 'contact') }}">Request a private discussion</a>.
-                </p>
+                </x-text>
             </div>
         </section>
     </main>

@@ -16,15 +16,15 @@
 </style>
 
 <h3 class="nm-fit__result-title">Mandates for your brief</h3>
-<p class="nm-fit__result-note" data-nm-result-note></p>
+<x-text tag="p" class="nm-fit__result-note" data-nm-result-note></x-text>
 <div class="nm-marketplace-layout" id="nm-services-catalogue" hidden>
     <section class="nm-marketplace-main" aria-label="Recommended mandates">
         @include('studio::pages.services.inc.catalogue.filters.inc', ['practiceMap' => $practiceMap, 'engagementMap' => $engagementMap, 'searchQuery' => $searchQuery, 'selectedPractice' => $selectedPractice, 'selectedEngagement' => $selectedEngagement, 'ownerOnly' => $ownerOnly])
-        <p class="nm-marketplace-results" id="services-results" role="status" aria-live="polite"></p>
+        <x-text tag="p" class="nm-marketplace-results" id="services-results" role="status" aria-live="polite"></x-text>
         <div id="nm-marketplace-practices" data-nm-marketplace-groups data-shortlist-action="{{ simple_site('studio', 'shortlist/toggle') }}"></div>
         <div class="nm-marketplace-empty" id="services-empty" hidden>
             <h2>No matching mandate was found.</h2>
-            <p>Adjust the filters or add more details to your answers.</p>
+            <x-text tag="p">Adjust the filters or add more details to your answers.</x-text>
         </div>
     </section>
 </div>
