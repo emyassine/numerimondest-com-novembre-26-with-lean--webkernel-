@@ -83,7 +83,7 @@
 
 <x-studio::page title="Contact — Numerimondes" description="Contact Numerimondes about a project, a partnership or a technical discussion.">
 <main class="nm-page nm-contact-page">
-    <section class="nm-contact" data-nm-contact aria-label="Contact Numerimondes">
+    <x-webkernel-platform::section :compact="true" class="nm-contact" data-nm-contact aria-label="Contact Numerimondes">
         <script type="application/json" data-contact-config>{!! $contactData !!}</script>
 
         <header class="nm-contact__header" data-contact-header hidden>
@@ -187,9 +187,7 @@
         <footer class="nm-contact__footer" data-contact-footer hidden>
             <button type="button" data-contact-open="root" class="nm-contact__text-button">All contact options</button>
         </footer>
-        <template data-contact-card-template="link"><x-studio::card-item href="#" icon="link" title=""></x-studio::card-item></template>
-        <template data-contact-card-template="button"><x-studio::card-item tag="button" icon="link" title=""></x-studio::card-item></template>
-    </section>
+    </x-webkernel-platform::section>
 </main>
 
 <style>
@@ -207,17 +205,7 @@
 .nm-contact__back:hover { background: var(--nc-hover); }
 .nm-contact__body { padding: 6px 12px; }
 .nm-contact__list { display: grid; }
-.nm-contact__item { display: flex; width: 100%; align-items: center; gap: 13px; padding: 13px 10px; background: transparent; border: 0; border-radius: 7px; color: inherit; text-align: left; text-decoration: none; cursor: pointer; font: inherit; line-height: 1.4; }
-.nm-contact__item + .nm-contact__item { border-top: 1px solid var(--nc-border); }
-.nm-contact__item:hover { background: var(--nc-hover); color: inherit; text-decoration: none; }
-.nm-contact__icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid var(--nc-border); border-radius: 8px; background: var(--nc-bg); }
 .nm-contact svg { width: 19px; height: 19px; display: block; flex-shrink: 0; }
-.nm-contact__icon--whatsapp { color: var(--nc-wa); }
-.nm-contact__item-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
-.nm-contact__item-copy strong { font-size: 14px; font-weight: 550; overflow-wrap: anywhere; }
-.nm-contact__item-copy small { font-size: 12px; color: var(--nc-muted); line-height: 1.45; overflow-wrap: anywhere; }
-.nm-contact__end { color: var(--nc-muted); display: grid; place-items: center; width: 20px; flex: 0 0 20px; }
-.nm-contact__end svg { width: 16px; height: 16px; }
 .nm-contact__group { color: var(--nc-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin: 0; padding: 15px 10px 5px; border-top: 1px solid var(--nc-border); }
 .nm-contact__group:first-child { border-top: 0; padding-top: 10px; }
 .nm-contact__search { display: flex; align-items: center; gap: 9px; margin: 10px 10px 6px; border: 1px solid var(--nc-border); border-radius: 7px; padding: 0 10px; color: var(--nc-muted); }
@@ -304,25 +292,24 @@
         let submitting = false;
         const personIcon = person => person.kind === 'company' ? 'company' : 'person';
         const isWeb = url => /^https:\/\//i.test(url);
-        const row = ({ icon, label, detail, onClick, href, accent }) => {
-            const template = component.querySelector(`[data-contact-card-template="${href ? 'link' : 'button'}"]`);
-            const templateNode = template?.content.firstElementChild;
-            const node = templateNode?.classList.contains('nm-contact__item')
-                ? templateNode.cloneNode(true)
-                : element(href ? 'a' : 'button', 'nm-contact__item');
+        const row = ({ icon, label, detail, onClick, href }) => {
+            const templateNode = component.querySelector(`[data-contact-account-list] ${href ? 'a' : 'button'}.nm-card-item`);
+            const node = templateNode.cloneNode(true);
+            node.removeAttribute('data-contact-open');
             if (href) {
                 node.href = href;
+                node.removeAttribute('target');
+                node.removeAttribute('rel');
                 if (isWeb(href)) { node.target = '_blank'; node.rel = 'noopener noreferrer'; }
             } else {
                 node.type = 'button';
                 node.addEventListener('click', onClick);
             }
-            const glyph = node.querySelector('.nm-contact__icon') || element('span', 'nm-contact__icon');
-            glyph.classList.toggle('nm-contact__icon--whatsapp', Boolean(accent));
+            const glyph = node.querySelector('.nm-card-item__icon') || element('span', 'nm-card-item__icon');
             glyph.replaceChildren(cloneIcon(icon));
             const titleNode = node.querySelector('[data-card-item-title]') || element('strong', '', label);
             titleNode.textContent = label;
-            const copy = node.querySelector('.nm-contact__item-copy') || element('span', 'nm-contact__item-copy');
+            const copy = node.querySelector('.nm-card-item__copy') || element('span', 'nm-card-item__copy');
             let descriptionNode = node.querySelector('[data-card-item-description]');
             if (detail) {
                 if (descriptionNode) descriptionNode.textContent = detail;
@@ -334,28 +321,13 @@
             } else descriptionNode?.remove();
             if (!titleNode.parentElement) copy.append(titleNode);
             if (descriptionNode && !descriptionNode.parentElement) copy.append(descriptionNode);
-            const arrow = node.querySelector('.nm-contact__end') || element('span', 'nm-contact__end');
+            const arrow = node.querySelector('.nm-card-item__end') || element('span', 'nm-card-item__end');
             arrow.replaceChildren(cloneIcon(href ? 'external' : 'next'));
             if (!glyph.parentElement) node.append(glyph);
             if (!copy.parentElement) node.append(copy);
             if (!arrow.parentElement) node.append(arrow);
             return node;
         };
-        for (const source of component.querySelectorAll('x-card-item')) {
-            if (source.closest('template')) continue;
-            const href = source.getAttribute('href');
-            const replacement = row({
-                icon: source.getAttribute('icon') || 'link',
-                label: source.getAttribute('title') || '',
-                detail: source.getAttribute('description') || '',
-                href: source.getAttribute('tag') === 'button' ? null : href,
-            });
-            for (const name of ['target', 'rel', 'data-contact-open']) {
-                const value = source.getAttribute(name);
-                if (value !== null) replacement.setAttribute(name, value);
-            }
-            source.replaceWith(replacement);
-        }
         const group = label => element('p', 'nm-contact__group', label);
         const go = next => {
             if (submitting) return;
@@ -374,7 +346,7 @@
             list.replaceChildren();
             list.append(row({icon:'message', label:'Send a message', detail:'Write to our team using the contact form.', onClick:() => go({view:'message'})}));
             for (const [key, channel] of Object.entries(channels)) {
-                list.append(row({icon:key, label:channel.label, detail:channel.description, accent:key === 'whatsapp', onClick:() => go({view:'directory', channel:key})}));
+                list.append(row({icon:key, label:channel.label, detail:channel.description, onClick:() => go({view:'directory', channel:key})}));
             }
             if (recipients.some(person => person.country)) {
                 list.append(row({icon:'globe', label:'Find a local contact', detail:'Browse our contacts by country or region.', onClick:() => go({view:'directory', regional:true})}));
@@ -437,7 +409,7 @@
                 for (const key of available) {
                     const channel = channels[key];
                     if (key === 'whatsapp') {
-                        list.append(row({icon:key, label:channel.label, detail:channel.description, accent:true,
+                        list.append(row({icon:key, label:channel.label, detail:channel.description,
                             onClick:() => go({view:'recipient', id:person.id, channel:key})}));
                     } else {
                         const address = key === 'phone' ? person.channels[key].slice(4) : key === 'email' ? person.channels[key].slice(7) : channel.description;
