@@ -5,6 +5,7 @@
     'trigger_label' => 'Search',
     'placeholder' => 'Search',
     'hotkey' => true,
+    'show_trigger' => true,
 ])
 
 @php
@@ -40,12 +41,12 @@
 .wk-local-search { position:relative; z-index:100; display:flex; justify-content:center; width:100%; pointer-events:none; color:var(--vp-c-text-1); font:400 14px/1.5 var(--nm-body,inherit); }
 .wk-local-search .backdrop { display:none; }
 .wk-local-search .shell { position:relative; display:flex; flex-direction:column; gap:12px; width:min(calc(100vw - 48px),900px); max-height:min(72dvh,680px); margin:0 auto; padding:12px; overflow:hidden; border-radius:6px; background:var(--vp-local-search-bg); pointer-events:auto; }
-.wk-local-search .results { flex:0 1 auto; min-height:0; max-height:calc(min(72dvh,680px) - 112px); }
+.wk-local-search .search-bar,.wk-local-search .search-keyboard-shortcuts { flex:none; }
+.wk-local-search .results { flex:1 1 auto; min-height:0; }
 @media(max-width:767px) {
     .wk-local-search-modal > .fi-modal-window-ctn { display:flex; align-items:flex-start; justify-content:center; min-height:100dvh; padding:12px; overflow-y:auto; }
     .wk-local-search-modal > .fi-modal-window-ctn > .fi-modal-window { width:100%; max-width:none; margin:0; }
     .wk-local-search .shell { width:100%; max-height:calc(100dvh - 24px); gap:10px; padding:10px; border-radius:8px; }
-    .wk-local-search .results { max-height:calc(100dvh - 118px); }
 }
 .wk-local-search .search-bar { display:flex; align-items:center; padding:0 12px; border:1px solid var(--vp-c-divider); border-radius:4px; cursor:text; }
 @media(max-width:767px) { .wk-local-search .search-bar { padding:0 8px; } }
@@ -95,18 +96,20 @@
 </style>
 @endonce
 
-<x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" :data-local-search-open="$searchModalId" :aria-label="$label">
-    {{ $trigger_label }}
-    @if ($searchHotkeyEnabled)<kbd>⌘ K</kbd>@endif
-</x-webkernel-platform::button>
+@if ($show_trigger !== false && $show_trigger !== 'false')
+    <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" :data-local-search-open="$searchModalId" :aria-label="$label">
+        {{ $trigger_label }}
+        @if ($searchHotkeyEnabled)<kbd>⌘ K</kbd>@endif
+    </x-webkernel-platform::button>
+@endif
 
 {{--
     Keep this Webkernel modal in its rendered DOM location.
     `teleport="body"` made the modal disappear in this app's
     deferred Alpine startup, so open-modal and the keyboard shortcut
     stopped working. Re-test both triggers before changing this.
-    The open modal root owns the top stacking level so its overlay
-    covers fixed site chrome such as the navigation header.
+    Render the modal outside sticky or hidden sidebars. Its root owns
+    the top stacking level so its overlay covers fixed site chrome.
 --}}
 <x-webkernel-platform::modal :id="$searchModalId" width="5xl" class="wk-local-search-modal" :aria-label="$label" :autofocus="false">
     <section class="wk-local-search" data-local-search="{{ $searchModalId }}" data-hotkey="{{ $searchHotkeyEnabled ? 'true' : 'false' }}" aria-label="{{ $label }}">
@@ -349,19 +352,6 @@
         const target = event.target;
         return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName));
     };
-    const setSiteChromeBehindSearch = (isOpen) => document.documentElement.classList.toggle('wk-local-search-open', isOpen);
-    window.addEventListener('open-modal', (event) => {
-        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(true);
-    });
-    window.addEventListener('close-modal', (event) => {
-        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(false);
-    });
-    window.addEventListener('close-modal-quietly', (event) => {
-        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(false);
-    });
-    document.addEventListener('modal-closed', (event) => {
-        if (document.getElementById(event.detail?.id)?.classList.contains('wk-local-search-modal')) setSiteChromeBehindSearch(false);
-    });
     document.addEventListener('click', (event) => {
         const trigger = event.target instanceof Element ? event.target.closest('[data-local-search-open]') : null;
         if (!trigger) return;
@@ -387,7 +377,6 @@
         if (typeof modalId !== 'string' || modalId === '') return;
         const component = document.querySelector(`[data-local-search="${CSS.escape(modalId)}"]`);
         if (component) {
-            setSiteChromeBehindSearch(true);
             initialize(component);
         }
     });

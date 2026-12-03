@@ -61,9 +61,6 @@ use App\Studio\Integration\Crm\Crm;
   transition: background-color 260ms ease, border-color 260ms ease, color 180ms ease;
 }
 
-/* Keep fixed navigation under the local-search backdrop while the Webkernel modal is open. */
-html.wk-local-search-open .nm-header { z-index: 1 !important; }
-
 .nm-header[data-scroll-state="down"],
 .nm-header[data-scroll-state="up"] {
   background: var(--header-background);
