@@ -36,6 +36,43 @@ final class SiteRegistry
                     throw new RuntimeException(sprintf('Simple-site "%s" contains an invalid locale identifier.', $id));
                 }
             }
+            $collections = $site['collections'] ?? [];
+            if (!is_array($collections)) {
+                throw new RuntimeException(sprintf('Simple-site "%s" collections must be an array.', $id));
+            }
+            foreach ($collections as $collectionId => $collection) {
+                if (!is_string($collectionId) || preg_match('/\A[a-z][a-z0-9_-]{0,63}\z/', $collectionId) !== 1 || !is_array($collection)) {
+                    throw new RuntimeException(sprintf('Simple-site "%s" has an invalid document collection declaration.', $id));
+                }
+                $collectionLocales = $collection['locales'] ?? null;
+                $collectionFallback = $collection['fallback'] ?? null;
+                if (!is_string($collection['root'] ?? null) || !is_dir($collection['root'])
+                    || !is_string($collection['documents_config'] ?? null)
+                    || preg_match('/\A[a-z][a-z0-9_.-]*\z/', $collection['documents_config']) !== 1
+                    || !is_array($collectionLocales) || $collectionLocales === []
+                    || !is_string($collectionFallback) || !in_array($collectionFallback, $collectionLocales, true)
+                    || !is_string($collection['prefix'] ?? '')) {
+                    throw new RuntimeException(sprintf('Simple-site "%s" collection "%s" is incomplete.', $id, $collectionId));
+                }
+                foreach ($collectionLocales as $collectionLocale) {
+                    if (!is_string($collectionLocale) || !in_array($collectionLocale, $locales, true)) {
+                        throw new RuntimeException(sprintf('Simple-site "%s" collection "%s" uses an unsupported locale.', $id, $collectionId));
+                    }
+                }
+                foreach (['storage_budget_bytes', 'max_ttl_seconds'] as $limit) {
+                    if (isset($collection[$limit]) && (!is_int($collection[$limit]) || $collection[$limit] < 1)) {
+                        throw new RuntimeException(sprintf('Simple-site "%s" collection "%s" has an invalid %s.', $id, $collectionId, $limit));
+                    }
+                }
+                if (isset($collection['tokens']) && !is_array($collection['tokens'])) {
+                    throw new RuntimeException(sprintf('Simple-site "%s" collection "%s" tokens must be an array.', $id, $collectionId));
+                }
+                foreach (($collection['tokens'] ?? []) as $token => $configKey) {
+                    if (!is_string($token) || !is_string($configKey) || $token === '') {
+                        throw new RuntimeException(sprintf('Simple-site "%s" collection "%s" has an invalid token mapping.', $id, $collectionId));
+                    }
+                }
+            }
             if (isset($site['pages']) && (!is_string($site['pages']) || !is_dir($site['pages']))) {
                 throw new RuntimeException(sprintf('Simple-site "%s" must configure an existing pages directory.', $id));
             }

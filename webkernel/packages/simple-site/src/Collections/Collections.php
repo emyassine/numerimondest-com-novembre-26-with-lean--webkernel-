@@ -8,9 +8,9 @@ use Webkernel\ServiceProvider\Deployment\DeploymentLock;
 
 final class Collections
 {
-    public static function get(string $id, ?string $artifactDirectory = null): DocumentCollection
+    public static function get(string $siteId, string $id, ?string $artifactDirectory = null): DocumentCollection
     {
-        $settings = Config::get('document-collections.'.$id);
+        $settings = Config::get('simple-site.sites.'.$siteId.'.collections.'.$id);
         if (!is_array($settings)) throw new InvalidArgumentException('Unknown document collection: '.$id);
 
         $tokens = [];
@@ -18,14 +18,14 @@ final class Collections
             if (is_string($token) && is_string($configKey)) $tokens[$token] = (string) Config::get($configKey, '');
         }
         $release = DeploymentLock::read(base_path());
-        $siteSettings = Config::get('simple-site.sites.'.$settings['site'], []);
+        $siteSettings = Config::get('simple-site.sites.'.$siteId, []);
         $enabled = $artifactDirectory !== null || (is_array($siteSettings)
             && (($siteSettings['fragment_cache']['enabled'] ?? false) === true)
             && getenv('WEBKERNEL_DISABLE_FRAGMENTS') !== '1'
-            && getenv('WEBKERNEL_DISABLE_FRAGMENTS_'.strtoupper((string) $settings['site'])) !== '1');
+            && getenv('WEBKERNEL_DISABLE_FRAGMENTS_'.strtoupper($siteId)) !== '1');
 
         $publishedDirectory = $artifactDirectory ?? DeploymentLock::artifactDirectory(base_path(), 'documents');
-        $manifestPath = $publishedDirectory !== null ? $publishedDirectory.'/'.hash('sha256', $id).'.manifest.json' : null;
+        $manifestPath = $publishedDirectory !== null ? $publishedDirectory.'/'.hash('sha256', $siteId).'/'.hash('sha256', $id).'.manifest.json' : null;
         $raw = $manifestPath !== null ? @file_get_contents($manifestPath) : false;
         $manifest = is_string($raw) ? json_decode($raw, true) : null;
         $manifestUsable = is_array($manifest);
@@ -46,7 +46,7 @@ final class Collections
             $settings['locales'],
             $settings['fallback'],
             $tokens,
-            $settings['site'],
+            $siteId,
             $cacheGeneration,
             is_array($manifest) ? $manifest : null,
             $enabled,

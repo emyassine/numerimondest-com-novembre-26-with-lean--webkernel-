@@ -21,9 +21,12 @@ namespace {
     mkdir($content, 0700, true);
     file_put_contents($content.'/policy.en.md', "## Terms\nTerms content\n");
     $document = ['policy' => ['content' => 'policy.en.md', 'label' => 'Policy']];
+    $settings = ['root'=>$content,'documents_config'=>'legal-documents.documents','locales'=>['en'],'fallback'=>'en','prefix'=>''];
+    $site = ['canonical_url'=>'https://example.test','prefix'=>'/','locales'=>['en'],'fallback_locale'=>'en','fragment_cache'=>['enabled'=>true],'collections'=>['legal'=>$settings]];
     Config::$values = [
-        'document-collections' => ['legal' => ['site'=>'test','root'=>$content,'documents_config'=>'legal-documents.documents','locales'=>['en'],'fallback'=>'en','prefix'=>'']],
-        'document-collections.legal' => ['site'=>'test','root'=>$content,'documents_config'=>'legal-documents.documents','locales'=>['en'],'fallback'=>'en','prefix'=>''],
+        'simple-site.sites' => ['test'=>$site],
+        'simple-site.sites.test' => $site,
+        'simple-site.sites.test.collections.legal' => $settings,
         'legal-documents.documents' => $document,
         'simple-site.sites.test' => ['fragment_cache'=>['enabled'=>true]],
     ];
@@ -34,12 +37,12 @@ namespace {
         (new DocumentsArtifactBuilder())->build(new ArtifactBuildContext($root, $generationPath));
         DeploymentLock::endBuild();
         $documentDirectory = $generationPath.'/documents';
-        if (!is_file($documentDirectory.'/'.hash('sha256','legal').'.manifest.json')) throw new RuntimeException('Document manifest was not published.');
+        if (!is_file($documentDirectory.'/'.hash('sha256','test').'/'.hash('sha256','legal').'.manifest.json')) throw new RuntimeException('Document manifest was not published.');
         DeploymentLock::publish($root, $generation, ['documents'=>'runtime/cache/deploy/'.$generation.'/documents']);
         DeploymentLock::beginRequest();
         putenv('WEBKERNEL_PROFILE_REQUEST=1');
         $GLOBALS['webkernel_document_metrics'] = [];
-        $collection = Collections::get('legal');
+        $collection = Collections::get('test', 'legal');
         $article = $collection->renderArticle('policy','en');
         $index = $collection->searchIndex('en');
         if ($article?->sections[0]['id'] !== 'terms' || !in_array('/policy#terms', array_column($index,'id'),true)) throw new RuntimeException('Published document artifacts are not consumed.');

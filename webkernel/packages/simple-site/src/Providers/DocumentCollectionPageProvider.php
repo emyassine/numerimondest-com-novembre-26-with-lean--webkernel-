@@ -16,7 +16,7 @@ abstract class DocumentCollectionPageProvider implements PageProvider
 
     final public static function pages(array $site): array
     {
-        $settings = Config::get('document-collections.'.static::collectionId());
+        $settings = Config::get('simple-site.sites.'.($site['id'] ?? '').'.collections.'.static::collectionId());
         if (!is_array($settings)) return [];
         $documents = Config::get($settings['documents_config'] ?? '', []);
         if (!is_array($documents)) return [];
@@ -39,14 +39,14 @@ abstract class DocumentCollectionPageProvider implements PageProvider
 
     final public static function resolve(array $site, string $path): ?array
     {
-        $settings = Config::get('document-collections.'.static::collectionId());
+        $settings = Config::get('simple-site.sites.'.($site['id'] ?? '').'.collections.'.static::collectionId());
         if (!is_array($settings)) return null;
         $documents = Config::get($settings['documents_config'] ?? '', []);
         $document = is_array($documents) ? ($documents[$path] ?? null) : null;
         if (!is_array($document)) return null;
 
         $locale = I18nContext::get_locale();
-        $collection = Collections::get(static::collectionId());
+        $collection = Collections::get((string) ($site['id'] ?? ''), static::collectionId());
         $article = $collection->renderArticle($path, $locale);
         if ($article === null) return null;
 
@@ -58,7 +58,7 @@ abstract class DocumentCollectionPageProvider implements PageProvider
                 'label' => (string) ($navigationDocument['label'] ?? $documentPath),
             ];
         }
-        $siteId = (string) ($settings['site'] ?? $site['id'] ?? '');
+        $siteId = (string) ($site['id'] ?? '');
         $search = $collection->searchIndex($locale, rtrim(simple_site($siteId, ''), '/'));
 
         return ['props' => [
