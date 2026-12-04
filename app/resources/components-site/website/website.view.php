@@ -127,7 +127,7 @@
       @php
           $stylesheets = [
               GetAsset::url('dependable-ui/dependable-ui', 'dist/browser/dependable-ui.css'),
-              GetAsset::url('webkernel/platform-support', 'index.css'),
+              GetAsset::url('webkernel/platform-support', 'dist/index.css'),
               GetAsset::url('numerimondes/website', 'app/resources/css/dependable-ui.themes.css'),
               GetAsset::url('numerimondes/website', 'app/resources/css/numerimondes-silky.css'),
           ];

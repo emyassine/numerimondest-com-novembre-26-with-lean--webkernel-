@@ -78,7 +78,46 @@ final class AssetsCommand
             return $result;
         }
 
-        return $this->publishDeclaredAssets($packages);
+        $result = $this->publishDeclaredAssets($packages);
+        if ($result !== 0) {
+            return $result;
+        }
+
+        return $this->runDeclaredAssetBuilders();
+    }
+
+    /** Run package-provided compilation that consumes application-owned asset sources. */
+    private function runDeclaredAssetBuilders(): int
+    {
+        $builders = config('site.asset_builders', []);
+        if (! is_array($builders)) {
+            console()->error('The site asset_builders declaration must be an array.');
+
+            return 2;
+        }
+
+        foreach ($builders as $builder) {
+            if (! is_array($builder) || count($builder) !== 2 || ! is_string($builder[0] ?? null) || ! is_string($builder[1] ?? null)) {
+                console()->error('Each site asset builder must declare a [class, method] pair.');
+
+                return 2;
+            }
+
+            [$class, $method] = $builder;
+            if (! class_exists($class) || ! method_exists($class, $method)) {
+                console()->error('The declared site asset builder '.$class.'::'.$method.' is unavailable.');
+
+                return 1;
+            }
+
+            console()->info('Preparing application assets with '.$class.'...');
+            $result = app($class)->{$method}();
+            if (! is_int($result) || $result !== 0) {
+                return is_int($result) ? $result : 1;
+            }
+        }
+
+        return 0;
     }
 
     /** @return array<string, mixed> */

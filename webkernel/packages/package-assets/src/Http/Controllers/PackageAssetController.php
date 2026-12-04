@@ -48,10 +48,14 @@ final class PackageAssetController
         }
         $etag = '"'.hash('sha256', $modified_at.':'.$size.':'.(string) fileinode($resolved_asset)).'"';
         $hashed_name = preg_match('/(?:^|[._-])[a-f0-9]{8,}(?:[._-]|$)/i', basename($resolved_asset)) === 1;
+        // GetAsset appends the first 16 hex characters of the file's SHA-256
+        // digest to every generated URL. A new content revision therefore
+        // receives a new URL and can be cached as immutable by browsers.
+        $content_versioned_url = preg_match('/\A[a-f0-9]{16}\z/i', (string) ($_GET['v'] ?? '')) === 1;
         header('Content-Type: '.$mime_type);
         header('X-Content-Type-Options: nosniff');
         header('ETag: '.$etag);
-        header('Cache-Control: public, max-age='.($hashed_name ? '31536000, immutable' : '0, must-revalidate'));
+        header('Cache-Control: public, max-age='.($hashed_name || $content_versioned_url ? '31536000, immutable' : '0, must-revalidate'));
         if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
             http_response_code(304);
 

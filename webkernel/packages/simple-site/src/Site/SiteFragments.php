@@ -90,7 +90,10 @@ final class SiteFragments
         $policy = $site['fragment_cache'] ?? [];
         $release = DeploymentLock::read(base_path());
         $generation = $release['generation'] ?? 'dynamic';
+        $environment = config('app.env', 'production');
+        $development = in_array($environment, ['local', 'development', 'testing'], true);
         $enabled = is_array($policy) && ($policy['enabled'] ?? false) === true
+            && ! $development
             && getenv('WEBKERNEL_DISABLE_FRAGMENTS') !== '1'
             && getenv('WEBKERNEL_DISABLE_FRAGMENTS_'.strtoupper(preg_replace('/[^a-zA-Z0-9]+/', '_', (string) ($site['id'] ?? '')))) !== '1'
             && $release !== null;

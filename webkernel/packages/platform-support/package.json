@@ -3,20 +3,27 @@
   "version": "5.9.0",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node scripts/build.js" },
+  "scripts": {
+    "build": "npm run build:css && node scripts/build.js",
+    "build:css": "tailwindcss -i resources/css/build.css -o dist/index.css --minify"
+  },
   "devDependencies": {
     "@alpinejs/focus": "^3.17.4",
     "@awcodes/alpine-floating-ui": "^3.4.0",
     "@floating-ui/dom": "^1.7.0",
     "@ryangjchandler/alpine-tooltip": "^2.0.0",
+    "@tailwindcss/cli": "^4.3.5",
     "alpine-lazy-load-assets": "^1.3.0",
     "async-alpine": "^2.0.0",
     "esbuild": "^0.28.1",
     "js-md5": "^0.8.3",
     "sortablejs": "^1.15.0",
+    "tailwindcss": "^4.3.5",
     "tippy.js": "^6.3.7"
   },
   "webkernelBuild": {
-    "entries": ["resources/js/index.js"]
+    "entries": [
+      "resources/js/index.js"
+    ]
   }
 }

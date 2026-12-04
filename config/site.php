@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use App\Studio\Presentation\DependableUiTheme;
+use DependableUI\Webkernel\Commands\CompileThemesCommand;
 
 $studioComponentDirectories = array_merge(
     glob(base_path('app/resources/components-site/*'), GLOB_ONLYDIR) ?: [],
@@ -37,5 +38,8 @@ return [
                 'dist/theme.css' => 'app/resources/assets/webkernel/platform/theme.css',
             ],
         ],
+    ],
+    'asset_builders' => [
+        [CompileThemesCommand::class, 'compile'],
     ],
 ];

@@ -1,6 +1,6 @@
 @srs-theme nm-studio {
   primary: blue;
-  --primary-400: oklch(54.6% 0.245 262.881);
+  --primary-400: oklch(0.546 0.245 262.881);
   --nm-paper: var(--nm-studio-background, #f1f5f9);
   --surface-canvas: var(--nm-paper);
   --surface-panel: #ffffff;
