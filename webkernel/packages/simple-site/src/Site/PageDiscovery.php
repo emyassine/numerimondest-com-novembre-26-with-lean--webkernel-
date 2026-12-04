@@ -6,6 +6,7 @@ use RuntimeException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Webkernel\SimpleSite\Deployment\SiteRouteManifest;
 
 final class PageDiscovery
 {
@@ -42,6 +43,11 @@ final class PageDiscovery
     /** @return list<array{path: string, view: string, props: array<string, mixed>, file: string}> */
     public static function pages(array $site): array
     {
+        $manifest = SiteRouteManifest::read($site);
+        if ($manifest !== null) {
+            return array_values($manifest['pages']);
+        }
+
         $root = $site['pages'] ?? null;
         if (! is_string($root) || ! is_dir($root)) {
             throw new RuntimeException('A simple site must configure an existing pages directory.');
@@ -141,6 +147,13 @@ final class PageDiscovery
             return null;
         }
 
+        $manifest = SiteRouteManifest::read($site);
+        if ($manifest !== null) {
+            $page = $manifest['pages'][$requestedPath] ?? null;
+
+            return is_array($page) ? self::resolvePage($site, $page) : null;
+        }
+
         $root = $site['pages'] ?? null;
         if (! is_string($root) || ! is_dir($root)) {
             throw new RuntimeException('A simple site must configure an existing pages directory.');
@@ -172,24 +185,30 @@ final class PageDiscovery
         // Keep the full lookup for URLs generated from order-prefixed directories.
         foreach (self::pages($site) as $page) {
             if ($page['path'] === $requestedPath) {
-                $providerClass = $page['provider'] ?? null;
-                if (is_string($providerClass) && is_subclass_of($providerClass, PageProvider::class)) {
-                    $resolved = $providerClass::resolve($site, $requestedPath);
-                    if ($resolved === null) {
-                        return null;
-                    }
-                    $page['props'] = array_replace($page['props'], is_array($resolved['props'] ?? null) ? $resolved['props'] : []);
-                    if (is_string($resolved['view'] ?? null)) {
-                        $page['view'] = $resolved['view'];
-                    }
-                    unset($page['provider']);
-                }
-
-                return $page;
+                return self::resolvePage($site, $page);
             }
         }
 
         return null;
+    }
+
+    /** Resolve only the selected provider; authorization and private producers remain live. */
+    private static function resolvePage(array $site, array $page): ?array
+    {
+        $provider = $page['provider'] ?? null;
+        if (is_string($provider) && is_subclass_of($provider, PageProvider::class)) {
+            $resolved = $provider::resolve($site, $page['path']);
+            if ($resolved === null) {
+                return null;
+            }
+            $page['props'] = array_replace($page['props'], is_array($resolved['props'] ?? null) ? $resolved['props'] : []);
+            if (is_string($resolved['view'] ?? null)) {
+                $page['view'] = $resolved['view'];
+            }
+            unset($page['provider']);
+        }
+
+        return $page;
     }
 
     /** @return array{file: string, mime_type: string}|null */
@@ -227,6 +246,11 @@ final class PageDiscovery
     /** @return list<string> Relative URLs for public files beneath a site's pages directory. */
     public static function publicAssetPaths(array $site): array
     {
+        $manifest = SiteRouteManifest::read($site);
+        if ($manifest !== null) {
+            return $manifest['assets'];
+        }
+
         $root = $site['pages'] ?? null;
         if (! is_string($root) || ! is_dir($root)) {
             throw new RuntimeException('A simple site must configure an existing pages directory.');

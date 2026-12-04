@@ -1,35 +1,8 @@
-@props(['document' => [], 'documentContent' => '', 'documentPath' => '', 'documentNavigation' => [], 'searchDocuments' => []])
+@props(['document' => [], 'documentArticle' => null, 'documentPath' => '', 'documentNavigation' => [], 'searchDocuments' => []])
 
 @php
     $menuSlideOverPosition = \Webkernel\Platform\Support\Enums\SlideOverPosition::Start;
-    $documentSections = [];
-    $usedSectionIds = [];
-    $insideFence = false;
-    $documentLines = preg_split('/\R/', $documentContent) ?: [];
-    foreach ($documentLines as &$documentLine) {
-        if (preg_match('/^\s*```/', $documentLine) === 1) {
-            $insideFence = ! $insideFence;
-            continue;
-        }
-        if ($insideFence || preg_match('/^##\s+(.+)$/', $documentLine, $heading) !== 1) {
-            continue;
-        }
-
-        $label = trim(strip_tags(str_replace(['**', '__', '`', '*', '_'], '', $heading[1])));
-        $asciiLabel = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) : false;
-        $slugSource = is_string($asciiLabel) ? $asciiLabel : $label;
-        $baseId = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $slugSource) ?? '', '-'));
-        $baseId = $baseId !== '' ? $baseId : 'section-'.(count($documentSections) + 1);
-        $id = $baseId;
-        for ($suffix = 2; isset($usedSectionIds[$id]); $suffix++) {
-            $id = $baseId.'-'.$suffix;
-        }
-        $usedSectionIds[$id] = true;
-        $documentSections[] = ['id' => $id, 'label' => $label];
-        $documentLine = '<h2 class="markdown-heading" id="'.$id.'">'.htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</h2>';
-    }
-    unset($documentLine);
-    $documentContent = implode("\n", $documentLines);
+    $documentSections = $documentArticle->sections;
     $isPolicy = ($document['kind'] ?? '') === 'policy';
     $catalogPath = $isPolicy ? 'policies' : 'legal';
     $catalogLabel = $isPolicy ? 'Policies' : 'Legal documents';
@@ -142,8 +115,8 @@
                   <x-slot name="header"><x-text tag="h1-display">{{ $document['label'] }}</x-text></x-slot>
                   <x-slot name="description"><x-text tag="p-muted">{{ $document['summary'] }}</x-text></x-slot>
               </x-studio::hero>
-              <article class="nm-legal-document__article">
-                  @markdown($documentContent, true)
+              <article class="nm-legal-document__article" lang="{{ $documentArticle->sourceLocale }}" dir="{{ $documentArticle->direction }}">
+                  {!! $documentArticle->html !!}
               </article>
               <nav class="nm-legal-document__sidebar" aria-label="Legal documents">
                   <x-webkernel-platform::button color="gray" outlined icon="heroicon-o-magnifying-glass" data-local-search-open="nm-local-search-modal" aria-label="Search legal documents">Search documents <kbd>⌘ K</kbd></x-webkernel-platform::button>

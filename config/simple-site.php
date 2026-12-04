@@ -8,6 +8,13 @@ return [
     'sites' => [
         'studio' => [
             'name' => 'Numerimondes',
+            'fragment_cache' => [
+                'enabled' => true,
+                'max_ttl_seconds' => 86400,
+                'storage_budget_bytes' => 67108864,
+                'lock_wait_ms' => 50,
+                'disabled_fragments' => [],
+            ],
             'prefix' => '/',
             'canonical_url' => rtrim((string) (getenv('APP_URL') ?: 'https://numerimondes.com/'), '/'),
             'pages' => base_path('app/resources/views/pages'),

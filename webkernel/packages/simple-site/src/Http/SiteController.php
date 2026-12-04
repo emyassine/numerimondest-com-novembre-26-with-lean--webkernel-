@@ -321,6 +321,8 @@ final class SiteController
                     return new Response($contents, 200, $headers);
                 }
             }
+            $locale = self::applyLocale($site);
+            View::share('__webkernel_fragments', \Webkernel\SimpleSite\Site\SiteFragments::context($site, $locale));
             $page = PageDiscovery::find($site, $path);
         } catch (RuntimeException $exception) {
             throw $exception;
@@ -328,8 +330,6 @@ final class SiteController
         if ($page === null) {
             return new Response('', 404, ['Content-Type' => 'text/html; charset=UTF-8']);
         }
-
-        $locale = self::applyLocale($site);
 
         $prefix = rtrim((string) ($site['prefix'] ?? ''), '/');
         $canonical = $page['props']['canonical'] ?? self::pageUrl($site, $page['path']);
@@ -358,7 +358,10 @@ final class SiteController
         ], $page['props']);
         $html = View::resolve($page['view'], $props)->render();
 
-        return new Response($html, (int) ($props['status'] ?? 200), ['Content-Type' => 'text/html; charset=UTF-8']);
+        return new Response($html, (int) ($props['status'] ?? 200), [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Server-Timing' => 'app;dur='.number_format(request_time(), 3, '.', ''),
+        ]);
     }
 
     private static function applyLocale(array $site): string

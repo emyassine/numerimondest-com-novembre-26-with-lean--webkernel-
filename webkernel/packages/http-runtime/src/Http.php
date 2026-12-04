@@ -35,6 +35,20 @@ final class Http
 
     public static function run(): void
     {
+        self::$site_configuration_cache = null;
+        self::$site_configuration_root = null;
+        $GLOBALS['webkernel_request_started_at'] = hrtime(true);
+        $GLOBALS['webkernel_fragment_metrics'] = [];
+        \Webkernel\ServiceProvider\Deployment\DeploymentLock::beginRequest();
+        try {
+            self::dispatch();
+        } finally {
+            \Webkernel\ServiceProvider\Deployment\DeploymentLock::endRequest();
+        }
+    }
+
+    private static function dispatch(): void
+    {
         $GLOBALS['webkernel_request_started_at'] ??= hrtime(true);
         $profile_request = (\getenv('WEBKERNEL_PROFILE_REQUEST') ?: '') === '1';
         $phase_started_at = \hrtime(true);
@@ -49,12 +63,17 @@ final class Http
             $phase_started_at = $now;
         };
         $publish_timings = static function () use (&$phases, $profile_request, $mark_phase): void {
-            if (! $profile_request || \headers_sent()) {
+            if (\headers_sent()) {
                 return;
             }
 
             $mark_phase('response_prepare');
-            $entries = ['webkernel_total;dur='.\number_format(\request_time(), 3, '.', '')];
+            $entries = ['app;dur='.\number_format(\request_time(), 3, '.', '')];
+            if (! $profile_request) {
+                \header('Server-Timing: '.\implode(', ', $entries));
+
+                return;
+            }
             foreach ($phases as $name => $duration) {
                 $entries[] = $name.';dur='.\number_format($duration, 3, '.', '');
             }
@@ -78,6 +97,27 @@ final class Http
                                 \number_format((float) $duration, 3, '.', '');
                         }
                     }
+                }
+            }
+            $fragment_metrics = $GLOBALS['webkernel_fragment_metrics'] ?? [];
+            if (is_array($fragment_metrics) && $fragment_metrics !== []) {
+                $totals = ['hit'=>0, 'miss'=>0, 'timeout'=>0, 'write_failure'=>0, 'lookup_ms'=>0.0, 'write_ms'=>0.0, 'render_ms'=>0.0];
+                $costs = [];
+                foreach ($fragment_metrics as $fragment => $metrics) {
+                    if (!is_string($fragment) || !is_array($metrics)) continue;
+                    foreach ($totals as $metric => $_) $totals[$metric] += (float) ($metrics[$metric] ?? 0);
+                    $cost = (float) ($metrics['lookup_ms'] ?? 0) + (float) ($metrics['write_ms'] ?? 0) + (float) ($metrics['render_ms'] ?? 0);
+                    $costs[$fragment] = $cost;
+                }
+                $entries[] = 'fragments;desc="hit='.(int)$totals['hit'].' miss='.(int)$totals['miss'].' timeout='.(int)$totals['timeout'].' write_failure='.(int)$totals['write_failure'].'"';
+                $entries[] = 'fragment_lookup;dur='.number_format($totals['lookup_ms'], 3, '.', '');
+                $entries[] = 'fragment_write;dur='.number_format($totals['write_ms'], 3, '.', '');
+                $entries[] = 'fragment_render_miss;dur='.number_format($totals['render_ms'], 3, '.', '');
+                arsort($costs, SORT_NUMERIC);
+                foreach (array_slice($costs, 0, 8, true) as $fragment => $_cost) {
+                    $label = preg_replace('/[^a-zA-Z0-9_.-]/', '_', $fragment) ?? 'unknown';
+                    $entries[] = 'fragment_'.$label.'_lookup;dur='.number_format((float) ($fragment_metrics[$fragment]['lookup_ms'] ?? 0), 3, '.', '');
+                    $entries[] = 'fragment_'.$label.'_render;dur='.number_format((float) ($fragment_metrics[$fragment]['render_ms'] ?? 0), 3, '.', '');
                 }
             }
             \header('Server-Timing: '.\implode(', ', $entries));

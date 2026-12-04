@@ -153,7 +153,7 @@ final class ServiceMandatePageProvider implements PageProvider
         if (is_string($value)) {
             return $value;
         }
-        $locale = (string) self::configValue('app.locale', 'en');
+        $locale = \Webkernel\I18n\I18nContext::get_locale();
 
         return $value[$locale] ?? $value['en'] ?? reset($value) ?: $fallback;
     }

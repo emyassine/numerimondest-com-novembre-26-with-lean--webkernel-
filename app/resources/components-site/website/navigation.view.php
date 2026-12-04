@@ -321,10 +321,10 @@ body {
 <div id="main">{{ $slot }}</div>
 
 <div>
+  @fragment('site-shell.footer')
   <footer class="nm-footer" id="contact" style="margin-top:5rem;">
       <span class="nm-footer-copy" style="margin-bottom:0rem;">
-          (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: {{ number_format(request_time(), 2, ',', ' ') . ' ms' }} - Full Request Time: <span id="request-time">measuring...</span>
-          </span>
+          (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: <span id="server-time">n/a</span> - Document response time: <span id="request-time">measuring...</span>
       </span>
       <div class="nm-footer-links">
           @foreach ($nav_items['footer'] as $item)
@@ -332,48 +332,18 @@ body {
           @endforeach
       </div>
   </footer>
+  @endfragment
 
-  <script>
-      async function fetchWithTiming(url, options = {}) {
-          const start = performance.now();
-          const response = await fetch(url, options);
-
-          if (!response.ok) {
-              throw new Error(`HTTP ${response.status}`);
-          }
-
-          const raw = await response.text();
-          let data = raw;
-
-          try {
-              data = JSON.parse(raw);
-          } catch (_err) {
-              // Keep raw text when response body is HTML or plain text.
-          }
-
-          const durationMs = (performance.now() - start).toFixed(2).replace('.', ',');
-          const target = document.getElementById('request-time');
-
-          if (target) {
-              target.textContent = `${durationMs} ms`;
-          }
-
-          return data;
-      }
-
+  <script nonce="{{ $csp_nonce }}">
       document.addEventListener('DOMContentLoaded', () => {
-          fetchWithTiming(window.location.href, {
-              cache: 'no-store',
-              headers: {
-                  'X-Requested-With': 'XMLHttpRequest',
-              },
-          }).catch((err) => {
-              const target = document.getElementById('request-time');
-              if (target) {
-                  target.textContent = 'error';
-              }
-              console.error(err);
-          });
+          const navigation = performance.getEntriesByType('navigation')[0];
+          if (!navigation || navigation.responseEnd <= 0) return;
+          const format = (milliseconds) => milliseconds.toFixed(2).replace('.', ',') + ' ms';
+          const documentTime = document.getElementById('request-time');
+          const serverTime = document.getElementById('server-time');
+          if (documentTime) documentTime.textContent = format(navigation.responseEnd - navigation.startTime);
+          const appTiming = (navigation.serverTiming || []).find((entry) => entry.name === 'app');
+          if (serverTime && appTiming) serverTime.textContent = format(appTiming.duration);
       });
   </script>
 </div>

@@ -823,6 +823,14 @@ final class Engine
             $__webkernel_component = $__webkernel_render_component ?? $this;
             $__webkernel_engine = $this;
 
+            $__webkernel_fragments = $__webkernel_data['__webkernel_fragments'] ?? new class {
+                public function key(string $name, array $variants = []): string { return $name; }
+                public function lookup(mixed $key): ?string { return null; }
+                public function publish(mixed $key, string $html): void {}
+                public function abort(mixed $key): void {}
+                public function beginRender(mixed $key): void {}
+                public function endRender(mixed $key): void {}
+            };
             extract($__webkernel_data, EXTR_SKIP);
 
             include $__webkernel_file;

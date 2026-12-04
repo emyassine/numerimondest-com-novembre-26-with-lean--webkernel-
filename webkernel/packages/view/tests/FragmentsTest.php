@@ -1,0 +1,32 @@
+<?php declare(strict_types=1);
+$root=dirname(__DIR__,3);
+spl_autoload_register(function($class) use($root) { foreach (['Webkernel\\View\\'=>'view/src','Webkernel\\SimpleSite\\Fragments\\'=>'simple-site/src/Fragments'] as $prefix=>$package) if (str_starts_with($class,$prefix)) { $file=$root.'/packages/'.$package.'/'.str_replace('\\','/',substr($class,strlen($prefix))).'.php'; if(is_file($file)) require $file; } });
+use Webkernel\SimpleSite\Fragments\{FragmentStore,FragmentKey,FragmentContext};
+use Webkernel\View\Compile\{Fragments,State,Directives};
+function check(bool $pass,string $message): void {if(!$pass) throw new RuntimeException($message);}
+$directory=sys_get_temp_dir().'/fragment-test-'.bin2hex(random_bytes(8));
+$store=new FragmentStore($directory,1);
+$key=new FragmentKey('one','g1','fr','test.block',['b'=>false,'a'=>1]);
+check($key->hash()===(new FragmentKey('one','g1','fr','test.block',['a'=>1,'b'=>false]))->hash(),'sorted variants');
+check($key->hash()!==(new FragmentKey('one','g1','fr','test.block',['a'=>'1','b'=>false]))->hash(),'typed variants');
+check($store->lookup($key)===null,'first miss'); $store->publish($key,''); check($store->lookup($key)==='','empty hit');
+$other=new FragmentKey('two','g1','fr','test.block');check($store->lookup($other)===null,'site isolation');$store->abort($other);
+$ctx=new FragmentContext($store,'one','g1','fr');
+$state=new State('%s',new Directives(),source_path:'fixture.view.php');
+$compiled=Fragments::compile("@fragment('test.lazy')<?php ++\$calls; echo \$value; ?>@endfragment",$state);
+$run=function()use($compiled,$ctx){$__webkernel_fragments=$ctx;$calls=0;$value='hello';ob_start();eval('?>'.$compiled);return [ob_get_clean(),$calls];};
+check($run()===['hello',1],'miss execution');check($run()===['hello',0],'hit skips producer');
+check(($GLOBALS['webkernel_fragment_metrics']['test.lazy']['render_on_miss']??0)===1,'render-on-miss metric');
+foreach (["@fragment('test.a')@fragment('test.b')@endfragment@endfragment","@endfragment","@fragment('test.a')", "@fragment('test.a')<x-box>@endfragment</x-box>"] as $invalid) {try {Fragments::compile($invalid,$state);throw new RuntimeException('accepted invalid boundary');}catch(InvalidArgumentException){}}
+$compiled=Fragments::compile("@fragment('test.exception')<?php ob_start(); throw new RuntimeException('renderer'); ?>@endfragment",$state);
+$level=ob_get_level();$__webkernel_fragments=$ctx;try {eval('?>'.$compiled);}catch(RuntimeException){}check(ob_get_level()===$level,'exception buffer cleanup');
+$locked=new FragmentKey('one','g1','fr','test.lock');check($store->lookup($locked)===null,'lock first producer');$contender=new FragmentStore($directory,1);check($contender->lookup($locked)===null,'timeout renders locally');$contender->publish($locked,'loser');$store->publish($locked,'winner');check($contender->lookup($locked)==='winner','timeout cannot overwrite');
+foreach(glob($directory.'/*/fragments/*/*.json')?:[] as $file)file_put_contents($file,'corrupt');check($store->lookup($key)===null,'corrupt miss');$store->abort($key);
+check((new FragmentContext())->lookup($key)===null,'disabled context');
+putenv('WEBKERNEL_DISABLE_FRAGMENT_ONE_TEST_BLOCK=1');
+check($ctx->lookup($key)===null,'per-fragment kill switch');
+putenv('WEBKERNEL_DISABLE_FRAGMENT_ONE_TEST_BLOCK');
+putenv('WEBKERNEL_DISABLE_FRAGMENTS_ONE=1');
+check($ctx->lookup($key)===null,'per-site kill switch');
+putenv('WEBKERNEL_DISABLE_FRAGMENTS_ONE');
+echo "Fragment behavior checks passed\n";

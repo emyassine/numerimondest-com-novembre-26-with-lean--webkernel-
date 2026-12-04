@@ -15,6 +15,14 @@ final class SiteRegistry
             throw new RuntimeException('The simple-site.sites configuration must be an array.');
         }
 
+        foreach ($sites as $id => &$site) {
+            if (!is_string($id) || preg_match('/\A[a-zA-Z0-9_-]+\z/', $id) !== 1 || !is_array($site)) {
+                throw new RuntimeException('Simple-site registrations require a stable string ID and site settings.');
+            }
+            $site['id'] = $id;
+        }
+        unset($site);
+
         return $sites;
     }
 
@@ -55,11 +63,7 @@ final class SiteRegistry
     /** @return array<string, mixed> */
     public static function get(string $prefix): array
     {
-        $sites = Config::get('simple-site.sites', []);
-        if (! is_array($sites)) {
-            throw new RuntimeException('The simple-site.sites configuration must be an array.');
-        }
-        foreach ($sites as $site) {
+        foreach (self::all() as $site) {
             if (is_array($site) && is_string($site['prefix'] ?? null) && rtrim($site['prefix'], '/') === rtrim($prefix, '/')) {
                 return $site;
             }

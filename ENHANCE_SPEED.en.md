@@ -230,14 +230,14 @@ On a hit: the `foreach`, attribute building and escaping for the footer links, a
 numerimondes.com is the first site, and at least four more will be built on the same reusable packages. Everything in this document that is specific to numerimondes is an example from that site, not a package contract: `legal.article`, `pricing-policy`, `LegalDocumentPageProvider` (under `app/`, E7), the `nm-studio` config and the `nm-footer` CSS classes (E7, E11). The design must therefore hold for any site, with fast pages by default and dynamic pages wherever a site needs them. These points are **\[P\]** unless marked otherwise.
 
 1. **Two layers.** Packages hold the generic machinery: release snapshot, fragment lookup and publish, `@fragment` compiler support, route and document manifest builder, locale resolution, section builder, lock and metrics. Each site's app holds content, config, providers and views. A package must not mention a site, `nm-`, legal documents or pricing.
-2. **Fragment names carry an owner.** Use `<owner>.<name>`: the package name for package-owned fragments (for example `site-shell.footer`), a site-chosen prefix for site-owned ones. The key already includes the site ID (Part 2 `FragmentKey`), so the same name in two sites cannot collide. Validate the name pattern at compile time and reject a duplicate name inside one template, with file and line.
+2. **Fragment names carry an owner.** Use `<owner>.<name>`: the package name for package-owned fragments (for example `simple-site.footer`), a site-chosen prefix for site-owned ones. The key already includes the site ID (Part 2 `FragmentKey`), so the same name in two sites cannot collide. Validate the name pattern at compile time and reject a duplicate name inside one template, with file and line.
 3. **Site identity comes from registration, not from the request.** Take the site ID from the site registration and the canonical origin and prefix from its config. Never derive either from the Host header.
 4. **Make the document contract generic.** Replace `LegalDocuments` with a site-neutral `DocumentCollection` contract keyed by collection ID (`legal` for numerimondes; `blog`, `help` or others elsewhere): `renderArticle(collection, documentId, pageLocale)` and `searchIndex(collection, pageLocale)`. Supported locales and the fallback come from the site's config, so the hard-coded `.en.md` check in E7 disappears. The section builder has one owner in the package.
 5. **One declaration per site, validated at deploy.** Each site declares supported locales and fallback, currencies, document collections, canonical origin, cache policy (on or off, maximum TTL, storage budget) and optional warm-up list. A site with no declaration renders fully dynamically, which is the safe default.
 6. **Partition storage per site.** Use `<generation>/fragments/<site>/`, with locks scoped per site. Eviction, size limits, metrics, purge and a kill switch then work per site without touching the others. Whether sites share a host, PHP-FPM pool or disk is not in the packet; it decides how far noisy-neighbour effects matter.
 7. **Release and package impact.** A shared package change can affect every site that uses it. Keep an inventory of which site consumes which package revision, and let the generation hash include those revisions so a package change invalidates only the sites that depend on it. This raises the stakes of the P0 runtime question (Part 3): with five or more sites, two diverging runtime trees multiply the risk. Use one source of truth and run the byte-equality CI check per site.
 8. **Dynamic when needed.** Dynamic stays the default; each fragment is an explicit opt-in. A mostly dynamic site (accounts, dashboards, forms) declares few or no fragments and still uses the same composition contract, with private producers evaluated per request. Mutable public data uses revision keys, and a TTL only where the data owner accepts the staleness. A per-site and per-fragment switch turns caching off without a code change or a URL change.
-9. **Shared chrome takes site values as input.** The footer in 1.9 is a package candidate (`site-shell.footer`). Company name, location, links and whether to show timing must arrive as props or site config. The `nm-` prefix and `nm-studio` config are numerimondes-specific; whether the package keeps a neutral prefix or a per-site prefix setting is a decision for the owner.
+9. **Shared chrome takes site values as input.** The footer in 1.9 is a simple-site component (`simple-site.footer`). Company name, location, links and whether to show timing must arrive as props or site config. The `nm-` prefix and `nm-studio` config are numerimondes-specific; whether the package keeps a neutral prefix or a per-site prefix setting is a decision for the owner.
 10. **Budgets and measurement per site.** The 29 ms target was set for numerimondes. Each new site sets its own budget and runs the same benchmark protocol (1.6) on its own staging release. Metrics carry bounded `site` and `fragment` labels.
 
 ### Onboarding checklist for a new site
@@ -260,7 +260,7 @@ numerimondes.com is the first site, and at least four more will be built on the 
 
 ## 1.11 Ownership in webkernel packages, and staying dynamic **\[Amended\]**
 
-Two decisions from the maintainer, now part of the design: (a) every mechanism lives in a reusable `webkernel/packages` package, and the site apps only hold content, config and thin glue; (b) the site must stay as dynamic as PHP allows, with invalidation that happens automatically. Package names below are proposals to reconcile with the existing packages seen in the packet (`cache`, `view`, `simple-site`, `service-provider`, `i18n`, `http-runtime`, `commands`).
+Two decisions from the maintainer, now part of the design: (a) every mechanism lives in a reusable `webkernel/packages` package, and the site apps only hold content, config and thin glue; (b) the site must stay as dynamic as PHP allows, with invalidation that happens automatically. Consolidated by the maintainer: fragment caching, site chrome and document collections all live in simple-site. Existing packages seen in the packet (`cache`, `view`, `simple-site`, `service-provider`, `i18n`, `http-runtime`, `commands`).
 
 ### Rule for where code goes
 
@@ -270,17 +270,43 @@ If two sites would write the same code, it belongs in a package. If only content
 
 | Mechanism | Owning package | What stays in each site |
 | --- | --- | --- |
-| `@fragment` directive, compiler support, inline hit/miss code (Part 1, Q3) | `view` | Fragment names and boundaries inside its own templates |
-| Fragment store: lookup, publish, atomic write, per-key lock, metrics, data-only payload | `cache` (existing, E9), as a fragment store beside `Repository`; decide dependency ownership first (Part 3, P1) | Cache policy in the site declaration |
+| `@fragment` directive and inline hit/miss code (Part 1, Q3) | `simple-site`, registering the directive through the declared view directives mechanism (E1/E2). `view` changes only if its directive API cannot express a paired, capturing directive (unverified) | Fragment names and boundaries inside its own templates |
+| Fragment store: lookup, publish, atomic write, per-key lock, metrics, data-only payload | `simple-site`, as a small store of its own with no dependency on `cache` (it is absent from the inspected lockfile, Part 3 P1, and its file store serializes values, E9) | Cache policy in the site declaration |
 | Per-request release snapshot | `service-provider` (owner of `DeploymentLock`, E3), consumed by `http-runtime` | Nothing |
 | Request scope: site, locale, snapshot, nonce; `Server-Timing` header | `http-runtime` | Nothing |
 | Locale resolved before providers; clearing of static locale state | `simple-site`, with `i18n` | Supported locales and fallback in the site declaration |
 | Route and document manifest, built at deploy as one more builder (the mechanism in E4) | `simple-site` | Route declarations and provider classes |
-| Document collections: Markdown, fallback selection, heading IDs, `RenderedArticle`, search index | new package, for example `documents` | Collection config, content files, wording (company tokens) |
-| Shared chrome such as the footer from 1.9, taking site values as input | new package, for example `site-shell`, or the existing component package if one exists | Company data, links, CSS prefix, whether timing is shown |
+| Document collections: Markdown, fallback selection, heading IDs, `RenderedArticle`, search index | `simple-site`, with collections listed in its config | The collection entries in config, content files, wording |
+| Shared chrome such as the footer from 1.9, taking site values as input | `simple-site` components | Company data, links, CSS prefix, whether timing is shown |
 | CSRF, session, nonce | existing packages, unchanged | Nothing |
 
 The provider base class in `simple-site` should expose cheap identity and metadata first and run expensive work lazily (Part 2, worked example), so every future site gets that behavior by extending it.
+
+### Consolidation in `simple-site` **\[Amended\]**
+
+Decision: no separate `documents`, `site-shell` or fragment-cache package. They become parts of `simple-site`, and collections are simply listed in its config. Reasons: the site flow already passes through `simple-site` (E5, E6), so locale, document identity, fragments and chrome share one request context; one package means one release to reconcile with the P0 runtime question; and a new site gets everything by declaring it.
+
+Illustrative collection declaration in the site's `simple-site` config. The key names are not verified against the existing config shape, and it generalizes the `legal-documents.documents` entries seen in E7 (a `content` path and a `company_tokens` flag per document):
+
+```php
+'collections' => [
+    'legal' => [
+        'directory'      => 'content/legal',   // <id>.<locale>.md
+        'locales'        => ['en', 'fr', 'ar'],
+        'fallback'       => 'en',
+        'company_tokens' => true,
+        'search'         => true,
+    ],
+],
+```
+
+The old per-site legal config and `LegalDocumentPageProvider` are removed in the same change, not kept beside the new path.
+
+Trade-offs to accept knowingly:
+
+- `simple-site` grows. Keep clear internal namespaces (fragments, collections, shell) so any part can be split out later without changing its public API.
+- A site that is not built on `simple-site` would not get these features. All the sites mentioned so far appear to use it, but that is an inference.
+- The fragment store duplicates a little of what the `cache` package does (atomic write, lock). That is deliberate: it avoids a new dependency and keeps the stored payload data-only. If `cache` later becomes a declared dependency of every site, the store can delegate to it.
 
 ### Staying dynamic: nothing is blocked, nothing needs a manual purge **\[P\]**
 
@@ -294,19 +320,37 @@ Caching must be an optimization on top of dynamic PHP, never a second source of 
 6. **Escape hatches, no redeploy.** Switches per site and per fragment; a bypass for authorized previews so editors see unpublished changes; development bypass by default (Part 2); and a `cache:clear` command that accepts a site or a name prefix.
 7. **Never a hard dependency.** If the receipt, a manifest or a token cannot be read, the request still renders dynamically and records the failure.
 
+### Authoring rule: a plain `@fragment` is enough **\[Amended\]**
+
+A template author writes only `@fragment('name')` ... `@endfragment`. Nothing else is required, and nobody hand-hashes inputs in a template. Site, generation (or file fingerprint in dynamic mode), effective locale and the declared data revision tokens are added by the engine.
+
+```blade
+@fragment('simple-site.footer')
+    ...
+@endfragment
+```
+
+Why a hand-built variant list such as `['links' => hash('sha256', json_encode($nav_items['footer'])), 'company' => hash(...)]` is the wrong design:
+
+1. **It defeats the purpose.** `$nav_items` and `$studio_config` are built before the fragment starts, and the `json_encode` plus `sha256` runs on every request, hit or miss. A hit would pay for the producer plus the hashing, which is the opposite of "a cache hit skips its producer" (Part 2).
+2. **It is manual and easy to get wrong.** A forgotten input means stale or wrong output; a wrong input means no sharing.
+3. **It is unnecessary here.** The company data and footer links come from config and released files, which the generation (deployed) or the file fingerprint (dynamic mode) already covers.
+
+Where an input really does vary per request on public data (for example a currency), it is declared once at the source: the data owner exposes a revision token, or the fragment lists a validated named variant from a registered set (Part 2, item 5 of Locale, files and invalidation). It is never a hash computed in the template. If `$nav_items` turns out to depend on session or permissions, the footer is not eligible (1.9, F13), and the answer is to keep that part dynamic, not to hash it.
+
 ### Delivery order: benefit from the first release, built in the right place
 
 Build each piece directly in its package with numerimondes as the first consumer. Do not create temporary app-level copies. The order below is by expected value and risk; the ordering is an estimate, and no millisecond saving is claimed without a trace.
 
 | Step | Change | Package | Benefit from this step |
 | --- | --- | --- | --- |
-| 1 | Remove the second footer fetch; add `Server-Timing` (1.9) | `http-runtime`, footer component | One document request fewer per browser page view; correct timing numbers for every later measurement |
+| 1 | Remove the second footer fetch; add `Server-Timing` (1.9) | `http-runtime`, footer component in `simple-site` | One document request fewer per browser page view; correct timing numbers for every later measurement |
 | 2 | Resolve locale before the provider (F1) | `simple-site` | Correct localized provider work; prerequisite for steps 3 and 4 |
-| 3 | Document collections with file-fingerprint caching of article and search index | `documents` (new) | Legal pages stop re-parsing Markdown and rebuilding the corpus on every request, and work automatically in dynamic mode |
+| 3 | Document collections from `simple-site` config, with file-fingerprint caching of article and search index | `simple-site` | Legal pages stop re-parsing Markdown and rebuilding the corpus on every request, and work automatically in dynamic mode |
 | 4 | Route and document manifest at deploy | `simple-site` | Provider URLs stop enumerating all pages (F2) |
 | 5 | Per-request release snapshot | `service-provider`, `http-runtime` | Consistent code and fragments across a deployment; fewer receipt reads |
-| 6 | `@fragment` and the fragment store | `view`, `cache` | Reusable public blocks on every site, with data-token invalidation |
-| 7 | Shared chrome package, then onboarding of the next sites | `site-shell`, site declarations | New sites get all of the above by declaration |
+| 6 | `@fragment` and the fragment store | `simple-site` (plus `view` only if the directive API requires it) | Reusable public blocks on every site, with data-token invalidation |
+| 7 | Onboarding of the next sites by declaration | `simple-site` config | New sites get all of the above by declaration |
 
 Each step must pass the acceptance scenarios in Part 2 for the sites that use it. A step that fails its measurement is reverted, not patched around (Part 3 review deliverable).
 
@@ -315,7 +359,7 @@ Each step must pass the acceptance scenarios in Part 2 for the sites that use it
 | Gap | How the maintainer can obtain it |
 | --- | --- |
 | What the existing `cache` package's `FileStore` does about locking, atomic writes and deserialization | Read `FileStore` and the lock classes in the central tree |
-| Whether a `documents`-like or component package already exists | List `webkernel/packages` in both trees |
+| Whether the `view` directive API can express a paired, capturing directive such as `@fragment` | Read how directives are declared and compiled in `view` (the `webkernel_view_directives` declarations, E1) and in `Pipeline.php` |
 | How often file stats cost on the target storage | Time `stat` calls on the staging disk under load |
 | Which data owners can advance a revision in their write path | List the writers for catalogue, prices and currency rates |
 

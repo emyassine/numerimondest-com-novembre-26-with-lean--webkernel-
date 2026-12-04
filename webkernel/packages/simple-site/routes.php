@@ -31,6 +31,7 @@ foreach ($sites as $siteKey => $site) {
     if (! is_string($siteKey) || ! preg_match('/\A[a-zA-Z0-9_-]+\z/', $siteKey) || ! is_array($site)) {
         continue;
     }
+    $site['id'] = $siteKey;
     $prefix = $site['prefix'] ?? null;
     if (! is_string($prefix) || ! str_starts_with($prefix, '/') || str_contains($prefix, '{')) {
         continue;

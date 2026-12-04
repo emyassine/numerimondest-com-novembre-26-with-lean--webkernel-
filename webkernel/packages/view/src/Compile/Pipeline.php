@@ -27,6 +27,7 @@ final class Pipeline
             static fn (array $match): string => Markdown::compileView($match[1], $state->echo_format),
             $source,
         ) ?? $source;
+        $source = Fragments::compile($source, $state);
         $source = Components::defer_slots($source);
 
         // Livewire and Filament templates use Blade's `$this` for the current

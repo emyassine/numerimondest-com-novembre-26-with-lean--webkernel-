@@ -12,6 +12,23 @@ use RuntimeException;
 /** Reads the root deployment receipt and resolves immutable artifact paths. */
 final class DeploymentLock
 {
+    /** @var array<string, array|null> Request-local snapshots, including dynamic mode. */
+    private static array $snapshots = [];
+    private static bool $requestActive = false;
+
+    public static function beginRequest(): void
+    {
+        self::$snapshots = [];
+        self::$requestActive = true;
+        self::$recovery_deployment_requested = false;
+    }
+
+    public static function endRequest(): void
+    {
+        self::$snapshots = [];
+        self::$requestActive = false;
+    }
+
     private static bool $build_mode = false;
     private static bool $recovery_deployment_requested = false;
 
@@ -44,7 +61,21 @@ final class DeploymentLock
         if (self::$build_mode) {
             return null;
         }
-        $path = rtrim($root_path, '/\\').'/platform-cache.lock';
+        $root = rtrim($root_path, '/\\');
+        if (self::$requestActive && array_key_exists($root, self::$snapshots)) {
+            return self::$snapshots[$root];
+        }
+        $snapshot = self::readReceipt($root);
+        if (self::$requestActive) {
+            self::$snapshots[$root] = $snapshot;
+        }
+
+        return $snapshot;
+    }
+
+    private static function readReceipt(string $root_path): ?array
+    {
+        $path = $root_path.'/platform-cache.lock';
         clearstatcache(true, $path);
         if (! is_file($path)) {
             return null;
