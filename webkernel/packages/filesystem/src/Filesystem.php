@@ -18,6 +18,7 @@ use RuntimeException;
 use SplFileObject;
 use Symfony\Component\Filesystem\Filesystem as SymfonyFilesystem;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Finder\SplFileInfo;
 use Symfony\Component\Mime\MimeTypes;
 
 class Filesystem
@@ -53,7 +54,7 @@ class Filesystem
      * @param  bool  $lock
      * @return string
      *
-     * @throws \Webkernel\Filesystem\Contracts\FileNotFoundException
+     * @throws FileNotFoundException
      */
     public function get($path, $lock = false)
     {
@@ -72,7 +73,7 @@ class Filesystem
      * @param  bool  $lock
      * @return array
      *
-     * @throws \Webkernel\Filesystem\Contracts\FileNotFoundException
+     * @throws FileNotFoundException
      */
     public function json($path, $flags = 0, $lock = false)
     {
@@ -115,7 +116,7 @@ class Filesystem
      * @param  array  $data
      * @return mixed
      *
-     * @throws \Webkernel\Filesystem\Contracts\FileNotFoundException
+     * @throws FileNotFoundException
      */
     public function getRequire($path, array $data = [])
     {
@@ -140,7 +141,7 @@ class Filesystem
      * @param  array  $data
      * @return mixed
      *
-     * @throws \Webkernel\Filesystem\Contracts\FileNotFoundException
+     * @throws FileNotFoundException
      */
     public function requireOnce($path, array $data = [])
     {
@@ -162,9 +163,9 @@ class Filesystem
      * Get the contents of a file one line at a time.
      *
      * @param  string  $path
-     * @return \Webkernel\Utilities\LazyCollection
+     * @return LazyCollection
      *
-     * @throws \Webkernel\Filesystem\Contracts\FileNotFoundException
+     * @throws FileNotFoundException
      */
     public function lines($path)
     {
@@ -586,7 +587,7 @@ class Filesystem
      *
      * @param  string  $directory
      * @param  bool  $hidden
-     * @return \Symfony\Component\Finder\SplFileInfo[]
+     * @return SplFileInfo[]
      */
     public function files($directory, $hidden = false, array|string|int $depth = 0)
     {
@@ -601,7 +602,7 @@ class Filesystem
      *
      * @param  string  $directory
      * @param  bool  $hidden
-     * @return \Symfony\Component\Finder\SplFileInfo[]
+     * @return SplFileInfo[]
      */
     public function allFiles($directory, $hidden = false)
     {

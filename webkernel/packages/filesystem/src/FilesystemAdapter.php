@@ -39,11 +39,12 @@ use Webkernel\Filesystem\Storage\UnableToWriteFile;
 use Webkernel\Filesystem\Storage\Visibility;
 use Webkernel\Filesystem\Storage\WhitespacePathNormalizer;
 use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UriInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * @mixin \Webkernel\Filesystem\Storage\FilesystemOperator
+ * @mixin FilesystemOperator
  */
 class FilesystemAdapter implements CloudFilesystemContract
 {
@@ -71,14 +72,14 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * The Flysystem filesystem implementation.
      *
-     * @var \Webkernel\Filesystem\Storage\FilesystemOperator
+     * @var FilesystemOperator
      */
     protected $driver;
 
     /**
      * The Flysystem adapter implementation.
      *
-     * @var \Webkernel\Filesystem\Storage\FilesystemAdapter
+     * @var StorageAdapter
      */
     protected $adapter;
 
@@ -92,7 +93,7 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * The Flysystem PathPrefixer instance.
      *
-     * @var \Webkernel\Filesystem\Storage\PathPrefixer
+     * @var PathPrefixer
      */
     protected $prefixer;
 
@@ -120,8 +121,8 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Create a new filesystem adapter instance.
      *
-     * @param  \Webkernel\Filesystem\Storage\FilesystemOperator  $driver
-     * @param  \Webkernel\Filesystem\Storage\FilesystemAdapter  $adapter
+     * @param  FilesystemOperator  $driver
+     * @param  StorageAdapter  $adapter
      * @param  array  $config
      */
     public function __construct(FilesystemOperator $driver, StorageAdapter $adapter, array $config = [])
@@ -255,7 +256,7 @@ class FilesystemAdapter implements CloudFilesystemContract
      * @param  string|null  $name
      * @param  array  $headers
      * @param  string|null  $disposition
-     * @return \Symfony\Component\HttpFoundation\StreamedResponse
+     * @return StreamedResponse
      *
      * @throws UnableToRetrieveMetadata
      */
@@ -290,11 +291,11 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Create a streamed download response for a given file.
      *
-     * @param  \Symfony\Component\HttpFoundation\Request  $request
+     * @param  Request  $request
      * @param  string  $path
      * @param  string|null  $name
      * @param  array  $headers
-     * @return \Symfony\Component\HttpFoundation\StreamedResponse
+     * @return StreamedResponse
      *
      * @throws UnableToRetrieveMetadata
      */
@@ -311,7 +312,7 @@ class FilesystemAdapter implements CloudFilesystemContract
      * @param  string  $path
      * @param  string|null  $name
      * @param  array  $headers
-     * @return \Symfony\Component\HttpFoundation\StreamedResponse
+     * @return StreamedResponse
      *
      * @throws UnableToRetrieveMetadata
      */
@@ -337,7 +338,7 @@ class FilesystemAdapter implements CloudFilesystemContract
      * Write the contents of a file.
      *
      * @param  string  $path
-     * @param  \Psr\Http\Message\StreamInterface|\Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string|resource  $contents
+     * @param  StreamInterface|File|UploadedFile|string|resource  $contents
      * @param  mixed  $options
      * @return string|bool
      */
@@ -381,8 +382,8 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Store the uploaded file on the disk.
      *
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string  $path
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string|array|null  $file
+     * @param  File|UploadedFile|string  $path
+     * @param  File|UploadedFile|string|array|null  $file
      * @param  mixed  $options
      * @return string|false
      */
@@ -403,8 +404,8 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Store the uploaded file on the disk with a given name.
      *
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string  $path
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string|array|null  $file
+     * @param  File|UploadedFile|string  $path
+     * @param  File|UploadedFile|string|array|null  $file
      * @param  string|array|null  $name
      * @param  mixed  $options
      * @return string|false
@@ -584,7 +585,7 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Copy a file to another disk.
      *
-     * @param  \UnitEnum|string|\Webkernel\Filesystem\Contracts\Filesystem  $disk
+     * @param  \UnitEnum|string|FilesystemContract  $disk
      * @param  string  $from
      * @param  string|null  $to
      * @return bool
@@ -617,7 +618,7 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Move a file to another disk.
      *
-     * @param  \UnitEnum|string|\Webkernel\Filesystem\Contracts\Filesystem  $disk
+     * @param  \UnitEnum|string|FilesystemContract  $disk
      * @param  string  $from
      * @param  string|null  $to
      * @return bool
@@ -883,9 +884,9 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Replace the scheme, host and port of the given UriInterface with values from the given URL.
      *
-     * @param  \Psr\Http\Message\UriInterface  $uri
+     * @param  UriInterface  $uri
      * @param  string  $url
-     * @return \Psr\Http\Message\UriInterface
+     * @return UriInterface
      */
     protected function replaceBaseUrl($uri, $url)
     {
@@ -1007,7 +1008,7 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Get the Flysystem driver.
      *
-     * @return \Webkernel\Filesystem\Storage\FilesystemOperator
+     * @return FilesystemOperator
      */
     public function getDriver()
     {
@@ -1017,7 +1018,7 @@ class FilesystemAdapter implements CloudFilesystemContract
     /**
      * Get the Flysystem adapter.
      *
-     * @return \Webkernel\Filesystem\Storage\FilesystemAdapter
+     * @return StorageAdapter
      */
     public function getAdapter()
     {

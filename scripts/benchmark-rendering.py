@@ -47,6 +47,10 @@ def sample(url):
         body_text = open(body.name, encoding='utf-8', errors='replace').read(8192)
         app_match = re.search(r'(?:^Server-Timing:|,)\s*app;dur=([0-9.]+)', raw_headers, re.I | re.M)
         server_ms = float(app_match.group(1)) if app_match else None
+        generation_match = re.search(r'(?:^Server-Timing:|,)\s*generation;desc="?([a-f0-9]{32}|dynamic)"?', raw_headers, re.I | re.M)
+        fragments_match = re.search(r'fragments;desc="([^"]+)"', raw_headers, re.I)
+        documents_match = re.search(r'documents;desc="([^"]+)"', raw_headers, re.I)
+        profile_observed = bool(re.search(r'phase_preflight;dur=', raw_headers, re.I))
         status = int(status_text)
         error_body = bool(re.search(r'<title>[^<]*(?:error|forbidden|not found)[^<]*</title>', body_text, re.I))
         valid = status < 400 and not error_body and content_type.lower().startswith('text/html')
@@ -54,6 +58,10 @@ def sample(url):
             'status': status,
             'content_type': content_type,
             'server_ms': server_ms,
+            'generation': generation_match.group(1) if generation_match else None,
+            'profile_observed': profile_observed,
+            'fragment_cache': fragments_match.group(1) if fragments_match else None,
+            'document_cache': documents_match.group(1) if documents_match else None,
             'ttfb_ms': float(ttfb_text) * 1000,
             'valid_html_sample': valid,
         }
@@ -79,12 +87,13 @@ for url in args.urls:
     print(json.dumps({
         'url': url,
         'scenario': args.scenario,
-        'generation': args.generation,
+        'generation': args.generation if args.generation != 'unknown' else sorted({result['generation'] for result in results if result['generation']}) or 'unknown',
         'locale': args.locale,
         'currency': args.currency or None,
         'authenticated': bool(args.cookie),
         'concurrency': args.concurrency,
         'profile': args.profile,
+        'profile_observed': any(result['profile_observed'] for result in results),
         'sample_count': args.samples,
         'valid_count': len(valid),
         'excluded_count': len(results) - len(valid),

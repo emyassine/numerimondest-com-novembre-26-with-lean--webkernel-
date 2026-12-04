@@ -709,8 +709,10 @@ final class Engine
     private function include_view(string $view): void
     {
         static $profile_request = null;
+        static $render_depth = 0;
         $profile_request ??= (\getenv('WEBKERNEL_PROFILE_REQUEST') ?: '') === '1';
-        $phase_started_at = $profile_request ? \hrtime(true) : 0;
+        $measure_view = $profile_request && $render_depth === 0;
+        $phase_started_at = $measure_view ? \hrtime(true) : 0;
         $view = $this->qualify_view($view);
         $this->ensure_compiled($view);
         $compiled = $this->compiled_file($view);
@@ -719,7 +721,7 @@ final class Engine
             $this->compile_view($view, true);
             $compiled = $this->compiled_file($view);
         }
-        if ($profile_request) {
+        if ($measure_view) {
             $GLOBALS['webkernel_request_phase_timings']['view_cache_check'] = ($GLOBALS['webkernel_request_phase_timings']['view_cache_check'] ?? 0.0) + ((\hrtime(true) - $phase_started_at) / 1e6);
             $phase_started_at = \hrtime(true);
         }
@@ -729,11 +731,12 @@ final class Engine
             throw new \RuntimeException($this->templates->explain($view).$ref);
         }
         $template = $this->templates->find($view);
-        if ($profile_request) {
+        if ($measure_view) {
             $GLOBALS['webkernel_request_phase_timings']['view_template_lookup'] = ($GLOBALS['webkernel_request_phase_timings']['view_template_lookup'] ?? 0.0) + ((\hrtime(true) - $phase_started_at) / 1e6);
             $phase_started_at = \hrtime(true);
         }
         $this->render_stack[] = ['view' => $view, 'template' => $template];
+        if ($profile_request) ++$render_depth;
         try {
             if (\function_exists('webkernel_profile_enter')) {
                 \webkernel_profile_enter($compiled);
@@ -741,7 +744,7 @@ final class Engine
                     $this->evaluate($compiled, $this->variables);
                 } finally {
                     \webkernel_profile_leave();
-                    if ($profile_request) {
+                    if ($measure_view) {
                         $GLOBALS['webkernel_request_phase_timings']['view_evaluate'] = ($GLOBALS['webkernel_request_phase_timings']['view_evaluate'] ?? 0.0) + ((\hrtime(true) - $phase_started_at) / 1e6);
                     }
                 }
@@ -749,10 +752,11 @@ final class Engine
                 return;
             }
             $this->evaluate($compiled, $this->variables);
-            if ($profile_request) {
+            if ($measure_view) {
                 $GLOBALS['webkernel_request_phase_timings']['view_evaluate'] = ($GLOBALS['webkernel_request_phase_timings']['view_evaluate'] ?? 0.0) + ((\hrtime(true) - $phase_started_at) / 1e6);
             }
         } finally {
+            if ($profile_request) --$render_depth;
             array_pop($this->render_stack);
         }
     }

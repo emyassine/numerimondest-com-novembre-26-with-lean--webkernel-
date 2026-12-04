@@ -12,6 +12,11 @@ final class SiteFragments
     public static function serverTiming(): string
     {
         $entries = ['app;dur='.number_format(request_time(), 3, '.', '')];
+        $release = DeploymentLock::read(base_path());
+        $generation = is_array($release) && is_string($release['generation'] ?? null)
+            ? $release['generation']
+            : 'dynamic';
+        $entries[] = 'generation;desc="'.$generation.'"';
         if ((getenv('WEBKERNEL_PROFILE_REQUEST') ?: '') !== '1') return implode(', ', $entries);
 
         foreach (['webkernel_http_phase_timings', 'webkernel_request_phase_timings'] as $global) {
@@ -21,6 +26,18 @@ final class SiteFragments
                 if (!is_string($name) || !is_numeric($duration)) continue;
                 $label = preg_replace('/[^a-zA-Z0-9_-]/', '_', $name) ?? 'phase';
                 $entries[] = 'phase_'.$label.';dur='.number_format((float)$duration, 3, '.', '');
+            }
+        }
+        if ((getenv('WEBKERNEL_PROFILE_VIEWS') ?: '') === '1') {
+            $views = $GLOBALS['webkernel_view_exclusive_metrics'] ?? [];
+            if (is_array($views)) {
+                arsort($views, SORT_NUMERIC);
+                foreach (array_slice($views, 0, 12, true) as $view => $duration) {
+                    if (!is_string($view) || !is_numeric($duration)) continue;
+                    $label = preg_replace('/[^a-zA-Z0-9_-]+/', '_', $view) ?? 'view';
+                    $label = trim(substr($label, 0, 40), '_');
+                    $entries[] = 'view_'.$label.'_'.substr(hash('sha256', $view), 0, 6).';dur='.number_format((float)$duration, 3, '.', '');
+                }
             }
         }
         $fragments = $GLOBALS['webkernel_fragment_metrics'] ?? [];

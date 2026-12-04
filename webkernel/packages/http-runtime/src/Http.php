@@ -41,6 +41,9 @@ final class Http
         self::$site_configuration_root = null;
         $GLOBALS['webkernel_request_started_at'] = hrtime(true);
         $GLOBALS['webkernel_fragment_metrics'] = [];
+        $GLOBALS['webkernel_document_metrics'] = [];
+        $GLOBALS['webkernel_request_phase_timings'] = [];
+        $GLOBALS['webkernel_http_phase_timings'] = [];
         DeploymentLock::beginRequest();
         try {
             self::dispatch();

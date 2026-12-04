@@ -7,21 +7,23 @@
 
 namespace Webkernel\HttpFoundation;
 
-use \Webkernel\Accounts\Access\AuthorizationException;
-use \Webkernel\Accounts\Access\Response;
-use \Webkernel\Container\Container;
-use \Webkernel\Validation\Contracts\Factory as ValidationFactory;
-use \Webkernel\Validation\Contracts\ValidatesWhenResolved;
-use \Webkernel\Validation\Contracts\Validator;
-use \Webkernel\HttpFoundation\Attributes\ErrorBag;
-use \Webkernel\HttpFoundation\Attributes\FailOnUnknownFields;
-use \Webkernel\HttpFoundation\Attributes\RedirectTo;
-use \Webkernel\HttpFoundation\Attributes\RedirectToRoute;
-use \Webkernel\HttpFoundation\Attributes\StopOnFirstFailure;
-use \Webkernel\HttpFoundation\Request;
-use \Webkernel\Route\Redirector;
-use \Webkernel\Utilities\Arr;
-use \Webkernel\Validation\ValidatesWhenResolvedTrait;
+use Webkernel\Accounts\Access\AuthorizationException;
+use Webkernel\Accounts\Access\Response;
+use Webkernel\Container\Container;
+use Webkernel\Validation\Contracts\Factory as ValidationFactory;
+use Webkernel\Validation\Contracts\ValidatesWhenResolved;
+use Webkernel\Validation\Contracts\Validator;
+use Webkernel\HttpFoundation\Attributes\ErrorBag;
+use Webkernel\HttpFoundation\Attributes\FailOnUnknownFields;
+use Webkernel\HttpFoundation\Attributes\RedirectTo;
+use Webkernel\HttpFoundation\Attributes\RedirectToRoute;
+use Webkernel\HttpFoundation\Attributes\StopOnFirstFailure;
+use Webkernel\HttpFoundation\Request;
+use Webkernel\Route\Redirector;
+use Webkernel\Utilities\Arr;
+use Webkernel\Utilities\ValidatedInput;
+use Webkernel\Validation\ValidationException;
+use Webkernel\Validation\ValidatesWhenResolvedTrait;
 use ReflectionClass;
 
 class FormRequest extends Request implements ValidatesWhenResolved
@@ -31,14 +33,14 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * The container instance.
      *
-     * @var \Webkernel\Container\Container
+     * @var Container
      */
     protected $container;
 
     /**
      * The redirector instance.
      *
-     * @var \Webkernel\Route\Redirector
+     * @var Redirector
      */
     protected $redirector;
 
@@ -80,7 +82,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * The validator instance.
      *
-     * @var \Webkernel\Validation\Contracts\Validator
+     * @var Validator
      */
     protected $validator;
 
@@ -94,7 +96,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Get the validator instance for the request.
      *
-     * @return \Webkernel\Validation\Contracts\Validator
+     * @return Validator
      */
     protected function getValidatorInstance()
     {
@@ -171,8 +173,8 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Create the default validator instance.
      *
-     * @param  \Webkernel\Validation\Contracts\Factory  $factory
-     * @return \Webkernel\Validation\Contracts\Validator
+     * @param  ValidationFactory  $factory
+     * @return Validator
      */
     protected function createDefaultValidator(ValidationFactory $factory)
     {
@@ -231,7 +233,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Validate that no unknown fields were sent as input.
      *
-     * @param  \Webkernel\Validation\Contracts\Validator  $validator
+     * @param  Validator  $validator
      * @return void
      */
     protected function validateNoUnknownFields(Validator $validator): void
@@ -311,10 +313,10 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Handle a failed validation attempt.
      *
-     * @param  \Webkernel\Validation\Contracts\Validator  $validator
+     * @param  Validator  $validator
      * @return void
      *
-     * @throws \Webkernel\Validation\ValidationException
+     * @throws ValidationException
      */
     protected function failedValidation(Validator $validator)
     {
@@ -347,7 +349,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
      *
      * @return bool
      *
-     * @throws \Webkernel\Accounts\Access\AuthorizationException
+     * @throws AuthorizationException
      */
     protected function passesAuthorization()
     {
@@ -365,7 +367,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
      *
      * @return void
      *
-     * @throws \Webkernel\Accounts\Access\AuthorizationException
+     * @throws AuthorizationException
      */
     protected function failedAuthorization()
     {
@@ -376,9 +378,9 @@ class FormRequest extends Request implements ValidatesWhenResolved
      * Get a validated input container for the validated input.
      *
      * @param  array<int, string>|null  $keys
-     * @return ($keys is array ? array<string, mixed> : \Webkernel\Utilities\ValidatedInput)
+     * @return ($keys is array ? array<string, mixed> : ValidatedInput)
      *
-     * @throws \Webkernel\Validation\ValidationException
+     * @throws ValidationException
      */
     public function safe(?array $keys = null)
     {
@@ -424,7 +426,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
      *
      * @param  array<int, class-string>  $attributes
      * @param  array<int, string>  $properties
-     * @return \ReflectionClass<\Webkernel\HttpFoundation\FormRequest>|null
+     * @return ReflectionClass<FormRequest>|null
      */
     protected function nearestClassWithAttribute(array $attributes, array $properties = [])
     {
@@ -462,7 +464,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Set the Validator instance.
      *
-     * @param  \Webkernel\Validation\Contracts\Validator  $validator
+     * @param  Validator  $validator
      * @return $this
      */
     public function setValidator(Validator $validator)
@@ -475,7 +477,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Set the Redirector instance.
      *
-     * @param  \Webkernel\Route\Redirector  $redirector
+     * @param  Redirector  $redirector
      * @return $this
      */
     public function setRedirector(Redirector $redirector)
@@ -488,7 +490,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Set the container implementation.
      *
-     * @param  \Webkernel\Container\Container  $container
+     * @param  Container  $container
      * @return $this
      */
     public function setContainer(Container $container)

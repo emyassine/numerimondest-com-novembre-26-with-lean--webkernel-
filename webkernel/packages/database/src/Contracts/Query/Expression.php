@@ -15,7 +15,7 @@ interface Expression
     /**
      * Get the value of the expression.
      *
-     * @param  \Webkernel\Database\Grammar  $grammar
+     * @param  Grammar  $grammar
      * @return string|int|float
      */
     public function getValue(Grammar $grammar);

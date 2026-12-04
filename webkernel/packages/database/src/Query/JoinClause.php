@@ -9,6 +9,10 @@
 namespace Webkernel\Database\Query;
 
 use Closure;
+use Webkernel\Database\ConnectionInterface;
+use Webkernel\Database\Contracts\Query\Expression;
+use Webkernel\Database\Query\Grammars\Grammar;
+use Webkernel\Database\Query\Processors\Processor;
 
 class JoinClause extends Builder
 {
@@ -22,28 +26,28 @@ class JoinClause extends Builder
     /**
      * The table the join clause is joining to.
      *
-     * @var \Webkernel\Database\Contracts\Query\Expression|string
+     * @var Expression|string
      */
     public $table;
 
     /**
      * The connection of the parent query builder.
      *
-     * @var \Webkernel\Database\ConnectionInterface
+     * @var ConnectionInterface
      */
     protected $parentConnection;
 
     /**
      * The grammar of the parent query builder.
      *
-     * @var \Webkernel\Database\Query\Grammars\Grammar
+     * @var Grammar
      */
     protected $parentGrammar;
 
     /**
      * The processor of the parent query builder.
      *
-     * @var \Webkernel\Database\Query\Processors\Processor
+     * @var Processor
      */
     protected $parentProcessor;
 
@@ -57,7 +61,7 @@ class JoinClause extends Builder
     /**
      * Create a new join clause instance.
      *
-     * @param  \Webkernel\Database\Query\Builder  $parentQuery
+     * @param  Builder  $parentQuery
      * @param  string  $type
      * @param  string  $table
      */
@@ -87,9 +91,9 @@ class JoinClause extends Builder
      *
      * on `contacts`.`user_id` = `users`.`id` and `contacts`.`info_id` = `info`.`id`
      *
-     * @param  \Closure|\Webkernel\Database\Contracts\Query\Expression|string  $first
+     * @param  Closure|Expression|string  $first
      * @param  string|null  $operator
-     * @param  \Webkernel\Database\Contracts\Query\Expression|string|null  $second
+     * @param  Expression|string|null  $second
      * @param  string  $boolean
      * @return $this
      *
@@ -107,10 +111,10 @@ class JoinClause extends Builder
     /**
      * Add an "or on" clause to the join.
      *
-     * @param  \Closure|\Webkernel\Database\Contracts\Query\Expression|string  $first
+     * @param  Closure|Expression|string  $first
      * @param  string|null  $operator
-     * @param  \Webkernel\Database\Contracts\Query\Expression|string|null  $second
-     * @return \Webkernel\Database\Query\JoinClause
+     * @param  Expression|string|null  $second
+     * @return JoinClause
      */
     public function orOn($first, $operator = null, $second = null)
     {
@@ -120,7 +124,7 @@ class JoinClause extends Builder
     /**
      * Get a new instance of the join clause builder.
      *
-     * @return \Webkernel\Database\Query\JoinClause
+     * @return JoinClause
      */
     public function newQuery()
     {
@@ -130,7 +134,7 @@ class JoinClause extends Builder
     /**
      * Create a new query instance for sub-query.
      *
-     * @return \Webkernel\Database\Query\Builder
+     * @return Builder
      */
     protected function forSubQuery()
     {
@@ -140,7 +144,7 @@ class JoinClause extends Builder
     /**
      * Create a new parent query instance.
      *
-     * @return \Webkernel\Database\Query\Builder
+     * @return Builder
      */
     protected function newParentQuery()
     {

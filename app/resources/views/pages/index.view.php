@@ -1,4 +1,5 @@
-<x-studio::page title="Numerimondes — Ideas, Strategy, Execution" description="Independent consulting and solutions based in Casablanca, Morocco. Business insight, technology and specialist expertise for lasting value." robots="index,follow" :page-width="['desktop' => '1200px']">
+<x-studio::page title="Numerimondes — Ideas, Strategy, Execution" description="Independent consulting and solutions based in Casablanca, Morocco. Business insight, technology and specialist expertise for lasting value." robots="index,follow">
+  {{--  :page-width="['desktop' => '1200px']" --}}
     @php
       use Numerimondes\Offerings\Content\ProjectCatalog;
       use Numerimondes\Offerings\Content\PracticeAreaCatalog;
