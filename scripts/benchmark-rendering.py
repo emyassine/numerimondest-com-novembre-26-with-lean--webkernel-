@@ -35,10 +35,11 @@ def sample(url):
             '-w', '%{http_code} %{time_starttransfer} %{content_type}',
             '-H', 'Accept-Language: ' + args.locale,
         ]
-        if args.cookie:
-            command += ['-b', args.cookie]
+        cookie_parts = [args.cookie] if args.cookie else []
         if args.currency:
-            command += ['-H', 'X-Currency: ' + args.currency]
+            cookie_parts.append('numerimondes_currency=' + args.currency)
+        if cookie_parts:
+            command += ['-b', '; '.join(cookie_parts)]
         for header in args.header:
             command += ['-H', header]
         result = subprocess.run(command + [url], capture_output=True, text=True, check=True)
@@ -94,6 +95,9 @@ for url in args.urls:
         'concurrency': args.concurrency,
         'profile': args.profile,
         'profile_observed': any(result['profile_observed'] for result in results),
+        'profile_matches_observation': all(result['profile_observed'] == (args.profile == 'on') for result in results),
+        'observed_fragment_outcomes': sorted({result['fragment_cache'] for result in results if result['fragment_cache']}),
+        'observed_document_outcomes': sorted({result['document_cache'] for result in results if result['document_cache']}),
         'sample_count': args.samples,
         'valid_count': len(valid),
         'excluded_count': len(results) - len(valid),

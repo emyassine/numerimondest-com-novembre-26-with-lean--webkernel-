@@ -1,8 +1,13 @@
 <?php declare(strict_types=1);
-$view = file_get_contents(dirname(__DIR__, 2).'/app/resources/components-site/website/navigation.view.php');
-if (!is_string($view)) throw new RuntimeException('Footer view is unavailable.');
+$root = dirname(__DIR__, 2);
+$navigation = file_get_contents($root.'/app/resources/components-site/website/navigation.view.php');
+$view = file_get_contents($root.'/app/resources/components-site/website/footer.view.php');
+if (!is_string($navigation) || !is_string($view)) throw new RuntimeException('Site footer views are unavailable.');
 $checks = [
-    'site owns its customizable footer fragment' => str_contains($view, "@fragment('studio.footer')") && str_contains($view, '@endfragment')
+    'footer is an independently replaceable site component' => str_contains($navigation, '<x-studio::website.footer')
+        && !str_contains($navigation, '<footer'),
+    'site owns its customizable footer fragment and design' => str_contains($view, "@fragment('studio.footer')")
+        && str_contains($view, '@endfragment') && str_contains($view, '.nm-footer')
         && !str_contains($view, '<x-simple-site::footer'),
     'no duplicate document fetch' => !str_contains($view, 'fetchWithTiming') && !preg_match('/fetch\s*\(\s*window\.location\.href/', $view),
     'nonce remains request scoped' => str_contains($view, '<script nonce="{{ $csp_nonce }}">'),
@@ -14,4 +19,4 @@ $checks = [
 foreach ($checks as $label => $pass) {
     if (!$pass) throw new RuntimeException('Footer contract failed: '.$label);
 }
-echo "PASS footer contract: static capture, single request timings, nonce, markup\n";
+echo "PASS footer contract: site-owned replaceable design, static capture, request timings, nonce, markup\n";
