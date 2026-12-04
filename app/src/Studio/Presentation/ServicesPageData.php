@@ -4,6 +4,7 @@ namespace App\Studio\Presentation;
 
 use App\Studio\Presentation\ServiceFitFlow;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
+use Webkernel\SimpleSite\Pricing\CurrencyRates;
 
 /** Builds the complete public services page view model from the published catalogue. */
 final class ServicesPageData
@@ -11,6 +12,9 @@ final class ServicesPageData
     /** @return array<string,mixed> */
     public static function build(array $query, array $cookies): array
     {
+        $profile = (getenv('WEBKERNEL_PROFILE_REQUEST') ?: '') === '1';
+        $startedAt = $profile ? hrtime(true) : 0;
+        $phaseStartedAt = $startedAt;
         $records = OfferingCatalog::all();
         $currencyConfig = config('nm-studio.currencies', []);
         $currencyOptions = is_array($currencyConfig['options'] ?? null) ? $currencyConfig['options'] : [];
@@ -18,8 +22,13 @@ final class ServicesPageData
         $selectedCurrency = is_string($cookies[$cookieName] ?? null) && isset($currencyOptions[$cookies[$cookieName]])
             ? $cookies[$cookieName]
             : (string) ($currencyConfig['default'] ?? 'MAD');
+        $ratesPerMad = CurrencyRates::forPricing()['rates'];
         $industryOptions = ServiceFitFlow::industryOptions();
         $businessNeedOptions = ServiceFitFlow::businessNeedOptions();
+        if ($profile) {
+            $GLOBALS['webkernel_request_phase_timings']['services_catalog_lookup'] = (hrtime(true) - $phaseStartedAt) / 1e6;
+            $phaseStartedAt = hrtime(true);
+        }
 
         $all = [];
         foreach ($records as $id => $record) {
@@ -36,7 +45,7 @@ final class ServicesPageData
             $mandate['format'] = (string) ($record['format'] ?? 'Mandate');
             $mandate['summary'] = __t($record['summary'] ?? $record['description'] ?? []);
             $mandate['price_mad'] = $record['prices'][0]['amount_mad'] ?? $record['prices'][0]['minimum_mad'] ?? null;
-            $mandate['price_display'] = offering_price_display($record, $selectedCurrency);
+            $mandate['price_display'] = offering_price_display($record, $selectedCurrency, $ratesPerMad);
             $mandate['status'] = $record['status'] ?? 'Taking enquiries';
             $mandate['extensions'] = [];
             foreach (($record['relations'] ?? []) as $relation) {
@@ -48,7 +57,7 @@ final class ServicesPageData
                 $extension['description'] = __t($extension['description'] ?? []);
                 $extension['slug'] = $extension['id'];
                 $extension['href'] = simple_site('studio', 'services/'.$id);
-                $extension['price_display'] = offering_price_display($extension, $selectedCurrency);
+                $extension['price_display'] = offering_price_display($extension, $selectedCurrency, $ratesPerMad);
                 $extension['price_mad'] = $extension['prices'][0]['amount_mad'] ?? $extension['prices'][0]['minimum_mad'] ?? null;
                 $extension['monthly'] = ($extension['prices'][0]['billing'] ?? '') === 'monthly';
                 $mandate['extensions'][] = $extension;
@@ -67,6 +76,10 @@ final class ServicesPageData
                 'intel' => 'Advisory and research', 'recruit' => 'Talent', 'sales' => 'Sales',
             ][$practice] ?? ucfirst($practice);
             $all[$id] = $mandate;
+        }
+        if ($profile) {
+            $GLOBALS['webkernel_request_phase_timings']['services_offer_preparation'] = (hrtime(true) - $phaseStartedAt) / 1e6;
+            $phaseStartedAt = hrtime(true);
         }
 
         // The page only displays published catalog mandates. Keep the legacy
@@ -100,6 +113,10 @@ final class ServicesPageData
             $initialAnswers[$field] = $answer;
         }
         $fitCategoryCount = $survey->categoryCount($initialAnswers);
+        if ($profile) {
+            $GLOBALS['webkernel_request_phase_timings']['services_questionnaire'] = (hrtime(true) - $phaseStartedAt) / 1e6;
+            $phaseStartedAt = hrtime(true);
+        }
         $fitAttempted = array_intersect(array_keys($query), array_merge(['industry', 'business_need', 'business_structure'], array_keys($journeyOptions))) !== [];
         $searchQuery = is_string($query['q'] ?? null) ? trim($query['q']) : '';
         $ownerOnly = ($query['owner'] ?? null) === '1';
@@ -107,7 +124,7 @@ final class ServicesPageData
         $selectedEngagement = array_key_exists($requestedEngagement, $engagementMap) ? $requestedEngagement : '';
         $fitQualified = $fitCategoryCount >= 1;
 
-        return [
+        $data = [
             'mandateCount' => $mandateCount,
             'selector' => [
             'industries' => $industryOptions,
@@ -128,5 +145,12 @@ final class ServicesPageData
                 'ownerOnly' => $ownerOnly,
             ],
         ];
+        if ($profile) {
+            $GLOBALS['webkernel_request_phase_timings']['services_page_data'] =
+                ($GLOBALS['webkernel_request_phase_timings']['services_page_data'] ?? 0)
+                + (hrtime(true) - $startedAt) / 1e6;
+        }
+
+        return $data;
     }
 }

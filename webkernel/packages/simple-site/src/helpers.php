@@ -40,7 +40,7 @@ if (! function_exists('app_url')) {
 
 if (! function_exists('price')) {
     /** Format an amount with the current site's currency preferences and reference rates. */
-    function price(int|float $amount, string $base_currency, ?string $target_currency = null, string $style = 'prestige'): string
+    function price(int|float $amount, string $base_currency, ?string $target_currency = null, string $style = 'prestige', ?array $ratesPerBase = null): string
     {
         $currencyConfig = CurrencyRates::configuration();
         $options = is_array($currencyConfig['options'] ?? null) ? $currencyConfig['options'] : [];
@@ -52,7 +52,7 @@ if (! function_exists('price')) {
         if (! isset($options[$base])) {
             $base = $default;
         }
-        $rates = CurrencyRates::forPricing()['rates'];
+        $rates = $ratesPerBase ?? CurrencyRates::forPricing()['rates'];
         if (! isset($options[$target]) || ! isset($rates[$target], $rates[$base]) || (float) $rates[$base] <= 0) {
             $target = $base;
         }

@@ -128,7 +128,7 @@
                 class="nm-currency-switcher-trigger @if (filled($trigger_label)) nm-currency-switcher-trigger--nav-row @endif"
                 @if (filled($trigger_role)) role="{{ $trigger_role }}" @endif
                 @if (filled($trigger_tabindex)) tabindex="{{ $trigger_tabindex }}" @endif
-                aria-label="Choose quote currency">
+                aria-label="Currency {{ $currency }}; choose quote currency">
                 @if (filled($trigger_label))
                     <span class="nm-currency-switcher-trigger-label">
                         @if (filled($trigger_icon))

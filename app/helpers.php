@@ -6,7 +6,7 @@ use Webkernel\SimpleSite\Pricing\CurrencyRates;
 
 if (! function_exists('offering_price_components')) {
     /** @return list<array<string,mixed>> */
-    function offering_price_components(array $record, ?string $currency = null): array
+    function offering_price_components(array $record, ?string $currency = null, ?array $ratesPerMad = null): array
     {
         $settings = config('nm-studio.currencies', []);
         $options = is_array($settings['options'] ?? null) ? $settings['options'] : [];
@@ -16,15 +16,16 @@ if (! function_exists('offering_price_components')) {
         return (new OfferingPriceResolver())->resolve(
             OfferingCatalog::modelFromArray($record),
             $selected,
-            ratesPerMad: CurrencyRates::forPricing()['rates'],
+            ratesPerMad: $ratesPerMad ?? CurrencyRates::forPricing()['rates'],
         );
     }
 }
 
 if (! function_exists('offering_price_display')) {
-    function offering_price_display(array $record, ?string $currency = null): string
+    function offering_price_display(array $record, ?string $currency = null, ?array $ratesPerMad = null): string
     {
-        $components = offering_price_components($record, $currency);
+        $ratesPerMad ??= CurrencyRates::forPricing()['rates'];
+        $components = offering_price_components($record, $currency, $ratesPerMad);
         $parts = [];
         foreach ($components as $component) {
             $label = __t($component['label'] ?? []);
@@ -41,12 +42,12 @@ if (! function_exists('offering_price_display')) {
                 $part = $label !== '' && stripos($label, $percentageText) !== false
                     ? $label
                     : $percentageText.($label !== '' ? ' · '.$label : '');
-                if ($amount !== null) $part .= ' · '.price($amount, $unit, $unit);
+                if ($amount !== null) $part .= ' · '.price($amount, $unit, $unit, 'prestige', $ratesPerMad);
             } elseif ($minimum !== null && $maximum !== null) {
-                $range = price($minimum, $unit, $unit).'–'.price($maximum, $unit, $unit);
+                $range = price($minimum, $unit, $unit, 'prestige', $ratesPerMad).'–'.price($maximum, $unit, $unit, 'prestige', $ratesPerMad);
                 $part = $label !== '' ? $label.' · '.$range : 'From '.$range;
             } elseif ($amount !== null) {
-                $value = price($amount, $unit, $unit);
+                $value = price($amount, $unit, $unit, 'prestige', $ratesPerMad);
                 $part = $label !== '' ? $label.' · '.$value : 'From '.$value;
             } else {
                 $part = $label;

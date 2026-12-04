@@ -57,8 +57,8 @@ final class ServiceFitFlow
         $definition = OfferingCatalog::questionnaire()['definition'];
         $journeyFields = $journey ?? $definition['journeyFields'];
         $steps = $definition['steps'];
-        $industryOptions = self::industryOptions();
-        $needOptions = self::businessNeedOptions();
+        $industryOptions = $industries;
+        $needOptions = $businessNeeds;
         asort($industryOptions, SORT_NATURAL | SORT_FLAG_CASE);
         asort($needOptions, SORT_NATURAL | SORT_FLAG_CASE);
         foreach ($steps as &$step) {

@@ -2,7 +2,7 @@
 
 return [
     /* Set false to allow pinch zoom on mobile. */
-    'prevent_mobile_zoom' => true,
+    'prevent_mobile_zoom' => false,
     /* Set false to let WebKernel/Filament and the browser follow system dark mode. */
     'force_light_mode' => true,
 

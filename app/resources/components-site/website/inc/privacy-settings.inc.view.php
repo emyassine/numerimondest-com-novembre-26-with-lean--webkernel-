@@ -84,7 +84,7 @@
                 <div class="nm-privacy-settings__preference">
                 <x-webkernel-platform::dropdown placement="bottom-start" size offset="4" shift>
                     <x-slot name="trigger">
-                        <x-webkernel-platform::button color="gray" outlined size="sm" class="nm-privacy-settings__trigger" :aria-label="$preference['label']">
+                        <x-webkernel-platform::button color="gray" outlined size="sm" class="nm-privacy-settings__trigger" aria-label="{{ $preference['label'] }}: {{ $preferenceOptions[0]['label'] }}" :data-preference-trigger-label="$preference['label']">
                             <span class="nm-privacy-settings__trigger-content">
                                 <span class="nm-privacy-settings__trigger-icon" data-preference-icon="{{ $preference['key'] }}">{!! icon($preferenceOptions[0]['icon'], set: 'lucide', width: 16, height: 16, attributes: ['aria-hidden' => true]) !!}</span>
                                 <span class="nm-privacy-settings__trigger-label" data-preference-label="{{ $preference['key'] }}">{{ $preferenceOptions[0]['label'] }}</span>
@@ -131,29 +131,38 @@
 const initPrivacySettings = () => {
     const roots = document.querySelectorAll('[data-nm-privacy-settings]:not([data-ready])');
     for (const root of roots) {
-        root.dataset.ready = 'true';
         const preferences = globalThis.DependableUI?.preferences;
+        if (!preferences?.get || !preferences?.set) continue;
+        root.dataset.ready = 'true';
         const syncPreferences = () => {
             const current = preferences?.get?.();
             if (!current) return;
             for (const trigger of root.querySelectorAll('[data-preference-label]')) {
                 const key = trigger.dataset.preferenceLabel;
                 const value = String(current[key]);
-                const option = [...root.querySelectorAll('[data-preference-option]')].find(item => item.dataset.preferenceOption === key && item.dataset.value === value);
-                if (option) trigger.textContent = option.dataset.label;
+                const option = [...document.querySelectorAll('[data-preference-option]')].find(item => item.dataset.preferenceOption === key && item.dataset.value === value);
+                if (option) {
+                    trigger.textContent = option.dataset.label;
+                    const button = trigger.closest('button');
+                    if (button) button.setAttribute('aria-label', `${button.dataset.preferenceTriggerLabel}: ${option.dataset.label}`);
+                }
                 const triggerIcon = root.querySelector(`[data-preference-icon="${key}"]`);
                 const optionIcon = option?.querySelector('[data-preference-option-icon]');
                 if (triggerIcon && optionIcon) triggerIcon.replaceChildren(...[...optionIcon.childNodes].map(node => node.cloneNode(true)));
-                for (const item of root.querySelectorAll(`[data-preference-option="${key}"]`)) {
+                for (const item of document.querySelectorAll(`[data-preference-option="${key}"]`)) {
                     if (item.dataset.value === value) item.setAttribute('aria-current', 'true');
                     else item.removeAttribute('aria-current');
                 }
             }
         };
         syncPreferences();
-        root.addEventListener('click', event => {
+        document.addEventListener('click', event => {
             const option = event.target.closest('[data-preference-option]');
-            if (!option || !root.contains(option) || !preferences?.set) return;
+            if (!option || !preferences?.set) return;
+            const panel = option.closest('.fi-dropdown-panel');
+            const triggerId = panel?.getAttribute('aria-labelledby');
+            const trigger = triggerId ? document.getElementById(triggerId) : null;
+            if (!trigger || !root.contains(trigger)) return;
             const key = option.dataset.preferenceOption;
             const value = key === 'textScale' ? Number(option.dataset.value) : option.dataset.value;
             preferences.set({ [key]: value });
@@ -168,7 +177,7 @@ const initPrivacySettings = () => {
             if (!row) return;
             row.querySelector('[data-card-item-title]').textContent = item.title;
             row.querySelector('[data-card-item-description]').textContent = storageTypes[item.type];
-            row.setAttribute('aria-label', `Remove ${storageTypes[item.type]} ${item.title}`);
+            row.setAttribute('aria-label', `${item.title} ${storageTypes[item.type]}; remove from browser storage`);
             row.addEventListener('click', async () => {
                 try {
                     if (item.type === 'cookie') document.cookie = `${encodeURIComponent(item.name)}=; Max-Age=0; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;

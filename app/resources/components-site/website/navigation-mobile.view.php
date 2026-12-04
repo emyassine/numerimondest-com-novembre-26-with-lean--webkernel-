@@ -144,15 +144,11 @@
             </button>
         </x-slot>
 
-        <nav aria-label="Main navigation">
-            <x-webkernel-platform::dropdown.list>
+        <x-webkernel-platform::dropdown.list aria-label="Main navigation">
                 @foreach ($mobile_nav_items as $item)
                     @if (($item['type'] ?? null) === 'currency')
                         @if (count($currency_options) > 1)
-                            <x-webkernel-platform::dropdown.list.item
-                                tag="div"
-                                class="nm-dropdown-currency-item"
-                            >
+                            <div class="nm-dropdown-currency-item">
                                 <x-studio::currency-switcher
                                     :currency="$currency"
                                     :currency-options="$ordered_currency_options"
@@ -165,7 +161,7 @@
                                     trigger-role="menuitem"
                                     trigger-tabindex="-1"
                                 />
-                            </x-webkernel-platform::dropdown.list.item>
+                            </div>
                         @endif
                     @else
                         <x-webkernel-platform::dropdown.list.item
@@ -217,7 +213,6 @@
                         </x-webkernel-platform::dropdown.list.item>
                     @endif
                 @endforeach
-            </x-webkernel-platform::dropdown.list>
-        </nav>
+        </x-webkernel-platform::dropdown.list>
     </x-webkernel-platform::dropdown>
 </div>
