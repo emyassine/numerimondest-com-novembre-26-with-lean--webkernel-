@@ -19,10 +19,11 @@ final class Collections
         }
         $release = DeploymentLock::read(base_path());
         $siteSettings = Config::get('simple-site.sites.'.$siteId, []);
+        $siteSwitch = 'WEBKERNEL_DISABLE_FRAGMENTS_'.strtoupper(preg_replace('/[^a-zA-Z0-9]+/', '_', $siteId) ?? '');
         $enabled = $artifactDirectory !== null || (is_array($siteSettings)
             && (($siteSettings['fragment_cache']['enabled'] ?? false) === true)
             && getenv('WEBKERNEL_DISABLE_FRAGMENTS') !== '1'
-            && getenv('WEBKERNEL_DISABLE_FRAGMENTS_'.strtoupper($siteId)) !== '1');
+            && getenv($siteSwitch) !== '1');
 
         $publishedDirectory = $artifactDirectory ?? DeploymentLock::artifactDirectory(base_path(), 'documents');
         $manifestPath = $publishedDirectory !== null ? $publishedDirectory.'/'.hash('sha256', $siteId).'/'.hash('sha256', $id).'.manifest.json' : null;
