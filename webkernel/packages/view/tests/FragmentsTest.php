@@ -22,6 +22,10 @@ putenv('WEBKERNEL_PROFILE_REQUEST');
 foreach (["@fragment('test.a')@fragment('test.b')@endfragment@endfragment","@endfragment","@fragment('test.a')", "@fragment('test.a')<x-box>@endfragment</x-box>"] as $invalid) {try {Fragments::compile($invalid,$state);throw new RuntimeException('accepted invalid boundary');}catch(InvalidArgumentException){}}
 $compiled=Fragments::compile("@fragment('test.exception')<?php ob_start(); throw new RuntimeException('renderer'); ?>@endfragment",$state);
 $level=ob_get_level();$__webkernel_fragments=$ctx;try {eval('?>'.$compiled);}catch(RuntimeException){}check(ob_get_level()===$level,'exception buffer cleanup');
+$smallContext=new FragmentContext(new FragmentStore($directory.'/small',1,86400,1),'one','g1','fr');
+$smallCompiled=Fragments::compile("@fragment('test.failwrite')<?php ++\$writes; echo 'complete'; ?>@endfragment",$state);
+$writes=0;$smallRun=function()use($smallCompiled,$smallContext,&$writes){$__webkernel_fragments=$smallContext;ob_start();eval('?>'.$smallCompiled);return ob_get_clean();};
+check($smallRun()==='complete' && $smallRun()==='complete' && $writes===2,'write failure must preserve complete response and fail open');
 $locked=new FragmentKey('one','g1','fr','test.lock');check($store->lookup($locked)===null,'lock first producer');$contender=new FragmentStore($directory,1);check($contender->lookup($locked)===null,'timeout renders locally');$contender->publish($locked,'loser');$store->publish($locked,'winner');check($contender->lookup($locked)==='winner','timeout cannot overwrite');
 foreach(glob($directory.'/*/fragments/*/*.json')?:[] as $file)file_put_contents($file,'corrupt');check($store->lookup($key)===null,'corrupt miss');$store->abort($key);
 check((new FragmentContext())->lookup($key)===null,'disabled context');

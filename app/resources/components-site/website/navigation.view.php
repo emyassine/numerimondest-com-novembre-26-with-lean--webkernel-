@@ -321,29 +321,29 @@ body {
 <div id="main">{{ $slot }}</div>
 
 <div>
-  @fragment('site-shell.footer')
-  <footer class="nm-footer" id="contact" style="margin-top:5rem;">
-      <span class="nm-footer-copy" style="margin-bottom:0rem;">
-          (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: <span id="server-time">n/a</span> - Document response time: <span id="request-time">measuring...</span>
-      </span>
-      <div class="nm-footer-links">
-          @foreach ($nav_items['footer'] as $item)
-              <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['data_open_privacy_settings'] ?? false) x-on:click.prevent="$dispatch('open-modal', { id: 'nm-privacy-settings-modal' })" @endif @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
-          @endforeach
-      </div>
-  </footer>
-  @endfragment
+    @fragment('studio.footer')
+    <footer class="nm-footer" id="contact" style="margin-top:5rem;">
+        <span class="nm-footer-copy" style="margin-bottom:0rem;">
+            (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: <span id="server-time">n/a</span> - Document response time: <span id="request-time">measuring...</span>
+        </span>
+        <div class="nm-footer-links">
+            @foreach ($nav_items['footer'] as $item)
+                <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['data_open_privacy_settings'] ?? false) x-on:click.prevent="$dispatch('open-modal', { id: 'nm-privacy-settings-modal' })" @endif @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
+            @endforeach
+        </div>
+    </footer>
+    @endfragment
 
-  <script nonce="{{ $csp_nonce }}">
-      document.addEventListener('DOMContentLoaded', () => {
-          const navigation = performance.getEntriesByType('navigation')[0];
-          if (!navigation || navigation.responseEnd <= 0) return;
-          const format = (milliseconds) => milliseconds.toFixed(2).replace('.', ',') + ' ms';
-          const documentTime = document.getElementById('request-time');
-          const serverTime = document.getElementById('server-time');
-          if (documentTime) documentTime.textContent = format(navigation.responseEnd - navigation.startTime);
-          const appTiming = (navigation.serverTiming || []).find((entry) => entry.name === 'app');
-          if (serverTime && appTiming) serverTime.textContent = format(appTiming.duration);
-      });
-  </script>
+    <script nonce="{{ $csp_nonce }}">
+        document.addEventListener('DOMContentLoaded', () => {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            if (!navigation || navigation.responseEnd <= 0) return;
+            const format = (milliseconds) => milliseconds.toFixed(2).replace('.', ',') + ' ms';
+            const documentTime = document.getElementById('request-time');
+            const serverTime = document.getElementById('server-time');
+            if (documentTime) documentTime.textContent = format(navigation.responseEnd - navigation.startTime);
+            const appTiming = (navigation.serverTiming || []).find((entry) => entry.name === 'app');
+            if (serverTime && appTiming) serverTime.textContent = format(appTiming.duration);
+        });
+    </script>
 </div>

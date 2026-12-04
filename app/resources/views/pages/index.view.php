@@ -3,9 +3,6 @@
     @php
       use Numerimondes\Offerings\Content\ProjectCatalog;
       use Numerimondes\Offerings\Content\PracticeAreaCatalog;
-        $ventureCatalog = ProjectCatalog::initiatives();
-        $practiceAreas = PracticeAreaCatalog::all();
-        $venturePresentation = ['caldezza' => ['success', 'gem'], 'feluqa' => ['danger', 'code-2'], 'the-best-recruit' => ['info', 'user-round-search'], 'virtual-assistant-asia' => ['gray', 'globe-2']];
     @endphp
     <style>
         .nm-home-opportunity { padding-inline:0; }
@@ -35,6 +32,12 @@
                 @media(max-width:700px) { .nm-home-hero-2 { padding-bottom:3rem; } .nm-home-hero-2__top { min-height:80vh; padding-block:3rem; } }
                 @media(max-width:540px) { .nm-home-hero-2__capabilities { grid-template-columns:1fr; } }
             </style>
+            @fragment('studio.home.hero')
+            @php
+                $ventureCatalog = ProjectCatalog::initiatives();
+                $practiceAreas = PracticeAreaCatalog::all();
+                $venturePresentation = ['caldezza' => ['success', 'gem'], 'feluqa' => ['danger', 'code-2'], 'the-best-recruit' => ['info', 'user-round-search'], 'virtual-assistant-asia' => ['gray', 'globe-2']];
+            @endphp
             <section class="nm-home-hero-2">
                 <div class="nm-home-hero-2__top">
                     <div>
@@ -80,9 +83,11 @@
                     </div>
                 </div>
             </section>
+            @endfragment
         @elseif ($hero === 3)
             {{-- Reserved for a future hero variation. --}}
         @endif
+        @fragment('studio.home.opportunity')
         <section class="nm-about-section nm-home-opportunity">
             <div>
                 <x-text tag="h2">What could your next opportunity become?</x-text>
@@ -91,5 +96,6 @@
                 <x-text tag="lead">Share a challenge, an idea or a business objective. Yassine, our founder, and the account manager personally review each request and follow up to understand what would make a meaningful difference. <x-text tag="a-primary" :href="simple_site('studio', 'contact')">Request a private discussion.</x-text></x-text>
             </div>
         </section>
+        @endfragment
     </main>
 </x-studio::page>
