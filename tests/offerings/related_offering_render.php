@@ -2,6 +2,7 @@
 
 use Numerimondes\Offerings\Persistence\OfferingStore;
 use Numerimondes\Offerings\Persistence\QuoteStore;
+use Webkernel\ServiceProvider\Deployment\DeploymentLock;
 
 $root = dirname(__DIR__, 2);
 ini_set('session.save_path', sys_get_temp_dir());
@@ -37,10 +38,14 @@ $_SERVER['SERVER_PROTOCOL'] = 'HTTP/1.1';
 $_SERVER['SERVER_NAME'] = 'localhost';
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 $_SERVER['HTTPS'] = 'off';
+// The test publishes a transient catalogue after deployment artifacts were
+// built, so exercise the supported dynamic route-discovery mode.
+DeploymentLock::beginBuild();
 ob_start();
 try { require $root.'/public/index.php'; }
 finally {
     $html = (string) ob_get_clean();
+    DeploymentLock::endBuild();
     putenv('NM_OFFERINGS_DATABASE');
     foreach ([$database, $database.'-wal', $database.'-shm'] as $file) if (is_file($file)) @unlink($file);
 }

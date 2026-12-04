@@ -4,8 +4,39 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "752aca39d298ab9226e2a0d4635c1732",
+    "content-hash": "bdca43ef201349fb3975c199f8552941",
     "packages": [
+        {
+            "name": "dependable-ui/dependable-ui",
+            "version": "0.1.9",
+            "dist": {
+                "type": "path",
+                "url": "../dependable-ui/dist/php-webkernel",
+                "reference": "3869bf70dfaa1e47218bda0558c9a064f8164d98"
+            },
+            "require": {
+                "php": ">=8.5.12",
+                "webkernel/commands": "^0.12.0",
+                "webkernel/platform-support": "^5.9.0"
+            },
+            "type": "library",
+            "extra": {
+                "webkernel": {
+                    "provider": "DependableUI\\Webkernel\\DependableUIServiceProvider"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "DependableUI\\Components\\DUIButton\\": "components/srs-button/adapters/php-webkernel/src/",
+                    "DependableUI\\Webkernel\\": "src/Webkernel/"
+                }
+            },
+            "description": "Contract-driven reusable UI components with browser and Webkernel adapters.",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        },
         {
             "name": "numerimondes/offerings",
             "version": "1.0.0",

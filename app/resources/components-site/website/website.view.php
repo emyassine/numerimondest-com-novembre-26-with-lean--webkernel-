@@ -29,7 +29,7 @@
         $currency = (string) array_key_first($currencyOptions);
     }
     $shortlistCount = count(ServiceShortlist::all());
-    $studioStylesheetPatterns = config('dependable-ui.stylesheets', []);
+    $studioStylesheets = config('dependable-ui.stylesheets', []);
     $loadWebkernelPlatformTheme = (bool) config('dependable-ui.webkernel_platform_theme', false);
     $preventMobileZoom = (bool) config('dependable-ui.prevent_mobile_zoom', false);
     $forceLightMode = (bool) config('dependable-ui.force_light_mode', false);
@@ -37,18 +37,10 @@
     if ($preventMobileZoom) {
         $viewportContent .= ', maximum-scale=1, user-scalable=no';
     }
-    $studioStylesheets = [];
-    foreach (is_array($studioStylesheetPatterns) ? $studioStylesheetPatterns : [] as $stylesheetPattern) {
-        if (! is_string($stylesheetPattern)) {
-            continue;
-        }
-        foreach (glob(base_path($stylesheetPattern)) ?: [] as $stylesheetPath) {
-            if (is_file($stylesheetPath) && strtolower(pathinfo($stylesheetPath, PATHINFO_EXTENSION)) === 'css') {
-                $studioStylesheets[] = substr($stylesheetPath, strlen(base_path()) + 1);
-            }
-        }
-    }
-    $studioStylesheets = array_values(array_unique($studioStylesheets));
+    $studioStylesheets = array_values(array_unique(array_filter(
+        is_array($studioStylesheets) ? $studioStylesheets : [],
+        static fn (mixed $path): bool => is_string($path) && str_ends_with(strtolower($path), '.css'),
+    )));
     $studioBackground = $studioConfig['appearance']['background'] ?? '#f1f5f9';
     if (! is_string($studioBackground) || preg_match('/\A#[0-9a-fA-F]{6}\z/', $studioBackground) !== 1) {
         $studioBackground = '#f1f5f9';
@@ -134,7 +126,7 @@
       <link rel="canonical" href="{{ $canonical }}">
       @php
           $stylesheets = [
-              GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.css'),
+              GetAsset::url('dependable-ui/dependable-ui', 'dist/browser/dependable-ui.css'),
               GetAsset::url('numerimondes/website', 'app/resources/css/dependable-ui.themes.css'),
               GetAsset::url('numerimondes/website', 'app/resources/css/numerimondes-silky.css'),
           ];
@@ -197,7 +189,7 @@
   @endif
   <script defer src="{{ GetAsset::url('webkernel/platform-support', 'dist/index.js') }}"></script>
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/alpine.js') }}"></script>
-  <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/assets/dependable-ui/dependable-ui.js') }}"></script>
+  <script defer src="{{ GetAsset::url('dependable-ui/dependable-ui', 'dist/browser/dependable-ui.js') }}"></script>
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/dependable-ui.themes.js') }}"></script>
   <script defer src="{{ GetAsset::url('numerimondes/website', 'app/resources/js/shortlist.js') }}"></script>
   @if ($isServicesIndex)

@@ -11,8 +11,10 @@
     'trigger_icon' => null,
 ])
 @php
-use Webkernel\SimpleSite\Pricing\CurrencyRates;
-    $ordered_currency_options = CurrencyRates::strongestFirst($currency_options, $default_currency);
+    // Callers pass the site's already ordered public currency options. Sorting
+    // them again here repeats configuration and rate snapshot lookup during
+    // both desktop and mobile navigation rendering.
+    $ordered_currency_options = $currency_options;
 @endphp
 @once
 <style>

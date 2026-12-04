@@ -93,9 +93,23 @@ final readonly class ConfigPaths
             || $path[0] === '/'
             || (isset($path[1], $path[2]) && $path[1] === ':' && ($path[2] === '/' || $path[2] === '\\'))
         ) {
-            return $path;
+            $candidate = $path;
+        } else {
+            $candidate = \rtrim($this->root_path, '/\\') . '/' . \ltrim($path, '/\\');
         }
 
-        return \rtrim($this->root_path, '/\\') . '/' . \ltrim($path, '/\\');
+        $resolved = \realpath($candidate);
+        if ($resolved !== false) {
+            return $resolved;
+        }
+        $missing = [];
+        $parent = $candidate;
+        while (\realpath($parent) === false && \dirname($parent) !== $parent) {
+            \array_unshift($missing, \basename($parent));
+            $parent = \dirname($parent);
+        }
+        $resolved_parent = \realpath($parent);
+
+        return $resolved_parent === false ? $candidate : \rtrim($resolved_parent, '/\\').'/'.\implode('/', $missing);
     }
 }

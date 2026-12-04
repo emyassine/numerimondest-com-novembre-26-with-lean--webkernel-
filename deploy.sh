@@ -74,14 +74,14 @@ SSH_PASSWORD="$(jq -r '.ssh_password // empty' "$CONFIG")"
 }
 HOST="$USER@$SERVER"
 
-if [[ -n "$SSH_PASSWORD" ]]; then
+    if [[ -n "$SSH_PASSWORD" ]]; then
     command -v sshpass >/dev/null 2>&1 || { err 'Missing required command: sshpass'; exit 1; }
     export SSHPASS="$SSH_PASSWORD"
     SSH_REMOTE="sshpass -e ssh -F /dev/null -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15"
-    ssh_remote() { sshpass -e ssh -F /dev/null -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$HOST" "$1"; }
+    ssh_remote() { sshpass -e ssh -F /dev/null -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$HOST" "$1" </dev/null; }
 else
     SSH_REMOTE="ssh -F /dev/null -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15"
-    ssh_remote() { ssh -F /dev/null -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$HOST" "$1"; }
+    ssh_remote() { ssh -F /dev/null -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$HOST" "$1" </dev/null; }
 fi
 unset SSH_PASSWORD
 
@@ -91,6 +91,7 @@ RSYNC_OPTIONS=(-az --no-owner --no-group --partial --info=progress2 --stats --ti
 CHANGED=false
 COMPOSER_CHANGED=false
 COMPOSER_PATH_REPOSITORIES=()
+COMPOSER_EXTERNAL_PATH_REPOSITORIES=()
 COMPOSER_PATH_PACKAGES=()
 PATH_REPOSITORIES_CHANGED=false
 DEPLOY_COUNT="$(jq -r '[.deploys | to_entries[] | select(if (.value | has("enable")) then (.value.enable == true or .value.enable == 1) else true end)] | length' "$CONFIG")"
@@ -112,7 +113,7 @@ trap 'printf "\n"; warn "Interrupted."; exit 130' INT TERM
 run_with_spinner() {
     local label=$1 log=$2 status i=0
     shift 2
-    "$@" >"$log" 2>&1 &
+    "$@" </dev/null >"$log" 2>&1 &
     ACTIVE_PID=$!
     if [[ -t 1 ]]; then
         local frames=('|' '/' '-' '\\')
@@ -152,7 +153,7 @@ run_with_retries() {
 }
 
 load_composer_path_repositories() {
-    local repository source_path relative package_name
+    local repository source_path relative package_name external_tail
     local -a matches=()
     local -A locked_packages=()
 
@@ -165,6 +166,30 @@ load_composer_path_repositories() {
 
     while IFS= read -r repository; do
         [[ -n "$repository" ]] || continue
+        if [[ "$repository" == ../* ]]; then
+            external_tail=${repository#../}
+            if [[ ! "$external_tail" =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$ || "$external_tail" =~ (^|/)\.(/|$) || "$external_tail" =~ (^|/)\.\.(/|$) ]]; then
+                err "Unsafe external Composer path repository URL: $repository"
+                return 1
+            fi
+            source_path="$(realpath -m -- "$ROOT/$repository")"
+            [[ "$source_path" == "$(dirname "$ROOT")"/* && -f "$source_path/composer.json" ]] || {
+                err "External Composer path repository is not a sibling project: $repository"
+                return 1
+            }
+            if ! jq -e --arg source "$repository" '[.deploys[] | select((.enable // true) == true or (.enable // true) == 1) | select(.source == $source)] | length > 0' "$CONFIG" >/dev/null; then
+                err "External Composer path repository has no enabled synchronized deployment source: $repository"
+                return 1
+            fi
+            package_name="$(jq -er '.name | select(test("^[a-z0-9_.-]+/[a-z0-9_.-]+$"))' "$source_path/composer.json")" || {
+                err "Invalid Composer package name in $source_path/composer.json"
+                return 1
+            }
+            [[ -n "${locked_packages[$package_name]:-}" ]] || continue
+            COMPOSER_EXTERNAL_PATH_REPOSITORIES+=("$repository")
+            COMPOSER_PATH_PACKAGES+=("$package_name")
+            continue
+        fi
         if [[ "$repository" == /* || ! "$repository" =~ ^[A-Za-z0-9_./*-]+$ || "$repository" =~ (^|/)\.\.(/|$) ]]; then
             err "Unsafe or unsupported Composer path repository URL: $repository"
             return 1
@@ -208,7 +233,7 @@ sync_composer_repository() {
     local -a args=(rsync "${RSYNC_OPTIONS[@]}" --exclude='/.git/' --exclude='/node_modules/')
 
     for ((attempt = 1; attempt <= 3; attempt++)); do
-        if "${args[@]}" "$source_path/" "$HOST:$destination_path/" >"$log" 2>&1; then
+        if "${args[@]}" "$source_path/" "$HOST:$destination_path/" </dev/null >"$log" 2>&1; then
             return 0
         fi
         (( attempt < 3 )) && sleep 2
@@ -343,7 +368,7 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
 
     step "$STEP_NUMBER" "Syncing $NAME"
     info "$SOURCE_DIR -> $HOST:$DESTINATION/"
-    ARGS=(rsync "${RSYNC_OPTIONS[@]}" --exclude='/.git/' --exclude='node_modules/')
+    ARGS=(rsync "${RSYNC_OPTIONS[@]}" --exclude='/.git/' --exclude='node_modules/' --exclude='__pycache__/')
     if [[ "$TYPE" == webkernel ]]; then
         ARGS+=(
             # Composer owns installed dependencies; rsync only package sources and project inputs.
@@ -353,6 +378,7 @@ while IFS=$'\t' read -r NAME SOURCE DESTINATION TYPE; do
             --exclude='/node_modules/'
             --exclude='/runtime/cache/*'
             --exclude='/runtime/sessions/'
+            --exclude='/runtime/telemetry/'
             --exclude='/storage/private/*'
             --exclude='/storage/databases/*'
             --exclude='/storage/backups/*'
@@ -424,6 +450,9 @@ if [[ -n "$WEBKERNEL_TARGETS" ]]; then
         for REPOSITORY_PATH in "${COMPOSER_PATH_REPOSITORIES[@]}"; do
             REMOTE_COMMAND+="; test -f '$REPOSITORY_PATH/composer.json' || { echo 'Missing Composer path repository: $REPOSITORY_PATH' >&2; exit 20; }"
         done
+        for REPOSITORY_PATH in "${COMPOSER_EXTERNAL_PATH_REPOSITORIES[@]}"; do
+            REMOTE_COMMAND+="; test -f '$REPOSITORY_PATH/composer.json' || { echo 'Missing synchronized external Composer path repository: $REPOSITORY_PATH' >&2; exit 20; }"
+        done
         REMOTE_COMMAND+="; NEED_COMPOSER_INSTALL=0"
         for PACKAGE_NAME in "${COMPOSER_PATH_PACKAGES[@]}"; do
             printf -v PACKAGE_INSTALL_PATH_Q '%q' "internal/dependencies/$PACKAGE_NAME"
@@ -438,7 +467,7 @@ if [[ -n "$WEBKERNEL_TARGETS" ]]; then
         REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q composer reinstall --no-autoloader --no-interaction --no-progress$COMPOSER_PATH_PACKAGE_ARGUMENTS"
         REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q composer dump-autoload --no-dev --optimize --no-interaction"
         REMOTE_COMMAND+="; APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform migrate:run"
-        REMOTE_COMMAND+="; DEPLOY_OK=0; for ATTEMPT in 1 2; do if NO_COLOR=1 TERM=dumb APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform deploy:prod; then DEPLOY_OK=1; break; fi; echo \"Artifact build failed for $DEPLOY_NAME on attempt \$ATTEMPT; retrying from the last active generation.\" >&2; done; if [ \"\$DEPLOY_OK\" -ne 1 ]; then echo 'Artifact build failed after retry; the previous active generation remains in place.' >&2; exit 22; fi; mkdir -p runtime/cache/deploy; VERSION=\$(date -u +%Y%m%dT%H%M%S)-\$(od -An -N6 -tx1 /dev/urandom | tr -d ' \\n'); printf '%s\\n' \"\$VERSION\" > runtime/cache/deploy/site-version.tmp; mv runtime/cache/deploy/site-version.tmp runtime/cache/deploy/site-version; printf 'Deploy version: %s\\n' \"\$VERSION\""
+        REMOTE_COMMAND+="; DEPLOY_OK=0; for ATTEMPT in 1 2; do if NO_COLOR=1 TERM=dumb APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform deploy:prod; then DEPLOY_OK=1; break; fi; echo \"Artifact build failed for $DEPLOY_NAME on attempt \$ATTEMPT; retrying from the last active generation.\" >&2; done; if [ \"\$DEPLOY_OK\" -ne 1 ]; then echo 'Artifact build failed after retry; the previous active generation remains in place.' >&2; exit 22; fi; mkdir -p runtime/cache/deploy; VERSION=\$(date -u +%Y%m%dT%H%M%S)-\$(od -An -N6 -tx1 /dev/urandom | tr -d ' \\n'); printf '%s\\n' \"\$VERSION\" > runtime/cache/deploy/site-version.tmp; mv runtime/cache/deploy/site-version.tmp runtime/cache/deploy/site-version; printf 'Deploy version: %s\\n' \"\$VERSION\"; if ! NO_COLOR=1 TERM=dumb APP_ENV=production APP_URL=$DEPLOY_URL_Q ./platform simple-site:cache-warm; then echo 'Public route warming reported failures; active deployment remains available.' >&2; fi"
         REMOTE_LOG="$LOG_DIR/$(printf '%s' "$DEPLOY_NAME" | tr -cs '[:alnum:]_.-' '_').build.log"
         if ! run_with_spinner "Running $DEPLOY_NAME build actions..." "$REMOTE_LOG" ssh_remote "$REMOTE_COMMAND"; then
             err "Remote build failed for $DEPLOY_NAME."

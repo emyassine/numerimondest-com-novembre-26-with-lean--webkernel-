@@ -6,5 +6,6 @@ return [
     'commands' => [
         Webkernel\SimpleSite\Console\CurrencyRatesRefreshCommand::class,
         Webkernel\SimpleSite\Console\FragmentCacheClearCommand::class,
+        Webkernel\SimpleSite\Console\FragmentCacheWarmCommand::class,
     ],
 ];

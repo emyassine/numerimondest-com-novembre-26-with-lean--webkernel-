@@ -9,10 +9,11 @@ return [
     /* Platform view components (tabs, badges, buttons, etc.) need the compiled Webkernel theme outside panel routes. */
     'webkernel_platform_theme' => true,
 
-    /* Dependable UI accepts wildcard stylesheet sources. The website view expands them into public asset URLs. */
+    /* Explicit deterministic list avoids rediscovering site assets for each request. */
     'stylesheets' => [
         'app/resources/css/studio/base.css',
-        'app/resources/css/studio/*.css',
+        'app/resources/css/studio/pages.css',
+        'app/resources/css/studio/text-styles.css',
     ],
     'themes' => [
         'sources' => [

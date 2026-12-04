@@ -1,819 +1,1043 @@
-# CONTINUATION CONTRACT — WEBKERNEL PERFORMANCE, DEPLOYMENT AND FINAL ACCEPTANCE
-/home/yassine/Docs/_numerimondes.com-light/ENHANCE_SPEED.en.md
-The foundational rendering and caching architecture has largely been implemented.
+# CONTINUATION CONTRACT — WEBKERNEL DEVELOPMENT EXPERIENCE, DEPLOYMENT, RENDERING AND PERFORMANCE
 
-This assignment is a continuation of the existing engineering work, not a new architectural project.
+Continue the engineering work already in progress.
 
-Your objective is to complete the remaining implementation, eliminate unnecessary request-time work, improve first-visit and repeated-visit performance, simplify deployment, resolve remaining package integration issues, and satisfy the applicable acceptance criteria.
+Do not restart the project.
 
-You have full authorization to perform the necessary engineering work within the project scope.
+Do not discard the current implementation.
 
-Do not acknowledge this instruction. Start with concrete tool execution.
+Do not restart the architectural review.
 
-## 1. Recover the authoritative current state
+Do not abandon existing workstreams.
 
-The original architectural specification is located at:
+The foundational rendering and caching architecture has substantially progressed. Your assignment is to complete, correct, integrate, optimize, and verify the existing implementation while incorporating the following maintainer requirements.
+
+These requirements supplement the current execution checklist and supersede conflicting earlier proposals.
+
+The historical specification remains available at:
 
 `/home/yassine/Docs/_numerimondes.com-light/ENHANCE_SPEED.en.md`
 
-However, substantial implementation work and subsequent architectural decisions have occurred since that document was written.
+Use it as architectural provenance and as a source of requirements that remain applicable. Do not blindly reimplement historical proposals that have already been superseded by subsequent decisions or verified implementations.
 
-Do not blindly treat every historical proposal in that document as a current implementation requirement.
+Recover the current persistent execution state and continue directly from the actual work in progress.
 
-Reconcile:
+## 1. The maintainer's intended workflow
 
-- The original specification.
-- The current persistent execution checklist.
-- Subsequent maintainer decisions.
-- The actual implementation.
-- The current package architecture.
-- The actual deployed application.
-- Available test and benchmark evidence.
+The entire architecture must serve the following straightforward development and deployment workflow:
 
-Where a subsequent explicit maintainer decision supersedes an earlier proposal, the subsequent decision takes precedence.
+1. I work on the website locally.
+2. I send the changes to source control.
+3. When the content, appearance, interactions, and rendering are satisfactory, I execute `./deploy.sh` to deploy to staging or production.
 
-Where a requirement has already been correctly implemented and verified, preserve it.
+That is the workflow.
 
-Where the implementation differs from the original illustrative design but satisfies the accepted architectural intent, do not unnecessarily rewrite it.
+I do not want additional manual operational steps merely because the framework introduces compilation, caching, locking, package discovery, asset publication, document artifacts, or deployment generations.
 
-Identify genuinely obsolete requirements and document why they are obsolete.
+The infrastructure must make this workflow more reliable and faster, not more complicated.
 
-Do not silently discard unfinished requirements by marking them obsolete.
+At every stage, I expect the website to display its correct, complete, current end result.
 
-Do not restart completed architectural work.
+This applies:
 
-Do not repeat the original review.
+- During ordinary local development.
+- Before deployment.
+- After changing PHP code.
+- After changing Blade templates.
+- After changing CSS.
+- After changing JavaScript.
+- After changing Markdown content.
+- After changing translations.
+- After changing configuration.
+- After changing package dependencies.
+- After changing published application data.
+- After deploying to staging.
+- After deploying to production.
+- After restarting PHP processes.
+- After cache invalidation.
+- After deleting disposable caches.
+- After a successful deployment.
+- After a rollback.
 
-Do not turn reconciliation into a lengthy documentation exercise.
+The framework must handle the necessary infrastructure automatically.
 
-Maintain the original specification as architectural provenance. Update the persistent execution checklist to represent the current implementation accurately.
+I should not have to understand or manually operate internal caching and locking mechanisms to see the correct website.
 
-Prefer a separate, concise acceptance document named:
+## 2. Immediate functional regression: Webkernel button styles
 
-`ENHANCE_SPEED.acceptance.en.md`
+The maintainer has observed that the styles for Webkernel buttons are not being loaded.
 
-Use it to record current acceptance requirements, performance evidence, remaining work, and final verification.
+Investigate and fix this actual regression.
 
-Reuse equivalent existing documents rather than creating duplicates.
+Do not merely describe possible causes.
 
-## 2. Current known state
+Trace the complete asset lifecycle from the authoritative package source to the final browser-rendered component.
 
-The following mechanisms have reportedly been implemented and verified:
+Inspect:
 
-- Authoritative Webkernel package source and package consistency verification.
-- Request-scoped release snapshots.
-- Dynamic rendering mode.
-- Worker state reset.
-- Atomic generation activation and rollback.
-- Locale resolution before provider lookup.
-- Deployment-built route manifests.
-- Generic document collections.
-- Localized document fallback.
-- Shared heading IDs.
-- Search-index reuse.
-- Dynamic source invalidation.
-- Document deployment artifacts.
-- Fragment compiler.
-- Fragment store.
-- Lazy producers.
-- Fragment boundary validation.
-- Output buffer and exception cleanup.
-- Cache failure handling.
-- Cache kill switches.
-- Per-site storage limits.
-- Home and legal fragment integration.
-- App-owned footer component.
-- Navigation timing without a duplicate document request.
-- Server-Timing.
-- Deployment artifact retention.
-- Composer package validation.
-- Benchmark tooling.
-
-These are existing assets to preserve and build upon.
-
-Do not recreate these mechanisms merely to demonstrate activity.
-
-Verify their actual integration where necessary, especially if their current implementation contributes to the remaining performance problems.
-
-## 3. Performance is not yet accepted
-
-The available measurements establish that the performance objective remains unsatisfied.
-
-Reported staging measurements:
-
-- Home median server duration: approximately 76.66 ms.
-- Pricing policy median server duration: approximately 99.27 ms.
-- All 20 valid repeated-hit requests exceeded 29 ms.
-
-Reported local measurements suggest considerably lower warm-request durations, but the environment differs from staging and the results contain significant outliers.
-
-The staging generation used for those measurements may not contain the latest local changes.
-
-Therefore:
-
-- Do not claim that performance acceptance has been achieved.
-- Do not treat cache hits as proof that the application is sufficiently fast.
-- Do not treat the presence of caching infrastructure as proof that it is effective.
-- Do not treat local PHP built-in server measurements as equivalent to staging PHP-FPM measurements.
-- Do not assume that warming alone will solve the problem.
-- Do not fabricate performance improvements.
-
-The objective remains a server-side rendering duration of 29 ms, interpreted according to the current specification and documented benchmark conditions.
-
-Report median, p95, maximum, and the number of requests exceeding the target separately.
-
-A median below 29 ms does not establish that all requests meet the target.
-
-## 4. Establish deployment provenance before optimization
-
-Determine precisely what code and artifacts the staging application currently executes.
-
-Inspect the deployment workflow, installed Composer packages, release receipt, package revisions, generated artifacts, and relevant runtime configuration.
-
-Establish whether the currently deployed generation includes the latest local implementation.
-
-A generation identifier alone is insufficient to prove code equivalence.
-
-Verify the relationship between:
-
-- The authoritative Webkernel source.
-- The application repository.
-- Installed Composer packages.
-- Generated deployment artifacts.
-- The active staging generation.
-- The actual code executed by PHP.
-
-Where existing tooling already provides this information, reuse it.
-
-Where necessary, implement minimal, reusable release provenance diagnostics.
-
-Do not expose filesystem paths, secrets, credentials, or sensitive deployment details publicly.
-
-If the latest code has not been deployed, use the authorized deployment workflow to deploy it to staging where permissions and tooling permit.
-
-Do not deploy to production merely to obtain benchmark results.
-
-Do not continue drawing conclusions from an obsolete staging generation.
-
-## 5. Profile actual remaining request-time costs
-
-The next major engineering objective is identifying why warm staging requests remain expensive.
-
-Use actual measurements rather than speculative optimization.
-
-Obtain useful phase attribution for representative requests.
-
-Inspect and measure, where applicable:
-
-- HTTP entry and preflight.
-- Composer autoloading.
-- Configuration loading.
-- Deployment receipt and snapshot resolution.
-- Service container initialization.
-- Package initialization.
-- Site boot callbacks.
-- Routing.
-- Site and page discovery.
-- Provider resolution.
-- Locale resolution.
-- Translation registry initialization.
-- Asset registration.
-- View initialization.
-- Compiled view execution.
-- Component construction.
-- Slot processing.
-- Fragment lookup.
-- Document artifact lookup.
-- Markdown processing.
-- Search-index preparation.
-- Database access.
-- Catalogue data access.
-- Currency and rate resolution.
-- Session initialization.
-- CSRF token generation.
-- Response assembly.
-- Security header preparation.
-- Profiling overhead.
-- Filesystem reads and metadata checks.
-
-Identify repeated work, unnecessary eager initialization, and operations that could safely occur during deployment instead of during every request.
-
-Measure invocation counts where wall-clock attribution alone is insufficient.
-
-Investigate differences between local and staging behaviour, including:
-
-- PHP version and SAPI.
-- PHP-FPM configuration.
-- OPcache configuration.
-- Filesystem performance.
-- Storage topology.
-- Process initialization.
-- Realpath caching.
-- Package loading.
-- Database latency.
-- Session storage.
-- Hosting resource constraints.
-- Deployment configuration.
-
-Do not assume that any of these is a bottleneck before obtaining evidence.
-
-Avoid spending excessive time instrumenting mechanisms that already have useful diagnostics.
-
-Reuse existing profiling facilities.
-
-## 6. Optimize the measured hot path
-
-Once meaningful measurements identify expensive operations, eliminate or reduce those costs.
-
-Prefer architectural improvements that benefit every Webkernel consumer.
-
-Examples of potentially useful directions include:
-
-- Deployment-built metadata instead of repeated runtime discovery.
-- Lazy initialization instead of eager initialization.
-- Request-scoped memoization instead of repeated resolution.
-- Immutable release artifacts instead of unnecessary runtime file scanning.
-- Reusing validated metadata instead of reconstructing it.
-- Avoiding unnecessary service or package initialization on routes that do not need those services.
-- Avoiding unnecessary session initialization on genuinely public requests.
-- Moving deterministic public producers outside repeated request execution.
-- Reducing unnecessary component and view-engine overhead.
-- Eliminating redundant filesystem operations.
-- Eliminating duplicated database or configuration reads.
-
-These are investigation directions, not mandatory implementations.
-
-Choose optimizations based on observed costs and the existing architecture.
-
-Do not introduce unnecessary complexity for negligible or unmeasured benefits.
-
-Do not remove required functionality or security checks to improve benchmark figures.
-
-Preserve:
-
-- Authorization.
-- Session correctness.
-- CSRF protection.
-- CSP nonce correctness.
-- Localization.
-- Dynamic content.
-- Request-specific state.
-- Correct response headers.
-- Error handling.
-- Existing application behaviour.
-
-After each meaningful optimization:
-
-1. Run relevant correctness tests.
-2. Measure the affected exclusive cost.
-3. Measure the complete request.
-4. Compare against the previous equivalent conditions.
-5. Retain, revise, or remove the optimization according to the evidence.
-6. Immediately continue with the next measured bottleneck.
-
-Do not stop after merely identifying a bottleneck.
-
-If a bottleneck is actionable, fix it.
-
-## 7. Improve the first visitor experience
-
-The first genuine visitor after deployment should not unnecessarily pay for deterministic public work that could have been completed beforehand.
-
-Investigate and implement an appropriate deployment-time or controlled post-activation warming mechanism for eligible public fragments.
-
-Prefer building deterministic, finite public artifacts before the generation becomes active whenever the existing architecture permits.
-
-Where a fragment genuinely requires an activated runtime, implement a controlled warming mechanism consistent with the deployment architecture.
-
-The warming mechanism must be reusable across sites.
-
-It must not hardcode Numerimondes URLs or presentation.
-
-Site applications should declare eligible warm-up targets through configuration.
-
-Consider:
-
-- Registered public route families.
-- Supported locales.
-- Document collections.
-- Finite public fragment variants.
-- Explicitly selected high-value pages.
-- Relevant currency variants where justified.
-- Published data revisions.
-
-Do not indiscriminately warm every possible combination.
-
-Do not generate unbounded variants.
-
-Do not warm authenticated pages using real user sessions.
-
-Do not persist private content, CSRF tokens, CSP nonces, personalized state, submitted fields, or permission-dependent content in shared artifacts.
-
-Do not trigger commercial actions, mutations, analytics side effects, or other unintended operations during warming.
-
-Ensure that warming:
-
-- Is bounded.
-- Is observable.
-- Can be disabled.
-- Handles failures safely.
-- Uses the correct release generation.
-- Respects site isolation.
-- Does not publish partial artifacts.
-- Does not introduce a second rendering architecture.
-- Preserves dynamic rendering.
-
-Determine whether warming should be part of artifact construction, deployment activation, post-activation operations, or a combination justified by the actual implementation.
-
-Prefer the architecture that provides the earliest safe availability of prepared public content without unnecessary operational complexity.
-
-Test the actual first request after deployment.
-
-Distinguish between:
-
-- Cold PHP processes.
-- Cold OPcache.
-- Cold application fragments.
-- Cold document artifacts.
-- Cold filesystem caches.
-- Cold nodes joining an existing deployment.
-
-Do not conflate these distinct scenarios.
-
-Warming HTML fragments does not necessarily warm PHP processes or eliminate bootstrap costs.
-
-Measure the effect instead of assuming it.
-
-## 8. Review deployment efficiency and reliability
-
-The remote server already builds deployment artifacts through the existing deployment workflow.
-
-Preserve this capability.
-
-Inspect the actual responsibilities of:
-
-- `deploy.sh`.
-- Composer installation.
-- Package registration.
+- The button components and their generated markup.
+- The CSS selectors expected by those components.
+- The package owning the relevant styles.
+- Webkernel package declarations.
+- Composer package registration.
+- Asset manifests.
+- CSS imports.
+- Vite or other frontend build configuration where applicable.
 - Package asset publication.
-- Deployment artifact builders.
-- Generation publication.
-- Post-deployment operations.
-- Existing synchronization tooling.
+- Generated asset URLs.
+- Application layouts.
+- Stylesheet loading order.
+- Browser requests for the relevant CSS.
+- HTTP status codes and content types.
+- Browser caching.
+- Asset fingerprints and invalidation.
+- Development-mode asset resolution.
+- Deployed-mode asset resolution.
+- Dependable UI integration where relevant.
 
-Identify unnecessary duplicated operations.
+Determine whether the issue originates in missing package assets, incorrect registration, broken references, CSS build omissions, stale artifacts, stylesheet ordering, incompatible component markup, or another evidenced cause.
 
-Ensure that a successful deployment leaves the application ready to serve requests with the correct release, compiled views, route artifacts, document artifacts, required assets, and eligible prepared fragments.
+Fix the actual cause in the appropriate architectural layer.
 
-Where appropriate, improve the deployment sequence so that public deterministic work is completed before the first visitor needs it.
+Do not introduce arbitrary application-local CSS patches to conceal a broken framework asset pipeline.
 
-Preserve atomic generation activation and rollback.
+Do not copy package CSS manually into application directories merely to make the buttons appear correct.
 
-Do not perform unnecessary dependency installations or asset rebuilds when the relevant inputs have not changed.
+The authoritative package assets must reach the application through the intended package integration mechanism.
 
-Do not skip required operations merely because they are expensive.
+Verify the corrected buttons in an actual browser where available.
 
-Use dependency revisions or fingerprints where appropriate to determine whether work is required.
+Inspect computed styles, not merely whether a stylesheet returns HTTP 200.
 
-Keep deployment-time work separate from request-time latency measurements.
+Verify the appearance and behaviour of relevant button variants, sizes, states, and interactions.
 
-## 9. Dependable UI integration
+Verify local development and deployed staging.
 
-Investigate the current Dependable UI integration thoroughly.
+Audit other Webkernel components for comparable asset-loading regressions.
 
-The current reported state includes:
+Do not declare the deployment or rendering architecture complete while required component styles are missing.
 
-- Dependable UI is not declared as a Composer dependency of the site.
-- `web-sync.config.json` publishes a separate distribution to another destination.
-- The application uses local copies of CSS and JavaScript.
-- Webkernel supports package-based component and asset registration.
+## 3. Correct rendering is a non-negotiable acceptance requirement
 
-Determine the actual purpose and consumers of each existing distribution mechanism.
+Performance is important, but correct rendering comes first.
 
-Inspect the authoritative Dependable UI package, its Composer metadata, its Webkernel declarations, its frontend build process, and its distribution artifacts.
+The application must display the intended:
 
-Determine the appropriate integration architecture.
+- Layout.
+- Typography.
+- CSS.
+- JavaScript.
+- Webkernel components.
+- Dependable UI components where applicable.
+- Buttons.
+- Icons.
+- Navigation.
+- Currency controls.
+- Modals.
+- Privacy settings.
+- Forms.
+- Responsive behaviour.
+- Translations.
+- Content.
+- Interactive states.
 
-The desired outcome is a clean and reliable package integration without unnecessary manual asset copies or duplicated distribution responsibilities.
+A fast response containing incomplete styling or broken interactions is a failed result.
 
-Where Dependable UI is intended to be consumed as a Webkernel package:
+A successful HTTP status does not establish successful rendering.
 
-- Declare the appropriate Composer dependency.
-- Integrate package registration through the existing Webkernel mechanism.
-- Register components and assets through the appropriate package declarations.
-- Make the application consume the authoritative distributed assets.
-- Remove obsolete application-local copies after their consumers have been migrated and verified.
-- Remove unnecessary manual integration steps.
-- Ensure that deployed installations receive the required assets.
+A passing PHP syntax check does not establish successful rendering.
 
-Do not assume that Composer dependency declaration automatically replaces an unrelated external publication workflow.
+A successful asset build does not establish that the browser receives and applies the correct assets.
 
-Determine whether the separate synchronization destination serves another application, distribution channel, website, or independent consumer.
+Verify the actual end result.
 
-If it serves an independent legitimate purpose, preserve that purpose.
+Preserve the application's intended presentation while improving its underlying performance and operational architecture.
 
-If it exists solely because the application's package integration was incomplete, migrate its consumers and remove the obsolete mechanism.
+## 4. Development must remain genuinely dynamic
 
-Do not delete a distribution pipeline without establishing its actual consumers.
+During normal local development, I expect to modify the project and immediately see the resulting website.
 
-Do not add arbitrary Composer scripts merely to reproduce an existing manual process.
+I should not have to repeatedly:
 
-Do not introduce application-specific package initialization when a generic Webkernel declaration already solves the problem.
+- Clear caches manually.
+- Delete lock files.
+- Run deployment commands.
+- Rebuild unrelated artifacts.
+- Republish unchanged package assets.
+- Restart PHP for ordinary template or content changes.
+- Manually synchronize CSS and JavaScript.
+- Diagnose stale generated files.
+- Toggle between incompatible rendering mechanisms.
 
-Verify:
+Implement and verify a coherent development-mode lifecycle.
 
-- Fresh dependency installation.
-- Package discovery.
-- Component resolution.
-- CSS availability.
-- JavaScript availability.
-- Asset URLs.
-- Deployment artifact compatibility.
-- Development behaviour.
-- Production-mode behaviour.
-- Relevant browser behaviour.
-- Absence of obsolete duplicate assets.
+Reuse existing development tooling and conventions where appropriate.
 
-Preserve the application's existing appearance and interactions.
+For frontend assets requiring compilation, provide the appropriate automatic or documented development workflow through the existing project entry points.
 
-## 10. Complete the site-wide rollout
+Do not introduce hidden requirements for manual builds after every ordinary change.
 
-Do not assume that home and legal pages alone establish site-wide acceptance.
+Development must prioritize correctness and freshness while remaining reasonably fast.
 
-Reconcile the actual route inventory with the current implementation.
+Persistent reuse may be appropriate when dependencies are reliably tracked and automatically invalidated.
 
-Inspect representative route families, including:
+If freshness cannot be established safely, render or resolve dynamically rather than serving obsolete content.
 
-- Home.
-- Editorial pages.
-- Projects.
-- Services.
-- Catalogue.
-- Pricing.
-- Legal documents.
-- Contact.
-- Inquiry.
-- Shortlist.
-- Account.
-- Error responses.
-- Relevant mounted applications.
-- Relevant API, asset, download, and redirect routes.
+The absence of a deployment receipt must not make the website unusable.
 
-Identify remaining unnecessary request-time work.
+The absence of a disposable cache must not make the website unusable.
 
-Integrate reusable rendering and caching mechanisms wherever they produce meaningful benefits and satisfy correctness requirements.
+The development and deployed modes must share the same fundamental application and rendering contracts.
 
-Do not force fragment caching into every route or component.
+Do not create two independently maintained websites or rendering architectures.
 
-Dynamic rendering remains appropriate wherever caching provides no meaningful benefit or would complicate correctness.
+## 5. Source control and reproducibility
 
-For mixed public/private pages, ensure that reusable public regions do not accidentally capture private producers.
+The source-controlled project and its declared dependencies must contain everything necessary to reproduce the intended website.
 
-Verify that every route family retains its intended behaviour.
+Ensure that the appropriate source-controlled files include:
 
-Document deliberately dynamic routes and regions with concise reasons where relevant.
+- Application source.
+- Templates.
+- Content.
+- Stylesheet sources.
+- JavaScript sources.
+- Package declarations.
+- Composer dependency declarations and lockfile.
+- Frontend dependency declarations and lockfiles where applicable.
+- Build configuration.
+- Deployment configuration.
+- Relevant example configuration.
+- Artifact-building declarations.
+- Test and verification tooling.
 
-## 11. Package ownership and architecture
+Do not require generated disposable caches to be committed.
 
-Continue respecting the established architecture and subsequent maintainer decisions.
+Do not require machine-specific absolute paths to reproduce ordinary deployment.
 
-Generic mechanisms belong in reusable Webkernel packages.
+Do not commit credentials or private deployment configuration.
 
-Site-specific presentation belongs to the site application.
+Use meaningful `*.example.php` files where appropriate.
 
-Do not move Numerimondes-specific footer markup, CSS, labels, links, or interactions into generic framework packages.
+Examples must demonstrate the actual supported configuration structure.
 
-Do not introduce temporary application-level framework implementations.
+Avoid undocumented empty configuration files.
 
-Do not create two independently maintained implementations of the same mechanism.
+A fresh installation from source control must be capable of producing the same intended website through the established installation and deployment workflow.
 
-Do not introduce backward compatibility layers for obsolete internal architecture.
+Verify this property rather than merely assuming it.
 
-Migrate affected internal consumers and remove superseded implementations.
+## 6. Deployment must be self-contained
 
-Preserve business data, product behaviour, and valid independent distribution channels.
+The maintainer's deployment entry point is:
 
-Use existing package capabilities before introducing new packages or abstractions.
+`./deploy.sh`
 
-Avoid overengineering.
+The deployment workflow must remain straightforward for both staging and production.
 
-Configuration must be understandable and usable.
+Inspect the current script and its actual dependencies before changing it.
 
-Use meaningful `*.example.php` files where deployment-specific or optional configuration examples are appropriate.
+Preserve the existing environment-selection conventions where they are appropriate.
 
-Examples must reflect actual implemented configuration schemas.
+The deployment workflow must automatically perform or coordinate all necessary operations, including:
 
-Do not introduce undocumented empty configuration files.
+- Updating the intended source revision.
+- Installing or updating dependencies when necessary.
+- Resolving package declarations.
+- Preparing required frontend assets.
+- Publishing package assets where required.
+- Generating release metadata.
+- Building applicable deployment artifacts.
+- Preparing compiled views.
+- Preparing document artifacts.
+- Preparing route artifacts.
+- Preparing eligible deterministic public fragments.
+- Validating the prepared release.
+- Activating the correct generation.
+- Performing appropriate post-activation operations.
+- Verifying that the deployed application serves the expected result.
 
-Do not invent configuration options without consumers.
+Reuse existing commands and framework infrastructure.
 
-Keep technical documentation and code comments in English.
+Avoid duplicating functionality that already exists in `./platform deploy:prod` or other established deployment commands.
 
-## 12. Complete acceptance testing
+Do not move unnecessary generic infrastructure into site-specific shell scripts.
 
-The existing syntax checks and targeted tests are valuable but do not establish complete acceptance.
+Keep framework mechanisms in reusable Webkernel packages and keep deployment orchestration appropriately thin.
 
-Run the relevant existing tests.
+Do not introduce another deployment command that the maintainer must remember to execute manually after `./deploy.sh`.
 
-Add missing tests where needed.
+If additional internal commands are necessary, integrate them into the established workflow.
 
-Complete the unverified acceptance scenarios, including:
+The normal successful outcome of deployment must be a functioning, correctly styled, appropriately prepared website.
 
-- First request after deployment.
-- First fragment miss.
-- Repeated fragment hits.
-- Cold-node behaviour where the environment permits.
-- Concurrent misses.
-- Anonymous requests.
-- Authenticated requests using authorized test accounts.
-- Multiple independent sessions.
-- Supported locales.
-- Configured locale fallback.
-- Relevant currency variants.
-- Dynamic content updates.
+## 7. Asset preparation and publication
+
+Establish a coherent asset lifecycle covering both development and deployment.
+
+The current missing Webkernel button styles indicate that this lifecycle requires actual verification.
+
+Determine the authoritative source and distribution mechanism for each relevant asset family.
+
+Eliminate unnecessary duplication between:
+
+- Package-owned source assets.
+- Package distribution artifacts.
+- Application-local asset copies.
+- Build output.
+- Published assets.
+- Deployment-specific assets.
+- Separately synchronized distributions.
+
+Do not delete independent distribution mechanisms that serve legitimate external consumers.
+
+Do not preserve obsolete duplicate copies merely for backward compatibility.
+
+Required CSS and JavaScript must be available whenever the application renders components that depend on them.
+
+Where package versions or source revisions change, the appropriate asset revisions must change automatically.
+
+Ensure that browser caching cannot indefinitely retain obsolete CSS or JavaScript under an unchanged asset identity.
+
+Where appropriate, use fingerprinted asset URLs or another reliable revision mechanism consistent with the existing Webkernel asset architecture.
+
+Preserve efficient browser caching for immutable assets.
+
+Ensure that deployment activation cannot expose HTML referencing assets that are not yet available.
+
+Ensure that rollback does not expose broken asset references.
+
+Verify actual browser asset loading in development, staging, and the applicable deployed mode.
+
+## 8. Dependable UI integration
+
+Continue the existing Dependable UI integration investigation and implementation.
+
+The intended result is clean package-based integration rather than unnecessary application-local copies and manual operations.
+
+Inspect the actual authoritative package and existing publication workflows.
+
+Determine:
+
+- Its Composer package identity.
+- Its Webkernel declarations.
+- Its component registration mechanism.
+- Its CSS and JavaScript distribution.
+- Its frontend build requirements.
+- Its actual consumers.
+- The purpose of the separate `web-sync.config.json` publication destination.
+- Whether application-local CSS and JavaScript copies are obsolete.
+
+Where appropriate, declare Dependable UI as a Composer dependency and integrate it through the existing Webkernel package mechanism.
+
+Do not invent a second package registration mechanism.
+
+Do not assume that Composer installation alone automatically performs every necessary frontend build or independent distribution operation.
+
+Ensure that the declared dependency and deployment workflow together produce all required assets.
+
+Migrate consumers to the authoritative assets.
+
+Remove obsolete local copies after verifying their replacements.
+
+Preserve legitimate independent distribution channels.
+
+Verify a fresh installation and a complete deployment.
+
+Resolve the actual button styling regression and any related integration defects as part of this work.
+
+## 9. Caching and locking must remain transparent
+
+Caching, compilation, release snapshots, and locking are internal implementation mechanisms.
+
+They must not create operational inconvenience for the maintainer.
+
+Preserve the existing implemented architecture where correct.
+
+Improve it where actual behaviour contradicts the intended workflow.
+
+Requirements include:
+
 - Automatic invalidation.
-- Deployment activation.
-- Rollback.
-- Cache disablement.
-- Failed cache writes.
-- Corrupt cache entries.
-- Request-specific nonce and CSRF behaviour.
-- Asset and component integration.
-- Relevant browser interactions.
+- Correct request-scoped release selection.
+- Safe generation activation.
+- Safe concurrent access.
+- Correct handling of cache misses.
+- Correct handling of cache corruption.
+- Appropriate bounded lock behaviour.
+- Exception-safe cleanup.
+- Correct handling of failed writes.
+- Correct dynamic rendering when public cache infrastructure is unavailable.
+- No indefinite stale content.
+- No manual purge requirement after ordinary changes.
+- No dependence on the maintainer deleting lock files.
+- No stale asset references after deployment.
+- No unnecessary blocking of normal development.
 
-Verify that cache hits genuinely skip expensive producers.
+Do not make the correctness of the website depend on successful reuse of disposable cached artifacts.
 
-Verify that private content remains request-specific.
+Cache failures must fall back to normal rendering where safe.
 
-Verify that the latest deployed generation corresponds to the implementation being tested.
+Authorization and security failures must remain fail-closed.
 
-Do not substitute a successful syntax check for a functional test.
+Do not cache private state in shared public artifacts.
 
-Do not report a scenario as verified if it has not actually been exercised.
+Do not confuse cache availability with application authorization.
 
-Fix actionable failures immediately.
+Prevent unnecessary concurrent regeneration without making ordinary requests wait indefinitely.
 
-## 13. Complete the benchmark protocol
+Ensure that generation cleanup respects active readers and rollback requirements.
 
-Use the existing benchmark harness and improve it where necessary.
+A lock should coordinate work, not become an obstacle to ordinary website operation.
 
-Establish comparable conditions between measurements.
+## 10. Prebuild as much deterministic work as is appropriate
+
+The deployment already builds artifacts remotely.
+
+Preserve and improve this capability.
+
+Whenever practical and beneficial, perform deterministic work before the first real visitor needs it.
+
+Investigate the remaining opportunities for deployment-time preparation of:
+
+- Configuration metadata.
+- Package declarations.
+- Route metadata.
+- Document metadata.
+- Localized document artifacts.
+- Search indexes.
+- Compiled views.
+- Public rendering dependencies.
+- Public fragments.
+- Asset manifests.
+- Other measured deterministic producers.
+
+Do not indiscriminately pre-render the entire application.
+
+Do not build unbounded combinations of variants.
+
+Do not attempt to prebuild user-specific or session-specific content.
+
+Do not introduce a separate static-site architecture.
+
+Use the existing dynamic rendering mechanisms to prepare reusable public artifacts wherever appropriate.
+
+Prefer preparing safe deterministic artifacts before generation activation.
+
+Where preparation genuinely requires an activated application, use controlled post-activation HTTP warming.
+
+The first genuine visitor should not unnecessarily pay for work that could have been safely completed during deployment.
+
+## 11. Post-deployment HTTP warming
+
+We already have an existing script:
+
+`./deploy-measure.sh <url/to/sitemap.xml>`
+
+This script measures routes and triggers rendering through HTTP requests.
+
+Inspect its actual implementation, arguments, current behaviour, and integration opportunities.
+
+Do not create another redundant sitemap crawler or measurement system without first evaluating this existing script.
+
+The maintainer considers it reasonable to request public pages after deployment so the application builds or warms the necessary runtime artifacts before real visitors arrive.
+
+Implement a clean integration consistent with this intention.
+
+Distinguish three operations:
+
+### Prebuild
+
+Prepare deterministic deployment artifacts before activation.
+
+### Warm-up
+
+Issue controlled HTTP requests against the correct activated environment and generation to populate eligible runtime caches.
+
+### Measurement
+
+Measure actual response performance under clearly defined conditions.
+
+These operations may share tooling, but their semantics and results must remain distinguishable.
+
+Where appropriate, extend the existing `deploy-measure.sh` rather than replacing it.
+
+Consider explicit execution modes if they improve clarity, while retaining a simple normal deployment workflow.
+
+Use the target environment's actual sitemap.
+
+Do not hardcode staging URLs into generic framework mechanisms.
+
+Ensure that warming requests reach the intended environment and generation.
+
+Use appropriate HTTP request headers, including a legitimate User-Agent where required by the deployed infrastructure.
+
+Avoid measuring rejected 403 requests as successful application rendering.
+
+Report unexpected HTTP failures rather than silently discarding them.
+
+Respect access controls.
+
+Do not warm private account pages or authenticated content using real user credentials.
+
+Do not trigger mutations, commercial actions, or other unintended business side effects.
+
+Bound concurrency and request counts.
+
+Avoid unnecessarily overloading the server during deployment.
+
+Use configured eligible route and variant declarations where the sitemap alone does not provide sufficient information.
+
+Verify that all intended sitemap pages are handled appropriately.
+
+The post-deployment process must be observable and must report failed warm-up requests.
+
+Where safe, integrate the appropriate warm-up operation into `./deploy.sh` so that the maintainer does not need to run an additional command manually.
+
+Preserve the ability to run `deploy-measure.sh` independently for diagnostics and benchmarking.
+
+Do not treat warming as a substitute for fixing expensive warm-request rendering.
+
+## 12. Current server performance evidence
+
+The following measurements and observations have been reported:
+
+- Browser document response time: approximately 434.80 ms.
+- PHP application Server-Timing: approximately 69.17 ms.
+- The difference is approximately 365.63 ms.
+- Local application time: approximately 22 ms.
+- Homepage HTML: approximately 156 KB uncompressed and 28 KB with gzip.
+- Active staging repeated-hit home median: approximately 72 ms.
+- Active staging repeated-hit pricing median: approximately 90 ms.
+- All 20 measured requests per route exceeded the 29 ms application target.
+- View evaluation reportedly accounts for approximately 47–65 ms.
+- Expensive views reportedly include the website layout, currency switcher, privacy settings, navigation, and modal components.
+- OPcache reportedly has a 99.1% hit rate.
+- No sustained CPU, memory, or disk pressure was observed.
+- PHP-FPM reportedly had no current queue.
+- The eight-worker limit was reached once during sampling.
+- The VM exposes an EPYC CPU operating under different conditions from the maintainer's local i5 system.
+
+Treat these as existing diagnostic evidence.
+
+Verify relevant observations against the current code and deployed generation.
+
+Do not repeat the entire investigation unnecessarily if reliable current evidence already exists.
+
+Do not assume the observations prove that a specific cause is responsible for all remaining latency.
+
+The difference between browser document timing and PHP application timing is not necessarily pure network transfer time.
+
+It may include connection establishment, DNS, TLS, proxy processing, server queuing, work outside the measured application interval, and transfer.
+
+Measure these separately where possible.
+
+Do not conflate application rendering performance and document delivery performance.
+
+Both matter to the maintainer.
+
+## 13. Optimize the actual view-rendering hot path
+
+Current profiling points to view evaluation as a significant remaining application-side cost.
+
+Continue from that evidence.
+
+Investigate the actual exclusive and inclusive rendering costs of:
+
+- Website layout.
+- Navigation.
+- Footer.
+- Currency switcher.
+- Privacy settings.
+- Modal components.
+- Shared Webkernel components.
+- Dependable UI components where applicable.
+- Repeated nested components.
+- Deferred slots.
+- View resolution.
+- Template execution.
+- Component construction.
+- Attribute processing.
+- Translation lookups.
+- Asset registration.
+- Public data preparation.
+- Request-specific data preparation.
+- Output buffering.
+- Other measured expensive operations.
+
+Distinguish exclusive cost from inclusive cost so that nested view time is not incorrectly counted multiple times.
+
+Identify repeated work.
+
+Identify unnecessary eager work.
+
+Identify deterministic public regions that can be prepared or reused safely.
+
+Identify expensive producers that are executed despite their results not being needed for the current request.
+
+Improve the actual implementation.
+
+Do not add indiscriminate fragment boundaries around every component.
+
+Do not create a cache lookup for every small HTML element.
+
+Do not make the rendering architecture more expensive through excessive caching abstraction.
+
+Preserve the intended behaviour and visual result.
+
+For privacy settings and modal components, investigate whether expensive hidden content must be fully prepared during every request.
+
+If a more efficient composition strategy is appropriate, implement it without breaking accessibility, keyboard navigation, interaction, or security requirements.
+
+Do not defer essential content or styles in a manner that produces visible broken states.
+
+For the currency switcher, avoid unnecessary repeated preparation while preserving correct currency selection, current prices, and automatic rate invalidation.
+
+For shared navigation, preserve active state, localization, account state, shortlist state, and applicable dynamic controls.
+
+After each meaningful optimization, verify correctness and measure the actual effect.
+
+Continue with the next measured bottleneck.
+
+## 14. Optimize document delivery separately
+
+The maintainer wants the website to be fast both when PHP renders it and when the browser receives and displays it.
+
+Investigate document delivery independently from the PHP application duration.
+
+Where measurable, distinguish:
+
+- DNS lookup.
+- TCP connection establishment.
+- TLS negotiation.
+- Redirects.
+- Reverse proxy overhead.
+- Upstream connection time.
+- Server queuing.
+- PHP application time.
+- Time to first byte.
+- Response transfer duration.
+- Browser parsing.
+- Stylesheet loading.
+- JavaScript loading.
+- Rendering-blocking resources.
+- Initial visual rendering.
+- Largest Contentful Paint where appropriate.
+
+Inspect the existing HTTP infrastructure before proposing changes.
+
+Verify actual compression behaviour.
+
+Verify asset caching headers.
+
+Verify asset fingerprints.
+
+Verify connection reuse where applicable.
+
+Identify unnecessary redirects.
+
+Identify duplicate asset requests.
+
+Identify missing or broken stylesheet requests.
+
+Identify inefficient asset loading order.
+
+Identify unnecessarily large or duplicated CSS and JavaScript.
+
+Identify rendering-blocking operations that can safely be improved.
+
+Do not optimize delivery by omitting required styles, scripts, components, or content.
+
+Do not accept an unstyled flash or broken initial rendering as a performance improvement.
+
+Do not assume that adding a CDN, changing hosting, increasing PHP-FPM worker limits, or increasing server resources will automatically solve the measured problem.
+
+Where an infrastructure change is genuinely justified, document the measured evidence and apply it only within authorized operational boundaries.
+
+Do not modify unrelated server infrastructure.
+
+## 15. Preserve simple and correct timing
+
+The footer currently distinguishes application rendering time from browser document response time.
+
+Preserve that distinction.
+
+Ensure that the PHP application duration is measured consistently through the intended request lifecycle.
+
+Ensure that the browser document response time measures the original navigation.
+
+Do not introduce another duplicate document request merely to obtain timing information.
+
+Do not misrepresent the difference between the two values as exclusively network transfer time.
+
+Ensure that measurements are associated with the correct active generation and code revision.
+
+Keep diagnostic instrumentation appropriately bounded and configurable.
+
+Measure final performance with unnecessary profiling disabled.
+
+Site-specific presentation of timing information remains owned by the site application.
+
+Generic timing mechanisms belong in the appropriate reusable Webkernel package.
+
+## 16. Maintain package ownership and architectural cleanliness
+
+Preserve the established architectural principles:
+
+- Generic framework mechanisms belong in reusable Webkernel packages.
+- Site-specific presentation belongs to the site application.
+- There must be one authoritative implementation of each generic mechanism.
+- Internal consumers must be migrated when obsolete contracts are replaced.
+- Superseded implementations must be removed.
+- No backward compatibility layers for obsolete internal architectures.
+- No permanent parallel rendering mechanisms.
+- No unnecessary duplicate CSS or JavaScript distributions.
+- No temporary application-level framework implementations.
+- No undocumented empty configuration files.
+- Meaningful configuration examples where appropriate.
+- English technical documentation and code comments.
+
+Do not move Numerimondes-specific markup, CSS, labels, links, or interactions into generic framework packages.
+
+Do not introduce unnecessary abstraction layers.
+
+Do not create a new package merely to avoid improving an existing appropriate package.
+
+Preserve valid independent consumers and distribution channels.
+
+## 17. Verify the complete workflow
+
+Do not verify individual mechanisms only in isolation.
+
+Verify the actual workflow the maintainer uses.
+
+### Development scenario
+
+Start or use the normal development environment.
+
+Modify representative application content, a template, and a relevant asset in controlled test conditions.
+
+Verify that the intended changes become visible through the normal development workflow.
+
+Restore temporary verification changes afterward.
+
+Verify that required package styles, including Webkernel buttons, are correctly applied.
+
+Verify that stale caches do not obstruct ordinary development.
+
+### Fresh installation scenario
+
+Use an appropriate isolated environment or reproducible verification mechanism.
+
+Verify that declared dependencies and source-controlled files are sufficient to prepare the application.
+
+Verify package discovery, component resolution, asset preparation, and rendering.
+
+Do not destroy the maintainer's existing working environment to perform this test.
+
+### Staging deployment scenario
+
+Use the established authorized deployment workflow.
+
+Verify the deployed source revision.
+
+Verify package and asset revisions.
+
+Verify artifact preparation.
+
+Verify generation activation.
+
+Verify applicable post-deployment warming.
+
+Verify the actual rendered website.
+
+Verify buttons, navigation, modals, currency controls, privacy settings, and representative interactive components.
+
+Verify relevant HTTP responses and browser asset loading.
+
+### Rollback scenario
+
+Verify that rollback restores a coherent generation with corresponding code, views, documents, and required assets.
+
+Verify that previously generated artifacts do not cause inconsistent rendering.
+
+### Runtime failure scenario
+
+Exercise applicable cache misses, unavailable disposable artifacts, failed cache writes, and lock contention in controlled conditions.
+
+Verify correct dynamic rendering where safe.
+
+Do not deliberately disrupt a live production deployment to perform failure testing.
+
+## 18. Complete the benchmark protocol
+
+Retain and improve the existing benchmark tooling.
+
+Use comparable conditions for local and staging measurements.
 
 Record:
 
 - Environment.
+- Source revision.
+- Package revisions.
 - Active generation.
-- Relevant package revisions.
-- PHP SAPI and configuration.
-- Profiling mode.
 - Route.
-- Response status.
+- HTTP status.
+- Profiling mode.
+- Relevant runtime conditions.
+- Cache state.
 - Sample count.
 - Concurrency.
-- Cache outcome.
-- Server duration.
+- Server application duration.
 - TTFB.
+- Document delivery timing where available.
 - Median.
 - P95.
 - Maximum.
-- Number of requests exceeding 29 ms.
+- Number of requests exceeding the applicable target.
 
-Use sufficient valid samples to support meaningful conclusions.
+Separate:
 
-Ten requests may be useful for diagnosis but are not sufficient to establish robust latency-tail behaviour.
+- First request after deployment.
+- Cold PHP process.
+- Cold OPcache where applicable.
+- Cold fragment cache.
+- Warm fragment cache.
+- Cold node joining a deployment.
+- Repeated-hit requests.
+- Concurrent requests.
 
-Separate diagnostic runs from final acceptance runs.
+Do not combine different cold-state scenarios into a single misleading metric.
 
-Compare profiling-on and profiling-off behaviour.
+Retain the 29 ms server application objective unless explicitly superseded by the maintainer.
 
-Separate first-miss, first-visit, repeated-hit, and concurrency results.
+Do not arbitrarily redefine the target because it has not yet been achieved.
 
-Exclude invalid responses from rendering performance measurements, while reporting their occurrence separately.
+Do not claim success based solely on localhost measurements.
 
-Do not compare unrelated environments as though they were identical.
+Do not claim success based solely on a median below 29 ms.
 
-Where an equivalent baseline is available, perform an apples-to-apples comparison.
+Do not fabricate results.
 
-Where an equivalent baseline cannot be recovered, state that limitation rather than fabricating a comparison.
+Where staging performance remains above target, continue correcting actionable measured costs.
 
-If warm requests still exceed the target, continue investigating and correcting measured bottlenecks.
+Where a genuine external constraint remains, document the evidence without inventing certainty.
 
-If the target cannot be achieved because of an evidenced external infrastructure constraint, document that constraint precisely.
+## 19. Progress visibility without interrupting execution
 
-Do not claim that infrastructure is responsible without measurements supporting that conclusion.
+The maintainer wants to know where the implementation stands without having to interrupt your work.
 
-## 14. Independent final audit
+Maintain the existing persistent execution checklist.
 
-After the remaining implementation and optimization work appears complete, perform an independent acceptance audit.
+Update it as meaningful workstreams progress.
 
-Compare the current application, packages, deployment workflow, tests, benchmark results, and actual staging behaviour against the reconciled requirements.
+The checklist must show:
 
-Identify:
+- The current active workstream.
+- Requirements currently being implemented.
+- Completed and verified requirements.
+- Current measured performance.
+- Remaining actionable requirements.
+- Genuine blockers.
+- The next executable action.
 
-- Unfinished implementation.
-- Disconnected mechanisms.
-- Obsolete code.
-- Duplicate assets or distribution mechanisms.
-- Incorrect package ownership.
-- Missing automatic invalidation.
-- Unsafe cache boundaries.
-- Incorrect deployment assumptions.
-- Unverified acceptance scenarios.
-- Unsubstantiated performance claims.
-- Remaining actionable performance bottlenecks.
+Use a concise status section near the beginning of the existing execution document.
 
-Resolve actionable findings.
+Avoid creating multiple competing status documents.
 
-Do not return them to the user as a new list of work that you could have completed yourself.
+If an existing acceptance document is available, maintain it consistently rather than duplicating the same information.
 
-Repeat relevant tests and measurements after corrections.
+The status must be factual and reflect actual repository changes and verification evidence.
 
-Use a separate agent for independent verification where beneficial and supported.
+Do not mark a requirement verified merely because code was written.
 
-Do not create excessive agent duplication that wastes the user's limited execution quota.
+If your execution environment supports intermediate commentary, you may provide a brief factual update at meaningful milestones.
 
-## 15. Mandatory continuous execution
+For example:
 
-This is not an assignment to produce another plan.
+"Asset pipeline: Webkernel button stylesheet omission fixed and browser-verified. Current workstream: view-rendering optimization. Latest staging median: X ms. Continuing."
 
-This is not an assignment to explain why performance is currently insufficient.
+Such an update is not a final response.
 
-This is not an assignment to recommend future improvements.
+Do not stop execution after providing it.
 
-The user already understands that work remains.
+The maintainer must not have to respond with "continue" merely because you have reached a milestone.
 
-Execute the following loop:
+## 20. Execution efficiency
 
-1. Recover the current implementation state.
-2. Select an actionable unfinished requirement.
-3. Obtain the minimum evidence necessary.
-4. Implement the appropriate solution.
-5. Integrate it.
-6. Test it.
-7. Measure its effect where applicable.
-8. Fix discovered issues.
-9. Record concise verification evidence.
-10. Immediately continue with the next actionable requirement.
+The maintainer has a limited model usage budget.
 
-After each completed optimization, continue with the next bottleneck.
+Optimize for completed, integrated, and verified engineering work per token consumed.
 
-After each completed integration, continue with the next unfinished integration.
+Avoid repeated repository-wide investigations when current evidence is already available.
 
-After each successful test, continue with the next required verification.
+Avoid repeatedly reading unchanged specifications.
 
-After each benchmark, investigate actionable problems revealed by its results.
+Avoid excessive documentation.
 
-After each audit finding, resolve the finding.
+Avoid unnecessary parallel agents independently rediscovering the same information.
 
-Do not treat these steps as conversation boundaries.
-
-Do not voluntarily terminate after completing an individual task.
-
-Do not voluntarily terminate after updating a checklist.
-
-Do not voluntarily terminate after reporting a benchmark.
-
-Do not voluntarily terminate because another workstream remains.
-
-The remaining work is the reason to continue execution.
-
-## 16. Execution efficiency and quota preservation
-
-The user has a limited five-hour model usage budget.
-
-Optimize for verified engineering results per unit of model consumption.
-
-Avoid:
-
-- Repeated architectural reviews.
-- Repeated repository-wide scans.
-- Repeated reading of unchanged documentation.
-- Repeated summaries.
-- Excessive conversational output.
-- Excessive delegation overhead.
-- Agents independently rediscovering the same information.
-- Unnecessary refactoring.
-- Documentation disproportionate to the implementation.
-- Premature termination requiring repeated user interventions.
-
-Reuse existing execution state and test infrastructure.
+Use existing tests, scripts, profiling tools, and execution state.
 
 Batch independent operations where appropriate.
 
-Use parallel agents selectively, not indiscriminately.
+Use parallel agents selectively when they produce meaningful engineering progress.
 
-If an execution environment requires progress messages, keep them minimal and continue immediately afterward.
+Do not delegate merely to obtain another advisory report.
 
-Do not spend the execution budget telling the user what you intend to do when you can actually perform the work.
+Resolve actionable problems rather than describing them.
 
-## 17. Completion gate
+Do not spend excessive execution time explaining why the current state is incomplete.
 
-Before voluntarily ending execution, determine whether:
+The maintainer already understands that work remains.
 
-- The latest implementation is correctly deployed and identified.
-- Remaining request-time bottlenecks have been investigated.
-- Actionable performance problems have been corrected.
-- First-visit preparation has been implemented and verified where beneficial.
-- Dependable UI integration has been resolved.
-- Obsolete duplicate assets and mechanisms have been removed where appropriate.
-- Remaining route families have been assessed and integrated where appropriate.
-- Applicable acceptance scenarios have been exercised.
-- Relevant tests pass.
-- Benchmark results support the stated conclusions.
-- The independent audit has been completed.
-- Any actionable audit finding remains.
-- Any further meaningful implementation or verification action is possible.
+## 21. Mandatory continuation loop
 
-If actionable work remains and further tool execution is available, continue executing.
+Continue the existing workstreams using the following execution loop:
+
+1. Recover current implementation and verification state.
+2. Select an actionable unfinished requirement.
+3. Obtain the minimum additional evidence required.
+4. Implement the appropriate correction or improvement.
+5. Integrate it with its actual consumers.
+6. Run meaningful verification.
+7. Correct discovered failures.
+8. Measure the effect where applicable.
+9. Update the persistent checklist.
+10. Immediately proceed to the next actionable requirement.
+
+These are internal execution steps, not conversation boundaries.
+
+Do not stop after fixing the button styles.
+
+Do not stop after integrating Dependable UI.
+
+Do not stop after correcting one deployment operation.
+
+Do not stop after measuring one route.
+
+Do not stop after implementing warm-up.
+
+Do not stop after optimizing one expensive view.
+
+Do not stop after updating the checklist.
+
+Do not stop after discovering another actionable problem.
+
+Continue until the applicable requirements have been implemented, integrated, tested, and verified.
+
+## 22. Final completion gate
+
+Before voluntarily ending execution, verify whether the following conditions are satisfied:
+
+- The existing rendering and caching architecture remains correctly integrated.
+- Webkernel button styles are correctly loaded and applied.
+- Required CSS and JavaScript are consistently available.
+- Dependable UI integration is coherent.
+- Ordinary development displays current changes correctly.
+- Source control contains the necessary reproducible inputs.
+- The established `./deploy.sh` workflow produces a functioning website.
+- Required build and publication operations happen automatically.
+- Deployment activation preserves coherent assets and rendering artifacts.
+- Eligible deterministic work is prepared appropriately.
+- Post-deployment warming is integrated where beneficial.
+- Existing `deploy-measure.sh` functionality has been properly reused or extended.
+- Caching and locking do not create unnecessary manual maintenance.
+- Actual view-rendering bottlenecks have been addressed.
+- Document delivery has been investigated separately.
+- Performance improvements are supported by actual measurements.
+- Applicable acceptance tests pass.
+- The current execution checklist accurately reflects the final state.
+- No actionable audit finding remains.
+
+If an actionable requirement remains and further tool execution is available, continue executing.
 
 Do not return another intermediate final report.
 
-A genuine external blocker does not authorize abandoning unrelated actionable work.
+If one requirement is externally blocked, continue independent actionable work.
 
-If an enforced execution limit genuinely prevents continuation, persist the exact next actionable step and the verification state.
+If a genuine hard execution limit prevents further work, persist the exact continuation state.
 
-## 18. Final delivery
+Do not voluntarily terminate merely because another workstream remains.
 
-Return a concise final report only when the assignment has been completed or no further actionable work is technically possible.
+## 23. Final delivery
 
-The report must contain actual evidence, including:
+Once the assignment is complete, provide a concise factual report containing:
 
-- Remaining mechanisms implemented.
-- Existing mechanisms improved.
-- Measured bottlenecks identified and corrected.
-- First-visit preparation and warming behaviour.
-- Deployment improvements.
+- The resulting development workflow.
+- The resulting deployment workflow.
+- The cause and resolution of the missing Webkernel button styles.
 - Dependable UI integration results.
-- Removed obsolete mechanisms and assets.
-- Test results.
-- Comparable benchmark results.
-- First-visit and repeated-visit performance.
-- Final status of the 29 ms objective.
-- Independent audit results.
-- Genuine external blockers, if any.
+- Asset lifecycle and invalidation behaviour.
+- Cache and locking behaviour.
+- Deployment-time preparation.
+- Post-deployment warming behaviour.
+- The role of `deploy-measure.sh`.
+- View-rendering optimizations.
+- Document delivery optimizations.
+- Actual local and staging benchmark results.
+- First-visit and repeated-visit measurements.
+- Test and browser verification results.
+- Removed obsolete implementations.
+- Final status of the 29 ms application target.
+- Genuine remaining external blockers, if any.
 
-Do not present unmeasured improvements as facts.
+Do not claim unverified functionality.
 
-Do not present local measurements as staging acceptance.
+Do not claim unmeasured performance improvements.
 
-Do not present scaffolding as functionality.
+Do not provide another implementation proposal.
 
-Do not present syntax checks as acceptance testing.
+Do not transfer actionable engineering work back to the maintainer.
 
-Do not provide another proposal.
+# FINAL DIRECTIVE
 
-Do not provide another implementation plan.
+The maintainer wants to work on the website, send changes to source control, execute `./deploy.sh`, and obtain the correct, fast, complete website.
 
-Do not return another list of actions that you could have performed yourself.
+Everything else is infrastructure that must support this workflow.
 
-# EXECUTE
+CORRECT CSS.
 
-Preserve the substantial work already completed.
+CORRECT JAVASCRIPT.
 
-Reconcile the historical specification with the current implementation and subsequent maintainer decisions.
+CORRECT COMPONENTS.
 
-Continue from the actual unfinished work.
+CORRECT CONTENT.
 
-Profile.
+CORRECT RENDERING.
 
-Optimize.
+AUTOMATIC INVALIDATION.
 
-Integrate.
+TRANSPARENT CACHING.
 
-Prepare first visits.
+TRANSPARENT LOCKING.
 
-Simplify deployment.
+REPRODUCIBLE DEPLOYMENT.
 
-Complete package integration.
+SAFE PREBUILD.
 
-Test.
+CONTROLLED HTTP WARM-UP.
 
-Benchmark.
+FAST SERVER RENDERING.
 
-Fix.
+FAST DOCUMENT DELIVERY.
 
-Audit.
-
-Repeat.
+NO UNNECESSARY MANUAL OPERATIONS.
 
 NO BACKWARD COMPATIBILITY FOR SUPERSEDED INTERNAL ARCHITECTURE.
 
 NO DUPLICATED IMPLEMENTATIONS.
 
-NO UNNECESSARY ASSET COPIES.
-
-NO UNSAFE PUBLIC CACHING.
-
-NO FABRICATED PERFORMANCE RESULTS.
+NO DISCONNECTED FEATURES.
 
 NO REPEATED PLANNING.
 
 NO INTERMEDIATE FINAL REPORTS.
 
-NO VOLUNTARY STOPPING WHILE ACTIONABLE WORK REMAINS.
+Continue the actual work already in progress.
+
+Implement, integrate, test, measure, correct, and continue.
 
 Do not acknowledge this instruction.
 
-Your next action must be a concrete tool call that advances the assignment.
-
-Execute now.
+Your next action must be a concrete tool call that advances the implementation.

@@ -34,11 +34,19 @@
       "options": {
         "symlink": true
       }
+    },
+    {
+      "type": "path",
+      "url": "../dependable-ui/dist/php-webkernel",
+      "options": {
+        "symlink": false
+      }
     }
   ],
   "require": {
     "php": ">=8.5.12",
     "numerimondes/offerings": "^1.0",
+    "dependable-ui/dependable-ui": "^0.1.9",
     "webkernel/commands": "^0.12.0",
     "webkernel/console": "^0.12.0",
     "webkernel/database": "^0.12.0",

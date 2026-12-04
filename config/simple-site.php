@@ -14,6 +14,7 @@ return [
                 'storage_budget_bytes' => 67108864,
                 'lock_wait_ms' => 50,
                 'disabled_fragments' => [],
+                'warm_paths' => ['/', '/policies/pricing-policy'],
             ],
             'collections' => [
                 'legal' => [

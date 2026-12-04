@@ -9,6 +9,7 @@ namespace Webkernel;
 
 use Webkernel\Codebase\Assets\PackageAssetRegistry;
 use Webkernel\ServiceProvider\Deployment\DeploymentLock;
+use Webkernel\ServiceProvider\InstalledProviders;
 use Composer\InstalledVersions;
 use RuntimeException;
 use Webkernel\Config\Config;
@@ -300,6 +301,32 @@ final class Http
                 }
             }
         }
+        foreach (InstalledProviders::classes() as $provider) {
+            $package_name = self::providerPackage($provider);
+            $declared = [
+                'configs' => [],
+                'bindings' => $provider::declaration('BINDINGS'),
+                'routes' => $provider::declaration('ROUTES'),
+                'views' => $provider::declaration('VIEWS'),
+                'view_directives' => $provider::declaration('VIEW_DIRECTIVES'),
+                'components' => $provider::declaration('COMPONENTS'),
+                'lang' => $provider::declaration('LANG_PATH'),
+                'commands' => $provider::declaration('COMMANDS'),
+                'public_assets' => $provider::declaration('PUBLIC_ASSETS'),
+            ];
+            foreach ($provider::declaration('CONFIG') as $entry) {
+                $path = is_string($entry) ? $entry : ($entry['path'] ?? null);
+                if (is_string($path)) {
+                    $declared['configs'][] = $path;
+                    $configuration['route_dependencies'][] = $path;
+                    if (is_file($path)) {
+                        Config::addDirectory(dirname($path));
+                    }
+                }
+            }
+            $configuration['commands'] = array_values(array_unique([...($configuration['commands'] ?? []), ...$declared['commands']]));
+            self::mergeSiteConfiguration($configuration, $declared, $package_name);
+        }
 
         unset($root_configuration['packages']);
         self::mergeSiteConfiguration($configuration, $root_configuration, null);
@@ -320,6 +347,20 @@ final class Http
         self::$site_configuration_cache = $configuration;
 
         return $configuration;
+    }
+
+    private static function providerPackage(string $provider): string
+    {
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            $path = InstalledVersions::getInstallPath($package);
+            $provider_file = (new \ReflectionClass($provider))->getFileName();
+            $package_root = is_string($path) ? realpath($path) : false;
+            $provider_file = is_string($provider_file) ? realpath($provider_file) : false;
+            if (is_string($package_root) && is_string($provider_file) && str_starts_with($provider_file, rtrim($package_root, '/\\').'/')) {
+                return $package;
+            }
+        }
+        return 'webkernel/provider';
     }
 
     /** Persist the merged package and application declarations in the deployment config artifact. */

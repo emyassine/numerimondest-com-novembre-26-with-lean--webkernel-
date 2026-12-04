@@ -9,6 +9,7 @@ namespace Webkernel;
 
 use Webkernel\Config\Config;
 use Webkernel\Console\Dispatcher;
+use Webkernel\Console\CommandsDiscovery;
 use Webkernel\Console\Input\ArgvInput;
 use Webkernel\Container\Container;
 use Webkernel\ServiceProvider\Deployment\DeploymentLock;
@@ -34,6 +35,10 @@ final class Console
             }
         }
 
+        // Register package-owned config directories before Config selects its
+        // deployment cache. Discovering them afterwards makes the compiled
+        // configuration fingerprint stale and drops a valid release receipt.
+        (new CommandsDiscovery())->classesFromDump();
         Config::boot($root_path, $vendor_path, $root_path . '/runtime/cache');
         $container = Container::boot(self::manifest(base_path('runtime/cache/declarations/webkernel_bindings.php')));
         $container->beginScope();

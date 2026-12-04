@@ -83,6 +83,7 @@ final class SiteRegistry
                 || (isset($cache['lock_wait_ms']) && (!is_int($cache['lock_wait_ms']) || $cache['lock_wait_ms'] < 0))
                 || (isset($cache['enabled']) && !is_bool($cache['enabled']))
                 || (isset($cache['disabled_fragments']) && !is_array($cache['disabled_fragments']))
+                || (isset($cache['warm_paths']) && !is_array($cache['warm_paths']))
                 || (isset($cache['revision_providers']) && !is_array($cache['revision_providers']))
                 || (isset($cache['fragment_dependencies']) && !is_array($cache['fragment_dependencies'])))) {
                 throw new RuntimeException(sprintf('Simple-site "%s" has an invalid fragment cache policy.', $id));
@@ -90,6 +91,15 @@ final class SiteRegistry
             foreach (($cache['disabled_fragments'] ?? []) as $fragment) {
                 if (!is_string($fragment) || preg_match('/\A[a-z][a-z0-9-]*\.[a-z][a-z0-9_.-]{0,90}\z/', $fragment) !== 1) {
                     throw new RuntimeException(sprintf('Simple-site "%s" contains an invalid disabled fragment name.', $id));
+                }
+            }
+            if (count($cache['warm_paths'] ?? []) > 8) {
+                throw new RuntimeException(sprintf('Simple-site "%s" may declare at most eight fragment warm paths.', $id));
+            }
+            foreach (($cache['warm_paths'] ?? []) as $path) {
+                if (!is_string($path) || $path === '' || $path[0] !== '/' || str_contains($path, '?') || str_contains($path, '#')
+                    || preg_match('/[\\\\\x00-\x20]/', $path) === 1 || str_contains($path, '..')) {
+                    throw new RuntimeException(sprintf('Simple-site "%s" contains an invalid fragment warm path.', $id));
                 }
             }
             foreach (($cache['revision_providers'] ?? []) as $token => $provider) {

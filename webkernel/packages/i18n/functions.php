@@ -277,9 +277,14 @@ if (! \function_exists('flag_markup')) {
      */
     function flag_markup(string $code, string $class = ''): string
     {
+        static $rendered = [];
         $code = \strtolower(\trim($code));
         if ($code === '' || \preg_match('/^[a-z0-9][a-z0-9_-]{0,15}$/', $code) !== 1) {
             return '';
+        }
+        $cacheKey = $code."\0".$class;
+        if (\array_key_exists($cacheKey, $rendered)) {
+            return $rendered[$cacheKey];
         }
         $candidates = [$code, \explode('-', $code, 2)[0]];
         $svg = '';
@@ -308,7 +313,7 @@ if (! \function_exists('flag_markup')) {
             }
         }
         if ($svg === '') {
-            return '';
+            return $rendered[$cacheKey] = '';
         }
         $svg = \preg_replace('/\s(?:width|height)="[^"]*"/i', '', $svg) ?? $svg;
         $uid = 'w-flag-'.\preg_replace('/[^a-z0-9]+/', '-', $used);
@@ -321,10 +326,10 @@ if (! \function_exists('flag_markup')) {
             1,
         ) ?? $svg;
         if ($class === '') {
-            return $svg;
+            return $rendered[$cacheKey] = $svg;
         }
 
-        return '<span class="'.\htmlspecialchars($class, \ENT_QUOTES, 'UTF-8').'">'.$svg.'</span>';
+        return $rendered[$cacheKey] = '<span class="'.\htmlspecialchars($class, \ENT_QUOTES, 'UTF-8').'">'.$svg.'</span>';
     }
 }
 

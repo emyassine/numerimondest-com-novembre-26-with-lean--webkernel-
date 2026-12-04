@@ -21,6 +21,8 @@ return [
                 'storage_budget_bytes' => 67108864,
                 'lock_wait_ms' => 50,
                 'disabled_fragments' => ['publication.preview'],
+                // Explicit, anonymous GET routes safe to request after activation.
+                'warm_paths' => ['/journal', '/journal/about'],
             ],
             // Set WEBKERNEL_DISABLE_FRAGMENTS=1 to bypass every public fragment.
             // Without a deployment receipt rendering is dynamic by default.

@@ -9,6 +9,7 @@ namespace Webkernel\Console;
 
 use Webkernel\Console\Attribute\ConsoleCommand;
 use Webkernel\Config\Config;
+use Webkernel\ServiceProvider\InstalledProviders;
 
 /**
  * Reads the compiled command class list and builds `#[ConsoleCommand]` definitions.
@@ -62,6 +63,19 @@ final class CommandsDiscovery
             }
             foreach (\is_array($configuration) ? ($configuration['commands'] ?? []) : [] as $class) {
                 if (\is_string($class) && $class !== '' && \class_exists($class)) {
+                    $out[] = $class;
+                }
+            }
+        }
+        foreach (InstalledProviders::classes() as $provider) {
+            foreach ($provider::declaration('CONFIG') as $entry) {
+                $config_file = is_string($entry) ? $entry : ($entry['path'] ?? null);
+                if (is_string($config_file) && is_file($config_file)) {
+                    Config::addDirectory(\dirname($config_file));
+                }
+            }
+            foreach ($provider::declaration('COMMANDS') as $class) {
+                if (is_string($class) && $class !== '' && class_exists($class)) {
                     $out[] = $class;
                 }
             }
