@@ -19,7 +19,8 @@ This checklist tracks the current `ENHANCE_SPEED.en.md` requirements, with site-
 ## Measurement boundary
 
 - [x] Local PHP built-in server benchmark: 10 repeated-hit samples per route, generation `5b714c33d0328ebff604b0db7db6382c`, profile mode matched observed headers. With profiling on, home server median/p95/max 27.07/224.87/224.87 ms (3/10 above 29); pricing policy 27.61/51.72/51.72 ms (4/10 above). With profiling off, home 21.06/192.60/192.60 ms (2/10 above); pricing policy 34.39/45.67/45.67 ms (8/10 above). These are local diagnostic measurements, not staging acceptance results; outliers also prevent claiming the maximum target.
-- [ ] Staging benchmark matrix (cold miss, repeated hit, authenticated/locales/currency, concurrency, cold node, profiling off) remains unverified because no staging endpoint/runtime was available in this workspace. Do not treat the local benchmark as meeting the 29 ms staging criterion.
+- [x] Staging repeated-hit sample obtained from `https://staging.numerimondes.com` on generation `77dd5261f325e51ff8cddd02253044a1` using a browser User-Agent (10 valid requests per route; the endpoint returns 403 without it). Profile off: home server median/p95/max 76.66/98.06/98.06 ms; pricing policy 99.27/270.89/270.89 ms. All 20 valid samples exceeded 29 ms. TTFB medians were 313.40 ms and 366.72 ms respectively, including network time.
+- [ ] Staging first-miss/cold-node, authenticated, locale/currency, concurrency, profiling-on attribution and an apples-to-apples baseline comparison remain unverified. Repeated-hit staging results already show the 29 ms server-time target is not met, so warming alone cannot establish acceptance.
 
 ## Final audit commands
 
