@@ -19,10 +19,10 @@ final class FragmentStore
     /** A miss acquires a producer lease; callers must publish or abort in finally. */
     public function lookup(FragmentKey $key): ?string
     {
-        $startedAt = hrtime(true);
+        $startedAt = $this->profiling() ? hrtime(true) : 0;
         $hit = $this->read($key);
-        if ($hit!==null) { ++$this->metrics['hit']; $this->record('hit', $key, $startedAt); return $hit; }
-        ++$this->metrics['miss'];
+        if ($hit!==null) { if ($this->profiling()) ++$this->metrics['hit']; $this->record('hit', $key, $startedAt); return $hit; }
+        if ($this->profiling()) ++$this->metrics['miss'];
         $directory = $this->directory($key);
         if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) { $this->record('miss', $key, $startedAt); return null; }
         $lock = @fopen($directory.'/'.$key->hash().'.lock', 'c');
@@ -31,7 +31,7 @@ final class FragmentStore
         do {
             if (@flock($lock, LOCK_EX|LOCK_NB)) {
                 $hit = $this->read($key);
-                if ($hit!==null) { flock($lock,LOCK_UN); fclose($lock); ++$this->metrics['hit']; $this->record('hit', $key, $startedAt); return $hit; }
+                if ($hit!==null) { flock($lock,LOCK_UN); fclose($lock); if ($this->profiling()) ++$this->metrics['hit']; $this->record('hit', $key, $startedAt); return $hit; }
                 $this->locks[$key->hash()]=$lock;
                 $this->record('miss', $key, $startedAt);
                 return null;
@@ -39,22 +39,22 @@ final class FragmentStore
             if (hrtime(true)>=$deadline) break;
             usleep(1000);
         } while (true);
-        fclose($lock); ++$this->metrics['timeout']; $this->record('timeout', $key, $startedAt); return null;
+        fclose($lock); if ($this->profiling()) ++$this->metrics['timeout']; $this->record('timeout', $key, $startedAt); return null;
     }
     public function publish(FragmentKey $key, string $html): void
     {
         if (!isset($this->locks[$key->hash()])) return;
-        $startedAt = hrtime(true);
+        $startedAt = $this->profiling() ? hrtime(true) : 0;
         $temporary = null;
         try {
             $directory=$this->directory($key);
             $payload=json_encode(['schema'=>1,'key'=>$key->hash(),'site'=>$key->site,'generation'=>$key->generation,'locale'=>$key->locale,'name'=>$key->name,'variants'=>$key->variants,'expires'=>time()+$this->ttl,'html'=>$html,'checksum'=>hash('sha256',$html)], JSON_THROW_ON_ERROR);
-            if (strlen($payload)>$this->budgetBytes) { ++$this->metrics['write_failure']; $this->recordMetric('write_failure', $key, 1); return; }
+            if (strlen($payload)>$this->budgetBytes) { if ($this->profiling()) ++$this->metrics['write_failure']; $this->recordMetric('write_failure', $key, 1); return; }
             $this->cleanup($directory, strlen($payload), $key->site);
             $temporary=@tempnam($directory,'.fragment-');
-            if (!is_string($temporary) || @file_put_contents($temporary,$payload)!==strlen($payload) || !@rename($temporary,$directory.'/'.$key->hash().'.json')) { ++$this->metrics['write_failure']; $this->recordMetric('write_failure', $key, 1); }
-        } catch (\Throwable) { ++$this->metrics['write_failure']; $this->recordMetric('write_failure', $key, 1); }
-        finally { $this->metrics['write_ms'] += (hrtime(true)-$startedAt)/1e6; $this->recordMetric('write_ms', $key, (hrtime(true)-$startedAt)/1e6); if (is_string($temporary) && is_file($temporary)) @unlink($temporary); $this->abort($key); }
+            if (!is_string($temporary) || @file_put_contents($temporary,$payload)!==strlen($payload) || !@rename($temporary,$directory.'/'.$key->hash().'.json')) { if ($this->profiling()) ++$this->metrics['write_failure']; $this->recordMetric('write_failure', $key, 1); }
+        } catch (\Throwable) { if ($this->profiling()) ++$this->metrics['write_failure']; $this->recordMetric('write_failure', $key, 1); }
+        finally { if ($this->profiling()) { $elapsed=(hrtime(true)-$startedAt)/1e6; $this->metrics['write_ms'] += $elapsed; $this->recordMetric('write_ms', $key, $elapsed); } if (is_string($temporary) && is_file($temporary)) @unlink($temporary); $this->abort($key); }
     }
     public function abort(FragmentKey $key): void { $hash=$key->hash(); if (isset($this->locks[$hash])) { @flock($this->locks[$hash],LOCK_UN); @fclose($this->locks[$hash]); unset($this->locks[$hash]); } }
     private function cleanup(string $directory, int $incoming, string $site): void
@@ -81,6 +81,7 @@ final class FragmentStore
     }
     private function record(string $outcome, FragmentKey $key, int $startedAt): void
     {
+        if (!$this->profiling()) return;
         $elapsed = (hrtime(true)-$startedAt)/1e6;
         $this->metrics['lookup_ms'] += $elapsed;
         $this->recordMetric($outcome, $key, 1);
@@ -88,9 +89,11 @@ final class FragmentStore
     }
     private function recordMetric(string $metric, FragmentKey $key, float|int $value): void
     {
+        if (!$this->profiling()) return;
         $name = preg_replace('/[^a-zA-Z0-9_.-]/', '_', $key->name) ?? 'unknown';
         $name = substr($name, 0, 96);
         $GLOBALS['webkernel_fragment_metrics'][$name][$metric] = ($GLOBALS['webkernel_fragment_metrics'][$name][$metric] ?? 0) + $value;
     }
+    private function profiling(): bool { return (getenv('WEBKERNEL_PROFILE_REQUEST') ?: '') === '1'; }
     public function __destruct() { foreach ($this->locks as $lock) { @flock($lock, LOCK_UN); @fclose($lock); } }
 }

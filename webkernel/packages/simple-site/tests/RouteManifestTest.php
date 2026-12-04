@@ -50,7 +50,7 @@ namespace {
         file_put_contents($root.'/pages/01-editorial/story.view.php', 'Story');
         file_put_contents($root.'/pages/hidden.inc.view.php', 'Private partial');
         file_put_contents($root.'/pages/image.svg', '<svg/>');
-        Config::$sites = ['example' => ['pages' => $root.'/pages', 'prefix' => '/', 'locales' => ['en', 'fr', 'ar'],
+        Config::$sites = ['example' => ['pages' => $root.'/pages', 'prefix' => '/', 'canonical_url' => 'https://example.test', 'locales' => ['en', 'fr', 'ar'],
             'fallback_locale' => 'en', 'page_providers' => [ExampleProvider::class]]];
         $site = SiteRegistry::byId('example');
         check($site['id'] === 'example', 'Registered identity was lost');

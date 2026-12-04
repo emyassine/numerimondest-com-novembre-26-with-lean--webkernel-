@@ -8,6 +8,8 @@
 namespace Webkernel;
 
 use Webkernel\Codebase\Assets\PackageAssetRegistry;
+use Webkernel\ServiceProvider\Deployment\DeploymentLock;
+use Composer\InstalledVersions;
 use RuntimeException;
 use Webkernel\Config\Config;
 use Webkernel\Container\Container;
@@ -39,11 +41,11 @@ final class Http
         self::$site_configuration_root = null;
         $GLOBALS['webkernel_request_started_at'] = hrtime(true);
         $GLOBALS['webkernel_fragment_metrics'] = [];
-        \Webkernel\ServiceProvider\Deployment\DeploymentLock::beginRequest();
+        DeploymentLock::beginRequest();
         try {
             self::dispatch();
         } finally {
-            \Webkernel\ServiceProvider\Deployment\DeploymentLock::endRequest();
+            DeploymentLock::endRequest();
         }
     }
 
@@ -60,6 +62,7 @@ final class Http
 
             $now = \hrtime(true);
             $phases[$name] = ($now - $phase_started_at) / 1e6;
+            $GLOBALS['webkernel_http_phase_timings'][$name] = $phases[$name];
             $phase_started_at = $now;
         };
         $publish_timings = static function () use (&$phases, $profile_request, $mark_phase): void {
@@ -125,6 +128,7 @@ final class Http
 
         if ($profile_request) {
             $GLOBALS['webkernel_request_phase_timings'] = [];
+            $GLOBALS['webkernel_http_phase_timings'] = [];
         }
         if ((\getenv('WEBKERNEL_PROFILE_VIEWS') ?: '') === '1') {
             $GLOBALS['webkernel_view_exclusive_metrics'] = [];
@@ -246,7 +250,7 @@ final class Http
             return self::$site_configuration_cache;
         }
 
-        $deployed_config = \Webkernel\ServiceProvider\Deployment\DeploymentLock::artifactDirectory($root_path, 'config');
+        $deployed_config = DeploymentLock::artifactDirectory($root_path, 'config');
         $site_manifest = is_string($deployed_config) ? $deployed_config.'/site_configuration.php' : '';
         if ($site_manifest !== '' && is_file($site_manifest)) {
             $configuration = require $site_manifest;
@@ -268,11 +272,11 @@ final class Http
             'routes' => [], 'views' => [], 'components' => [], 'view_directives' => [],
             'bindings' => [], 'boot' => [], 'lang' => [], 'public_assets' => [], 'configs' => [], 'route_dependencies' => [$root_file, ...glob($root_path.'/config/*.php') ?: []],
         ];
-        foreach (\Composer\InstalledVersions::getInstalledPackages() as $package_name) {
-            if (! is_string($package_name) || ! \Composer\InstalledVersions::isInstalled($package_name)) {
+        foreach (InstalledVersions::getInstalledPackages() as $package_name) {
+            if (! is_string($package_name) || ! InstalledVersions::isInstalled($package_name)) {
                 continue;
             }
-            $package_root = \Composer\InstalledVersions::getInstallPath($package_name);
+            $package_root = InstalledVersions::getInstallPath($package_name);
             if (! is_string($package_root)) {
                 continue;
             }
@@ -419,10 +423,10 @@ final class Http
             if (! is_string($package_name) || ! is_array($directories)) {
                 continue;
             }
-            $package_root = $package_name === (\Composer\InstalledVersions::getRootPackage()['name'] ?? null)
+            $package_root = $package_name === (InstalledVersions::getRootPackage()['name'] ?? null)
                 ? $root_path
-                : (\Composer\InstalledVersions::isInstalled($package_name)
-                    ? \Composer\InstalledVersions::getInstallPath($package_name)
+                : (InstalledVersions::isInstalled($package_name)
+                    ? InstalledVersions::getInstallPath($package_name)
                     : null);
             if (! is_string($package_root)) {
                 continue;
@@ -448,16 +452,16 @@ final class Http
     {
         $packages = [];
         foreach (($configuration['packages'] ?? []) as $package_name) {
-            if (! is_string($package_name) || ! \Composer\InstalledVersions::isInstalled($package_name)) {
+            if (! is_string($package_name) || ! InstalledVersions::isInstalled($package_name)) {
                 continue;
             }
             $packages[$package_name] = [
                 'name' => $package_name,
-                'version' => (string) (\Composer\InstalledVersions::getPrettyVersion($package_name) ?? ''),
+                'version' => (string) (InstalledVersions::getPrettyVersion($package_name) ?? ''),
                 'catalog' => [],
             ];
         }
-        $root_name = \Composer\InstalledVersions::getRootPackage()['name'] ?? null;
+        $root_name = InstalledVersions::getRootPackage()['name'] ?? null;
         if (is_string($root_name)) {
             $packages[$root_name] = ['name' => $root_name, 'version' => '', 'catalog' => []];
         }

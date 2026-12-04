@@ -360,7 +360,7 @@ final class SiteController
 
         return new Response($html, (int) ($props['status'] ?? 200), [
             'Content-Type' => 'text/html; charset=UTF-8',
-            'Server-Timing' => 'app;dur='.number_format(request_time(), 3, '.', ''),
+            'Server-Timing' => \Webkernel\SimpleSite\Site\SiteFragments::serverTiming(),
         ]);
     }
 

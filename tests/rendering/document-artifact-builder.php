@@ -14,6 +14,7 @@ namespace {
     use Webkernel\SimpleSite\Collections\Deployment\DocumentsArtifactBuilder;
 
     $root = sys_get_temp_dir().'/simple-site-doc-build-'.bin2hex(random_bytes(6));
+    $GLOBALS['webkernel_request_started_at'] = hrtime(true);
     function base_path(string $path = ''): string { return $GLOBALS['root'].($path === '' ? '' : '/'.$path); }
     require dirname(__DIR__, 2).'/internal/dependencies/autoload.php';
     $content = $root.'/content';
@@ -36,11 +37,16 @@ namespace {
         if (!is_file($documentDirectory.'/'.hash('sha256','legal').'.manifest.json')) throw new RuntimeException('Document manifest was not published.');
         DeploymentLock::publish($root, $generation, ['documents'=>'runtime/cache/deploy/'.$generation.'/documents']);
         DeploymentLock::beginRequest();
+        putenv('WEBKERNEL_PROFILE_REQUEST=1');
+        $GLOBALS['webkernel_document_metrics'] = [];
         $collection = Collections::get('legal');
         $article = $collection->renderArticle('policy','en');
         $index = $collection->searchIndex('en');
         if ($article?->sections[0]['id'] !== 'terms' || !in_array('/policy#terms', array_column($index,'id'),true)) throw new RuntimeException('Published document artifacts are not consumed.');
         if ($collection->metrics['article_builds'] !== 0 || $collection->metrics['index_builds'] !== 0) throw new RuntimeException('A deployed artifact was rebuilt on request.');
+        $timing = \Webkernel\SimpleSite\Site\SiteFragments::serverTiming();
+        putenv('WEBKERNEL_PROFILE_REQUEST');
+        if (!str_contains($timing, 'documents;desc="article_hit=1 article_miss=0') || !str_contains($timing, 'index_hit=1 index_miss=0')) throw new RuntimeException('Document hit metrics were not attached to Server-Timing: '.$timing);
         DeploymentLock::endRequest();
         echo "PASS document artifact builder: deploy output is consumed without request rebuild\n";
     } finally {

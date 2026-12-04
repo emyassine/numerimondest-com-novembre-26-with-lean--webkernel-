@@ -1,27 +1,94 @@
 #!/usr/bin/env python3
-"""Measure Server-Timing app duration separately from curl TTFB; reject non-200 samples."""
-import argparse, concurrent.futures, json, math, re, subprocess, tempfile
-p = argparse.ArgumentParser()
-p.add_argument('urls', nargs='+')
-p.add_argument('--samples', type=int, default=30)
-p.add_argument('--concurrency', type=int, default=1)
-p.add_argument('--cookie', default='')
-p.add_argument('--locale', default='en')
-a = p.parse_args()
+"""Measure server duration separately from curl TTFB for simple-site HTML routes."""
+import argparse
+import concurrent.futures
+import json
+import math
+import re
+import subprocess
+import tempfile
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('urls', nargs='+')
+parser.add_argument('--samples', type=int, default=30)
+parser.add_argument('--concurrency', type=int, default=1)
+parser.add_argument('--scenario', choices=['baseline', 'first-miss', 'repeated-hit', 'concurrent-miss', 'cold-node'], default='repeated-hit')
+parser.add_argument('--generation', default='unknown')
+parser.add_argument('--cookie', default='')
+parser.add_argument('--locale', default='en')
+parser.add_argument('--currency', default='')
+parser.add_argument('--profile', choices=['on', 'off'], default='off')
+parser.add_argument('--header', action='append', default=[], help='Additional request header; may be repeated')
+args = parser.parse_args()
+if args.samples < 1 or args.concurrency < 1:
+    parser.error('--samples and --concurrency must be positive')
+if args.scenario == 'first-miss':
+    args.samples = 1
+if args.scenario == 'concurrent-miss':
+    args.concurrency = max(args.concurrency, args.samples)
+
+
 def sample(url):
-    with tempfile.NamedTemporaryFile() as headers:
-        cmd = ['curl', '-sS', '-o', '/dev/null', '-D', headers.name, '-w', '%{http_code} %{time_starttransfer}', '-H', 'Accept-Language: '+a.locale]
-        if a.cookie: cmd += ['-b', a.cookie]
-        result = subprocess.run(cmd+[url], capture_output=True, text=True, check=True)
-        status, ttfb = result.stdout.split()
-        raw = open(headers.name).read()
-        app = re.search(r'(?:^Server-Timing:|,)\s*app;dur=([0-9.]+)', raw, re.I|re.M)
-        return {'status':int(status), 'server_ms':float(app[1]) if app else None, 'ttfb_ms':float(ttfb)*1000}
-def stats(values):
+    with tempfile.NamedTemporaryFile() as headers, tempfile.NamedTemporaryFile() as body:
+        command = [
+            'curl', '-sS', '-o', body.name, '-D', headers.name,
+            '-w', '%{http_code} %{time_starttransfer} %{content_type}',
+            '-H', 'Accept-Language: ' + args.locale,
+        ]
+        if args.cookie:
+            command += ['-b', args.cookie]
+        if args.currency:
+            command += ['-H', 'X-Currency: ' + args.currency]
+        for header in args.header:
+            command += ['-H', header]
+        result = subprocess.run(command + [url], capture_output=True, text=True, check=True)
+        status_text, ttfb_text, content_type = result.stdout.strip().split(' ', 2)
+        raw_headers = open(headers.name, encoding='latin-1').read()
+        body_text = open(body.name, encoding='utf-8', errors='replace').read(8192)
+        app_match = re.search(r'(?:^Server-Timing:|,)\s*app;dur=([0-9.]+)', raw_headers, re.I | re.M)
+        server_ms = float(app_match.group(1)) if app_match else None
+        status = int(status_text)
+        error_body = bool(re.search(r'<title>[^<]*(?:error|forbidden|not found)[^<]*</title>', body_text, re.I))
+        valid = status < 400 and not error_body and content_type.lower().startswith('text/html')
+        return {
+            'status': status,
+            'content_type': content_type,
+            'server_ms': server_ms,
+            'ttfb_ms': float(ttfb_text) * 1000,
+            'valid_html_sample': valid,
+        }
+
+
+def statistics(values):
     values = sorted(values)
-    return {'count':len(values), 'median_ms':(values[(len(values)-1)//2]+values[len(values)//2])/2, 'p95_ms':values[math.ceil(len(values)*.95)-1], 'max_ms':max(values), 'above_29_ms':sum(x>29 for x in values)} if values else None
-for url in a.urls:
-    with concurrent.futures.ThreadPoolExecutor(max_workers=a.concurrency) as pool:
-        results=list(pool.map(sample,[url]*a.samples))
-    valid=[r for r in results if r['status']==200]
-    print(json.dumps({'url':url,'locale':a.locale,'concurrency':a.concurrency,'samples':results,'server':stats([r['server_ms'] for r in valid if r['server_ms'] is not None]),'ttfb':stats([r['ttfb_ms'] for r in valid]),'excluded':len(results)-len(valid)}))
+    if not values:
+        return None
+    return {
+        'count': len(values),
+        'median_ms': (values[(len(values) - 1) // 2] + values[len(values) // 2]) / 2,
+        'p95_ms': values[math.ceil(len(values) * .95) - 1],
+        'maximum_ms': max(values),
+        'above_29_ms': sum(value > 29 for value in values),
+    }
+
+
+for url in args.urls:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as pool:
+        results = list(pool.map(sample, [url] * args.samples))
+    valid = [result for result in results if result['valid_html_sample']]
+    print(json.dumps({
+        'url': url,
+        'scenario': args.scenario,
+        'generation': args.generation,
+        'locale': args.locale,
+        'currency': args.currency or None,
+        'authenticated': bool(args.cookie),
+        'concurrency': args.concurrency,
+        'profile': args.profile,
+        'sample_count': args.samples,
+        'valid_count': len(valid),
+        'excluded_count': len(results) - len(valid),
+        'server_duration': statistics([result['server_ms'] for result in valid if result['server_ms'] is not None]),
+        'curl_ttfb': statistics([result['ttfb_ms'] for result in valid]),
+        'responses': results,
+    }, ensure_ascii=False))

@@ -12,7 +12,7 @@ interface ArtifactBuilder
 {
     public function artifactKey(): string;
 
-    /** @return list<string> */
+    /** Required keys are names; prefix an optional key with "?" to order it when that builder is installed. @return list<string> */
     public function dependencies(): array;
 
     public function build(ArtifactBuildContext $context): void;

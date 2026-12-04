@@ -40,19 +40,26 @@ final class SiteRouteManifest
         $data = is_string($raw) ? json_decode($raw, true) : null;
         if (!is_array($data) || ($data['schema'] ?? null) !== 1
             || ($data['site'] ?? null) !== self::siteKey($site)
-            || !is_array($data['pages'] ?? null) || !is_array($data['assets'] ?? null)) {
+            || ($data['locale'] ?? null) !== self::locale($site)
+            || !is_array($data['pages'] ?? null) || !is_array($data['assets'] ?? null)
+            || ($data['precedence'] ?? null) !== ['declared-routes', 'site-utilities', 'public-assets', 'pages']) {
             return null;
         }
         foreach ($data['pages'] as $path => $page) {
             if (!is_array($page) || ($page['path'] ?? null) !== (string) $path
                 || !is_string($page['view'] ?? null) || !is_array($page['props'] ?? null)
                 || !is_string($page['file'] ?? null)
-                || (isset($page['provider']) && !is_string($page['provider']))) {
+                || ($path !== '' && (str_contains((string) $path, "\0") || str_contains((string) $path, '\\')
+                    || preg_match('#(?:^|/)\.\.?(?:/|$)#', (string) $path) === 1))
+                || (isset($page['provider']) && (!is_string($page['provider']) || !class_exists($page['provider'])
+                    || !is_subclass_of($page['provider'], \Webkernel\SimpleSite\Site\PageProvider::class)))) {
                 return null;
             }
         }
+        if (!isset($data['pages'][''])) return null;
         foreach ($data['assets'] as $asset) {
-            if (!is_string($asset)) {
+            if (!is_string($asset) || $asset === '' || str_starts_with($asset, '/') || str_contains($asset, "\0")
+                || str_contains($asset, '\\') || preg_match('#(?:^|/)\.\.?(?:/|$)#', $asset) === 1) {
                 return null;
             }
         }

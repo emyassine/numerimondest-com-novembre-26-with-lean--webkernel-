@@ -126,7 +126,7 @@ class LockableFile
      * @param  bool  $block
      * @return $this
      *
-     * @throws \Webkernel\Filesystem\Contracts\LockTimeoutException
+     * @throws LockTimeoutException
      */
     public function getSharedLock($block = false)
     {
@@ -145,7 +145,7 @@ class LockableFile
      * @param  bool  $block
      * @return $this
      *
-     * @throws \Webkernel\Filesystem\Contracts\LockTimeoutException
+     * @throws LockTimeoutException
      */
     public function getExclusiveLock($block = false)
     {

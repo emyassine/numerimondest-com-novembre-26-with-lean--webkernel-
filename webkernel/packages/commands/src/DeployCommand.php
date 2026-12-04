@@ -100,6 +100,9 @@ final class DeployCommand
             }
             DeploymentLock::publish($root_path, $generation, $artifacts);
             $published = true;
+            $retention = getenv('WEBKERNEL_DEPLOYMENT_RETENTION_SECONDS');
+            $retention = is_string($retention) && ctype_digit($retention) ? (int) $retention : 2592000;
+            $this->pruneGenerations($deploy_root, $generation, time() - max(86400, $retention));
             console()->success('Deployment artifacts are active. Remove platform-cache.lock to return to dynamic mode.');
 
             return 0;
@@ -156,6 +159,17 @@ final class DeployCommand
             @unlink($entry_path);
         }
         @rmdir($path);
+    }
+
+    private function pruneGenerations(string $deploy_root, string $active, int $older_than): void
+    {
+        foreach (new \FilesystemIterator($deploy_root, \FilesystemIterator::SKIP_DOTS) as $entry) {
+            $generation = $entry->getFilename();
+            if ($generation === $active || preg_match('/\A[a-f0-9]{32}\z/', $generation) !== 1
+                || !$entry->isDir() || $entry->isLink()) continue;
+            $modified = @filemtime($entry->getPathname());
+            if (is_int($modified) && $modified < $older_than) $this->removeGeneration($entry->getPathname());
+        }
     }
 
     private function refreshDeclarations(string $root_path): void
@@ -262,12 +276,16 @@ final class DeployCommand
         while ($pending !== []) {
             $progress = false;
             foreach ($pending as $key => $builder) {
-                foreach ($builder->dependencies() as $dependency) {
-                    if (! isset($pending[$dependency]) && ! isset($resolved[$dependency])) {
+                foreach ($builder->dependencies() as $declared_dependency) {
+                    $optional = str_starts_with($declared_dependency, '?');
+                    $dependency = $optional ? substr($declared_dependency, 1) : $declared_dependency;
+                    if (! isset($pending[$dependency]) && ! isset($resolved[$dependency]) && !$optional) {
                         throw new RuntimeException(sprintf('Artifact "%s" requires undeclared artifact "%s".', $key, $dependency));
                     }
                 }
-                if (array_diff($builder->dependencies(), array_keys($resolved)) !== []) {
+                $dependencies = array_map(static fn (string $dependency): string => ltrim($dependency, '?'), $builder->dependencies());
+                $dependencies = array_values(array_filter($dependencies, static fn (string $dependency): bool => isset($pending[$dependency]) || isset($resolved[$dependency])));
+                if (array_diff($dependencies, array_keys($resolved)) !== []) {
                     continue;
                 }
                 $ordered[] = $builder;

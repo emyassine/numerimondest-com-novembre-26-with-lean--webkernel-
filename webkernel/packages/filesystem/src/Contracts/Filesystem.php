@@ -8,6 +8,10 @@
 
 namespace Webkernel\Filesystem\Contracts;
 
+use Psr\Http\Message\StreamInterface;
+use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+
 interface Filesystem
 {
     /**
@@ -60,7 +64,7 @@ interface Filesystem
      * Write the contents of a file.
      *
      * @param  string  $path
-     * @param  \Psr\Http\Message\StreamInterface|\Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string|resource  $contents
+     * @param  StreamInterface|File|UploadedFile|string|resource  $contents
      * @param  mixed  $options
      * @return bool
      */
@@ -69,8 +73,8 @@ interface Filesystem
     /**
      * Store the uploaded file on the disk.
      *
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string  $path
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string|array|null  $file
+     * @param  File|UploadedFile|string  $path
+     * @param  File|UploadedFile|string|array|null  $file
      * @param  mixed  $options
      * @return string|false
      */
@@ -79,8 +83,8 @@ interface Filesystem
     /**
      * Store the uploaded file on the disk with a given name.
      *
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string  $path
-     * @param  \Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|string|array|null  $file
+     * @param  File|UploadedFile|string  $path
+     * @param  File|UploadedFile|string|array|null  $file
      * @param  string|array|null  $name
      * @param  mixed  $options
      * @return string|false

@@ -23,7 +23,7 @@ final class ViewArtifactBuilder implements ArtifactBuilder
 
     public function dependencies(): array
     {
-        return ['config'];
+        return ['config', '?documents'];
     }
 
     public function build(ArtifactBuildContext $context): void
