@@ -2,6 +2,13 @@
 
 This checklist tracks the current `ENHANCE_SPEED.en.md` requirements, with site-specific presentation owned by each site app per the maintainer's direction.
 
+## Current acceptance status
+
+- Active work covers missing button styles, dynamic development, release preparation and the measured view evaluation cost.
+- Staging generation `fa78829d6ab2a1901d8d9ea55eae111b`, PHP 8.5.13 FPM with OPcache, profiling disabled, concurrency one. Home and pricing respectively measured 71.29/175.48/850.82 ms and 85.40/144.95/207.03 ms (median/p95/max, 100 repeated requests each). All 200 exceeded 29 ms. Fresh anonymous sessions after warming measured 78.17/139.04/139.28 and 82.48/138.03/175.84 ms respectively. All 60 exceeded 29 ms.
+- All 42 manifest pages returned HTTP 200 on that generation. The browser styling regression keeps visual acceptance open. Dependable UI 0.1.9 CSS and JavaScript returned their expected MIME types.
+- Next verification uses an isolated install from tracked files for local edit freshness, followed by staging activation, visual checks, rollback and equivalent benchmarks. Cold worker and authenticated staging coverage remain open.
+
 ## Implemented and verified
 
 - [x] One source of truth for shipped runtime packages; package consistency check confirms Composer ships `webkernel/packages` sources.
