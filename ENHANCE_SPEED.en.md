@@ -14,7 +14,7 @@
 
 ## Coverage required for the review
 
-Inventory registered routes, provider-generated paths, layouts, shared components, error responses and mounted applications. For each family identify the data owner, public variants, private inputs, invalidation event, security checks and timing budget. Reconcile the inventory with actual route registrations before sign-off.
+During implementation, inventory registered routes, provider-generated paths, layouts, shared components, error responses and mounted applications. For each family identify the data owner, public variants, private inputs, invalidation event, security checks and timing budget. Reconcile the inventory with actual route registrations before sign-off.
 
 | Surface | Public work that can be reused | Work whose lifetime requires explicit handling |
 |---|---|---|
@@ -25,6 +25,8 @@ Inventory registered routes, provider-generated paths, layouts, shared component
 | Layout, settings, navigation and errors | Stable labels, structure and public links | Request-specific headers, nonces, currency controls, selected state and status codes |
 | API, downloads, redirects and mutations | Use the route's own HTTP contract where applicable | Preserve method handling, authorization, response headers and side effects. Record these routes in the inventory even when HTML composition does not apply. |
 
+
+**Offline review instructions for Claude.** You have this document only. The source paths are provenance for the maintainer. Use the embedded source excerpts and worked examples below for your review. Distinguish observed behavior, inferred risks and proposed changes. Cite an evidence ID for every source-level finding. If a claim needs code or measurements outside this packet, identify the missing observation and how the maintainer could obtain it. Do not claim to have inspected a server, run tests or measured a speedup.
 
 ## Why these requests currently cost time
 
@@ -152,7 +154,7 @@ Use existing request and view profiling to attribute time to bootstrap, provider
 
 ## Questions for Claude Code before implementation
 
-1. Trace representative routes from each family on this checkout. Which work happens before the view starts, which work disappears on a hit, and what does the common HTTP and rendering path still cost? Identify changes needed across package boundaries.
+1. Trace representative routes using the embedded evidence below; identify missing evidence explicitly. Which work happens before the view starts, which work disappears on a hit, and what does the common HTTP and rendering path still cost? Identify changes needed across package boundaries.
 2. Identify every input and side effect of each candidate fragment. Show where tenant/site, deployment, locale, fallback source, data revision and any additional public variants are resolved.
 3. Inspect Webkernel variable extraction, deferred slots, nested components, output buffers and exception handling. Show the generated PHP for one simple fragment and one component-containing fragment, with both execution paths.
 4. Verify how locale is established before provider resolution. Review whether changing that ordering affects services, projects or package routes. Choose one owner for heading IDs and fallback selection.
@@ -197,3 +199,495 @@ In the session and CSRF packages, token generation starts a session. A public la
 Both HTTP trees contain opt-in profiling, with differing details. Establish a common set of server phases and measure them from request entry through response preparation. The site's footer's follow-up fetch is separately observable browser work. Include asset manifest lookups, config loads, route discovery, database query counts on data-backed routes, Markdown/index production and fragment hits in the diagnostic run. Assign optimization work from measured exclusive costs. Keep deployment-time file scanning and frontend builds out of request-latency totals.
 
 **Review deliverable:** for every proposed framework change, identify the owning package, both source revisions, the callers affected, the work removed on a hit, the correctness invariant and the measurement that would reject the change. Review of unrelated packages such as mail, exporters and queues requires an independently identified dependency on the measured request or publication path.
+
+## Embedded source evidence for offline review
+
+Exact excerpts from the local source trees on 2026-12-04. Each block is a separate contiguous range. Fingerprints are the first 16 hex characters of SHA-256 of the complete source file. They identify the inspected file, not the revision running on staging.
+
+### E1. Two HTTP boot paths
+
+Central checkout. Compare where bindings and views come from with E2 before proposing a single release manifest.
+
+`../webkernel/packages/http-runtime/src/Http.php:120–136` · `6d82f0311886ace3`
+
+```php
+            && is_string($_SERVER['HTTPS'])
+            && $_SERVER['HTTPS'] !== ''
+            && strtolower($_SERVER['HTTPS']) !== 'off';
+        $csp_nonce = ResponseHeaders::apply($header_configuration, $secure_request);
+
+        Container::boot(self::manifest($manifest_path . 'webkernel_bindings.php'))->beginScope();
+        $views = self::manifest($manifest_path . 'webkernel_views.php');
+        $components = self::manifest($manifest_path . 'webkernel_components.php');
+        $view_directives = self::manifest($manifest_path . 'webkernel_view_directives.php');
+        $lang_paths = self::manifest($manifest_path . 'webkernel_lang.php');
+        View::boot($views, $components, $view_directives);
+        View::share('csp_nonce', $csp_nonce);
+
+        I18n::boot($lang_paths);
+        I18nContext::flush();
+        $mark_phase('services');
+
+```
+
+
+### E2. Application bootstrap
+
+Site checkout. Every fragment hit reached through this runtime still pays for bootstrap. A site boot callback may affect the response; removing it requires an inventory of its effects.
+
+`webkernel/packages/http-runtime/src/Http.php:93–109` · `720496d77e4859a2`
+
+```php
+        PackageAssetRegistry::beginRequest();
+        GetAsset::beginRequest();
+        $root_path = base_path();
+        $vendor_path = vendor_path();
+        $site_configuration = self::siteConfiguration($root_path);
+        $mark_phase('preflight');
+
+        // Keep package config directories in the same inputs set used when the
+        // deployment config artifact was compiled.
+        foreach (($site_configuration['configs'] ?? []) as $config_file) {
+            if (is_string($config_file) && is_file($config_file)) {
+                Config::addDirectory(dirname($config_file));
+            }
+        }
+
+        Config::boot($root_path, $vendor_path, $root_path . '/runtime/cache');
+        $mark_phase('config');
+```
+
+`webkernel/packages/http-runtime/src/Http.php:119–141` · `720496d77e4859a2`
+
+```php
+        $csp_nonce = ResponseHeaders::apply($header_configuration, $secure_request);
+
+        Container::boot($site_configuration['bindings'] ?? [])->beginScope();
+        foreach (($site_configuration['boot'] ?? []) as $callback) {
+            if (! is_callable($callback)) {
+                throw new RuntimeException('Site boot declarations must be callable.');
+            }
+            $callback();
+        }
+        $views = $site_configuration['views'] ?? [];
+        $components = $site_configuration['components'] ?? [];
+        $view_directives = $site_configuration['view_directives'] ?? [];
+        $lang_paths = $site_configuration['lang'] ?? [];
+        PackageAssetRegistry::boot(self::assetRoots($root_path, $site_configuration));
+        $GLOBALS['webkernel_packages'] = self::packageMetadata($site_configuration);
+        GetAsset::boot($site_configuration['vite'] ?? []);
+        Route::useDeclaredRouteFiles($site_configuration['routes'] ?? [], $site_configuration['route_dependencies'] ?? []);
+        View::boot($views, $components, $view_directives);
+        View::share('csp_nonce', $csp_nonce);
+
+        I18n::boot($lang_paths);
+        I18nContext::flush();
+        $mark_phase('services');
+```
+
+
+### E3. Release selection and activation
+
+The reader consults a mutable receipt. Multiple consumers can select different generations across an activation. This is a possible interleaving, not an observed staging failure.
+
+`webkernel/packages/service-provider/src/Deployment/DeploymentLock.php:42–59` · `cfe525d82d6d85ef`
+
+```php
+    public static function read(string $root_path): ?array
+    {
+        if (self::$build_mode) {
+            return null;
+        }
+        $path = rtrim($root_path, '/\\').'/platform-cache.lock';
+        clearstatcache(true, $path);
+        if (! is_file($path)) {
+            return null;
+        }
+
+        $contents = file_get_contents($path);
+        $payload = is_string($contents) ? json_decode($contents, true) : null;
+        if (
+            ! is_array($payload)
+            || ($payload['format'] ?? null) !== 1
+            || ! is_string($payload['generation'] ?? null)
+            || preg_match('/\A[a-f0-9]{32}\z/', $payload['generation']) !== 1
+```
+
+`webkernel/packages/service-provider/src/Deployment/DeploymentLock.php:77–99` · `cfe525d82d6d85ef`
+
+```php
+
+        // Runtime caches may be cleared independently of the deployment receipt.
+        // An incomplete generation must fall back to dynamic mode so HTTP and CLI
+        // bootstraps stay available and the next deploy can publish a fresh one.
+        foreach ($payload['artifacts'] as $relative_path) {
+            if (! is_dir(rtrim($root_path, '/\\').'/'.$relative_path)) {
+                self::requestSilentRecoveryDeployment($root_path);
+
+                return null;
+            }
+        }
+
+        return $payload;
+    }
+
+    public static function artifactDirectory(string $root_path, string $key): ?string
+    {
+        $deployment = self::read($root_path);
+        if ($deployment === null) {
+            return null;
+        }
+        $relative = $deployment['artifacts'][$key] ?? null;
+        if (! is_string($relative)) {
+```
+
+
+### E4. Builder publication order
+
+Builders prepare a generation before the active receipt changes. Review publishers that also write outside the generation.
+
+`webkernel/packages/commands/src/DeployCommand.php:69–84` · `bea6e178c0f6a8cf`
+
+```php
+
+            DeploymentLock::beginBuild();
+            $context = new ArtifactBuildContext($root_path, $generation_path);
+            $ordered_builders = $this->orderBuilders($builders);
+            $artifacts = [];
+            foreach ($ordered_builders as $builder) {
+                $key = $builder->artifactKey();
+                $builder->build($context);
+                $artifact_path = $generation_path.'/'.$key;
+                if (! is_dir($artifact_path)) {
+                    throw new RuntimeException(sprintf('Builder "%s" did not publish its artifact directory.', $key));
+                }
+                $artifacts[$key] = 'runtime/cache/deploy/'.$generation.'/'.$key;
+                console()->info('Prepared '.$key.'.');
+            }
+
+```
+
+`webkernel/packages/commands/src/DeployCommand.php:95–105` · `bea6e178c0f6a8cf`
+
+```php
+                }
+            }
+
+            if ($artifacts === []) {
+                throw new RuntimeException('No build artifacts are declared by installed packages.');
+            }
+            DeploymentLock::publish($root_path, $generation, $artifacts);
+            $published = true;
+            console()->success('Deployment artifacts are active. Remove platform-cache.lock to return to dynamic mode.');
+
+            return 0;
+```
+
+
+### E5. Provider lookup
+
+Read this with E6. Resolving a route can run a provider before rendering or consulting a view fragment.
+
+`webkernel/packages/simple-site/src/Site/PageDiscovery.php:172–193` · `789af00231a80dd0`
+
+```php
+        // Keep the full lookup for URLs generated from order-prefixed directories.
+        foreach (self::pages($site) as $page) {
+            if ($page['path'] === $requestedPath) {
+                $providerClass = $page['provider'] ?? null;
+                if (is_string($providerClass) && is_subclass_of($providerClass, PageProvider::class)) {
+                    $resolved = $providerClass::resolve($site, $requestedPath);
+                    if ($resolved === null) {
+                        return null;
+                    }
+                    $page['props'] = array_replace($page['props'], is_array($resolved['props'] ?? null) ? $resolved['props'] : []);
+                    if (is_string($resolved['view'] ?? null)) {
+                        $page['view'] = $resolved['view'];
+                    }
+                    unset($page['provider']);
+                }
+
+                return $page;
+            }
+        }
+
+        return null;
+    }
+```
+
+
+### E6. Order of document and locale resolution
+
+A provider may need French while preparing data. Choosing French after the provider has already loaded English cannot correct the selected source.
+
+`webkernel/packages/simple-site/src/Http/SiteController.php:324–335` · `c56ad75b665d56dc`
+
+```php
+            $page = PageDiscovery::find($site, $path);
+        } catch (RuntimeException $exception) {
+            throw $exception;
+        }
+        if ($page === null) {
+            return new Response('', 404, ['Content-Type' => 'text/html; charset=UTF-8']);
+        }
+
+        $locale = self::applyLocale($site);
+
+        $prefix = rtrim((string) ($site['prefix'] ?? ''), '/');
+        $canonical = $page['props']['canonical'] ?? self::pageUrl($site, $page['path']);
+```
+
+`webkernel/packages/simple-site/src/Http/SiteController.php:355–362` · `c56ad75b665d56dc`
+
+```php
+            'page_path' => $page['path'],
+            'page_url' => self::pageUrl($site, $page['path']),
+            'site_prefix' => $prefix,
+        ], $page['props']);
+        $html = View::resolve($page['view'], $props)->render();
+
+        return new Response($html, (int) ($props['status'] ?? 200), ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+```
+
+
+### E7. Legal article and corpus work
+
+The article is read and the search corpus traversed in the provider. A hit in a template alone cannot skip either operation.
+
+`app/src/Studio/Site/LegalDocumentPageProvider.php:37–52` · `c5c7b269411192f7`
+
+```php
+    public static function resolve(array $site, string $path): ?array
+    {
+        $document = Config::get('legal-documents.documents', [])[$path] ?? null;
+        $contentPath = is_array($document) ? ($document['content'] ?? null) : null;
+        if (! is_array($document) || ! is_string($contentPath)
+            || preg_match('/\A[a-z0-9_\/-]+\.en\.md\z/i', $contentPath) !== 1
+        ) {
+            return null;
+        }
+
+        $absolutePath = base_path('app/resources/views/content/'.$contentPath);
+        $content = is_file($absolutePath) ? file_get_contents($absolutePath) : false;
+        if (! is_string($content)) {
+            return null;
+        }
+
+```
+
+`app/src/Studio/Site/LegalDocumentPageProvider.php:84–99` · `c5c7b269411192f7`
+
+```php
+            $searchContentPath = is_array($searchDocument) ? ($searchDocument['content'] ?? null) : null;
+            if (! is_string($searchPath) || ! is_string($searchContentPath)
+                || preg_match('/\A[a-z0-9_\/-]+\.en\.md\z/i', $searchContentPath) !== 1
+            ) {
+                continue;
+            }
+            $absoluteSearchPath = base_path('app/resources/views/content/'.$searchContentPath);
+            $searchSource = is_file($absoluteSearchPath) ? file_get_contents($absoluteSearchPath) : false;
+            if (! is_string($searchSource)) {
+                continue;
+            }
+            if (($searchDocument['company_tokens'] ?? false) === true) {
+                $studioConfig = config('nm-studio', []);
+                $company = $studioConfig['company'] ?? [];
+                $phone = $studioConfig['contact']['phone'] ?? [];
+                $searchSource = strtr($searchSource, [
+```
+
+
+### E8. Compiled PHP variable scope
+
+The engine extracts view variables and binds a component scope. Generated code must preserve these bindings inside a lazy region.
+
+`webkernel/packages/view/src/Engine.php:818–837` · `042f88236d42c6f4`
+
+```php
+    private function include_compiled(string $__webkernel_file, array $__webkernel_data): void
+    {
+        $__webkernel_render_component = $__webkernel_data['__webkernel_component'] ?? null;
+
+        $__webkernel_render = function (string $__webkernel_file, array $__webkernel_data) use ($__webkernel_render_component): void {
+            $__webkernel_component = $__webkernel_render_component ?? $this;
+            $__webkernel_engine = $this;
+
+            extract($__webkernel_data, EXTR_SKIP);
+
+            include $__webkernel_file;
+        };
+
+        if (! is_object($__webkernel_render_component) || $__webkernel_render_component === $this) {
+            $__webkernel_render($__webkernel_file, $__webkernel_data);
+
+            return;
+        }
+
+        \Closure::bind($__webkernel_render, $this, $__webkernel_render_component::class)($__webkernel_file, $__webkernel_data);
+```
+
+
+### E9. Existing cache primitive
+
+A non-null hit skips the callback. This method alone does not coordinate two workers that both miss. The boolean distinguishes a hit from local computation, not successful publication.
+
+`../webkernel/packages/cache/src/Repository.php:588–606` · `5597135203beff4e`
+
+```php
+    public function rememberWithWarmth($key, $ttl, Closure $callback): array
+    {
+        $value = $this->get($key);
+
+        // If the item exists in the cache we will just return this immediately and if
+        // not we will execute the given Closure and cache the result of that for a
+        // given number of seconds so it's available for all subsequent requests.
+        if (! is_null($value)) {
+            return [$value, true];
+        }
+
+        $value = $callback();
+
+        $this->put($key, $value, value($ttl, $value));
+
+        return [$value, false];
+    }
+
+    /**
+```
+
+
+### E10. Session-bound token
+
+Caching these form bytes could send one visitor a token issued for a different session. Keep the token and form rendering outside the public capture.
+
+`webkernel/packages/http-security-csrf/src/Csrf.php:22–36` · `2e997bab36ca092e`
+
+```php
+    public static function token(string $form_id = 'form'): string
+    {
+        self::validate_form_id($form_id);
+        Session::start();
+        $tokens = Session::get(self::SESSION_KEY, []);
+        if (!is_array($tokens)) {
+            $tokens = [];
+        }
+        if (!is_string($tokens[$form_id] ?? null)) {
+            $tokens[$form_id] = bin2hex(random_bytes(32));
+            Session::putReserved(self::SESSION_KEY, $tokens);
+        }
+
+        return $tokens[$form_id];
+    }
+```
+
+
+### E11. Footer timing
+
+The second block is JavaScript embedded in the view. A navigation immediately followed by this fetch produces two distinct server requests.
+
+`app/resources/components-site/website/navigation.view.php:324–327` · `b5d602f252dcb444`
+
+```php
+  <footer class="nm-footer" id="contact" style="margin-top:5rem;">
+      <span class="nm-footer-copy" style="margin-bottom:0rem;">
+          (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: {{ number_format(request_time(), 2, ',', ' ') . ' ms' }} - Full Request Time: <span id="request-time">measuring...</span>
+          </span>
+```
+
+`app/resources/components-site/website/navigation.view.php:364–373` · `b5d602f252dcb444`
+
+```php
+      document.addEventListener('DOMContentLoaded', () => {
+          fetchWithTiming(window.location.href, {
+              cache: 'no-store',
+              headers: {
+                  'X-Requested-With': 'XMLHttpRequest',
+              },
+          }).catch((err) => {
+              const target = document.getElementById('request-time');
+              if (target) {
+                  target.textContent = 'error';
+```
+
+## Worked designs for the offline reviewer
+
+All snippets below are proposed contracts or pseudocode. They are not commands to run against a deployment.
+
+### Follow one request across a deployment switch
+
+Suppose request A begins on generation G1. The deployer activates G2 after config boots and before A resolves its article. A should read G1 routes, translations, assets and fragments to completion. Request B, arriving after activation, gets G2. A process-wide singleton would keep G1 too long in a persistent worker. Repeated reads of the live receipt create the opposite problem. Pin the validated result at entry and pass it to consumers.
+
+```php
+// Proposed orchestration; null identifies dynamic development mode.
+$release = $releases->snapshot($root);
+$requestScope = $scopes->open($request, $release);
+try {
+    return $http->handle($requestScope);
+} finally {
+    $scopes->close($requestScope);
+}
+```
+
+For a missing artifact, select the project's recovery behavior before rendering. Switching to G2 halfway through G1's response would defeat the snapshot. Existing mutable source paths also require attention: pinning the receipt alone cannot make an in-place code upload atomic.
+
+### What the compiler should generate
+
+For an explicitly public component inside a fragment, the generated operation should have this shape. The callback below represents compiled view instructions; a compiler implementation must preserve E8's scope. Key inputs are resolved cheaply, before the callback.
+
+```php
+echo $fragments->remember($articleKey, static function () use ($articleId, $locale, $articles, $views): string {
+    $article = $articles->loadPublished($articleId, $locale);
+    return $views->renderPublicArticle($article);
+});
+// Outside the callback: executed for every authorized request.
+echo $forms->renderInquiry($currentRequest);
+```
+
+On a miss, the article reader runs once for the producer, renders the component and returns its HTML. On a hit, neither the reader nor component runs. In both cases the form gets the current visitor's state. A component that calls a preload registry while rendering has an additional output. Move its public preload declarations into release metadata before making that component skippable.
+
+### Resolve a French article with an English fallback
+
+```php
+// Proposed entry in a deployment-built manifest for the studio site.
+'fr' => [
+    'pricing-policy' => [
+        'source' => 'policies/pricing-policy.en.md',
+        'sourceLocale' => 'en',
+        'revision' => 'article-revision-17',
+    ],
+],
+```
+
+Resolve the request locale first. Look up the document ID in the trusted manifest. Use the French chrome and mark the fallback article as English. When a French file is published, the French entry changes source and revision; the English page retains its own entry. For an Arabic page with English fallback, set the article's language and direction independently from the page shell. Build both the TOC and search links from the same heading IDs. A search hit for the second of two identical headings must point to the second anchor.
+
+### Prevent duplicate work on a popular miss
+
+```text
+get public key
+  hit  -> return bytes
+  miss -> acquire bounded per-key producer lock
+          re-read key after acquiring lock
+          if populated: return winner's bytes
+          otherwise: render, publish atomically, release in finally
+  timeout -> render for this request without overwriting the winner
+```
+
+An empty string can be a valid result. Use a distinct miss value. A renderer exception must release the lock and discard partial bytes. A storage write failure can return the completed render for this request while recording the failed write. Review lock expiry during long renders: an expired producer must not overwrite a newer revision. File publication and locking semantics must be established for the actual store; E9 alone does not guarantee them.
+
+### Keep measurement attached to the actual navigation
+
+```js
+// Candidate replacement for the second document fetch. Run after responseEnd.
+const [navigation] = performance.getEntriesByType('navigation');
+if (navigation && navigation.responseEnd > 0) {
+    const duration = navigation.responseEnd - navigation.startTime;
+    target.textContent = duration.toFixed(2) + ' ms';
+}
+```
+
+This measures navigation start through receipt of the document. It includes client/network time. For the 29 ms goal, use the PHP request timer through response preparation and record generation, route family and cache outcome. A warm policy trace should have zero Markdown parses and zero corpus builds. An authenticated shortlist trace can still have session and pricing work. If both exceed the target with negligible fragment time, investigate shared bootstrap before adding another fragment.
+
+### Example of an actionable review finding
+
+**Finding:** E5–E7 show that a view-level cache alone cannot prevent provider-side corpus construction. **Proposed owner:** simple-site resolves locale and document identity; the application prepares the public search corpus once per locale and publication revision. **Acceptance:** two documents visited consecutively in French reuse one corpus, their selected sidebar links differ, and fallback search links resolve to the headings actually rendered. **Still unknown:** the milliseconds saved on staging and the share of time spent in bootstrap. Those require a timed request trace.
