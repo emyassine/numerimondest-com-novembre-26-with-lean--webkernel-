@@ -3,9 +3,7 @@
 namespace App\Studio\Presentation;
 
 use App\Studio\Presentation\ServiceFitFlow;
-use Webkernel\SimpleSite\Pricing\CurrencyRates;
 use Numerimondes\Offerings\Catalog\OfferingCatalog;
-use Webkernel\Platform\Support\View\ComponentAttributeBag;
 
 /** Builds the complete public services page view model from the published catalogue. */
 final class ServicesPageData
@@ -20,48 +18,13 @@ final class ServicesPageData
         $selectedCurrency = is_string($cookies[$cookieName] ?? null) && isset($currencyOptions[$cookies[$cookieName]])
             ? $cookies[$cookieName]
             : (string) ($currencyConfig['default'] ?? 'MAD');
+        $industryOptions = ServiceFitFlow::industryOptions();
+        $businessNeedOptions = ServiceFitFlow::businessNeedOptions();
 
-        $catalog = ['mandates' => [], 'modules' => [], 'playbooks' => []];
         $all = [];
         foreach ($records as $id => $record) {
             if (($record['active'] ?? false) !== true) continue;
             $type = $record['type'] ?? '';
-            if ($type === 'software') {
-                $record['scope'] = __t($record['description'] ?? []);
-                $record['name'] = __t($record['name'] ?? []);
-                $record['price_mad'] = null;
-                $record['price_display'] = '';
-                $record['onboarding_price_display'] = '';
-                foreach (offering_price_components($record, $selectedCurrency) as $component) {
-                    $componentRecord = $record;
-                    $componentRecord['prices'] = self::componentPrices($record, $component);
-                    $display = offering_price_display($componentRecord, $selectedCurrency);
-                    if (str_ends_with((string) ($component['id'] ?? ''), '-onboarding')) {
-                        $record['onboarding_price_display'] = $display;
-                    } elseif (($component['billing'] ?? '') === 'monthly' && $record['price_display'] === '') {
-                        $record['price_mad'] = $component['amount'] ?? $component['minimum'] ?? null;
-                        $record['price_display'] = $display;
-                    }
-                }
-                $catalog['modules'][] = $record;
-                continue;
-            }
-            if ($type === 'playbook') {
-                $record['name'] = __t($record['name'] ?? []);
-                $record['gateway'] = '';
-                foreach ($record['relations'] ?? [] as $relation) {
-                    if (!is_array($relation) || ($relation['type'] ?? null) !== 'gateway') continue;
-                    $gateway = $records[$relation['offering_id'] ?? ''] ?? null;
-                    if (is_array($gateway) && ($gateway['active'] ?? false) === true) {
-                        $record['gateway'] = __t($gateway['name'] ?? []);
-                        break;
-                    }
-                }
-                $record['price_mad'] = $record['prices'][0]['amount_mad'] ?? null;
-                $record['price_display'] = offering_price_display($record, $selectedCurrency);
-                $catalog['playbooks'][] = $record;
-                continue;
-            }
             if ($type !== 'mandate' || ($record['visibility'] ?? 'catalog') !== 'catalog') continue;
 
             $practice = (string) ($record['practice'] ?? 'digital');
@@ -103,26 +66,12 @@ final class ServicesPageData
                 'brand' => 'Brand', 'digital' => 'Digital', 'systems' => 'Systems',
                 'intel' => 'Advisory and research', 'recruit' => 'Talent', 'sales' => 'Sales',
             ][$practice] ?? ucfirst($practice);
-            $catalog['mandates'][] = $mandate;
             $all[$id] = $mandate;
         }
 
-        $revenueForce = $records['sales-force'] ?? [];
-        if ($revenueForce !== []) {
-            $revenueForce['name'] = __t($revenueForce['name'] ?? []);
-            $revenueForce['slug'] = $revenueForce['id'];
-            $revenueForce['price_components'] = offering_price_components($revenueForce, $selectedCurrency);
-            $revenueForce['setup_price'] = $revenueForce['monthly_price'] = $revenueForce['recruitment_price'] = null;
-            foreach ($revenueForce['price_components'] as $index => $component) {
-                $componentRecord = $revenueForce;
-                $componentRecord['prices'] = self::componentPrices($revenueForce, $component);
-                $component['display'] = offering_price_display($componentRecord, $selectedCurrency);
-                $revenueForce['price_components'][$index] = $component;
-                if (($component['billing'] ?? '') === 'one_time') $revenueForce['setup_price'] = $component;
-                elseif (($component['billing'] ?? '') === 'monthly') $revenueForce['monthly_price'] = $component;
-                elseif (($component['billing'] ?? '') === 'percentage') $revenueForce['recruitment_price'] = $component;
-            }
-        }
+        // The page only displays published catalog mandates. Keep the legacy
+        // count contribution without preparing unused software/playbook cards.
+        $mandateCount = count($all) + (($records['sales-force'] ?? []) !== [] ? 1 : 0);
 
         $slugify = static fn (string $value): string => strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', $value), '-'));
         $practiceMap = $engagementMap = [];
@@ -142,8 +91,8 @@ final class ServicesPageData
         $survey = OfferingCatalog::survey();
         $journeyOptions = $survey->answerOptions();
         $initialAnswers = [];
-        if (isset(ServiceFitFlow::industryOptions()[$industryAnswer])) $initialAnswers['industry'] = $industryAnswer;
-        if (isset(ServiceFitFlow::businessNeedOptions()[$needAnswer])) $initialAnswers['business_need'] = $needAnswer;
+        if (isset($industryOptions[$industryAnswer])) $initialAnswers['industry'] = $industryAnswer;
+        if (isset($businessNeedOptions[$needAnswer])) $initialAnswers['business_need'] = $needAnswer;
         if (in_array($businessStructureAnswer, $businessStructures, true)) $initialAnswers['business_structure'] = $businessStructureAnswer;
         foreach ($journeyOptions as $field => $allowedAnswers) {
             $answer = $query[$field] ?? '';
@@ -152,8 +101,6 @@ final class ServicesPageData
         }
         $fitCategoryCount = $survey->categoryCount($initialAnswers);
         $fitAttempted = array_intersect(array_keys($query), array_merge(['industry', 'business_need', 'business_structure'], array_keys($journeyOptions))) !== [];
-        $servicesByPractice = [];
-        foreach ($all as $service) $servicesByPractice[$slugify((string) $service['practice_name'])][] = $service;
         $searchQuery = is_string($query['q'] ?? null) ? trim($query['q']) : '';
         $ownerOnly = ($query['owner'] ?? null) === '1';
         $selectedPractice = array_key_exists($requestedPractice, $practiceMap) ? $requestedPractice : '';
@@ -161,22 +108,10 @@ final class ServicesPageData
         $fitQualified = $fitCategoryCount >= 1;
 
         return [
-            'allServices' => $all, 'mandateCount' => count($all) + ($revenueForce !== [] ? 1 : 0), 'services' => $all, 'servicesByPractice' => $servicesByPractice,
-            'catalogData' => $catalog, 'revenueForce' => $revenueForce,
-            'industryOptions' => ServiceFitFlow::industryOptions(), 'businessNeedOptions' => ServiceFitFlow::businessNeedOptions(),
-            'initialAnswers' => $initialAnswers, 'fitCategoryCount' => $fitCategoryCount,
-            'fitQualified' => $fitQualified, 'fitAttempted' => $fitAttempted,
-            'currencyOptions' => $currencyOptions,
-            'displayCurrency' => $selectedCurrency, 'rateMetadata' => CurrencyRates::displayMetadata($selectedCurrency),
-            'searchQuery' => $searchQuery,
-            'ownerOnly' => $ownerOnly, 'practiceMap' => $practiceMap, 'engagementMap' => $engagementMap,
-            'selectedPractice' => $selectedPractice,
-            'selectedEngagement' => $selectedEngagement,
-            'threeColumnGrid' => (new ComponentAttributeBag())->grid(['default' => 1, 'md' => 2, 'lg' => 3])->style('gap: 1rem'),
-            'fourColumnGrid' => (new ComponentAttributeBag())->grid(['default' => 1, 'md' => 2, 'lg' => 4])->style('gap: 1rem'),
+            'mandateCount' => $mandateCount,
             'selector' => [
-                'industries' => ServiceFitFlow::industryOptions(),
-                'business_needs' => ServiceFitFlow::businessNeedOptions(),
+            'industries' => $industryOptions,
+            'business_needs' => $businessNeedOptions,
                 'action' => simple_site('studio', 'services'),
                 'recommendationsAction' => simple_site('studio', 'services/recommendations'),
                 'method' => 'get',
@@ -186,7 +121,6 @@ final class ServicesPageData
                 'qualified' => $fitQualified,
                 'services' => $all,
                 'practiceMap' => $practiceMap,
-                'servicesByPractice' => $servicesByPractice,
                 'engagementMap' => $engagementMap,
                 'searchQuery' => $searchQuery,
                 'selectedPractice' => $selectedPractice,
@@ -194,11 +128,5 @@ final class ServicesPageData
                 'ownerOnly' => $ownerOnly,
             ],
         ];
-    }
-
-    /** @return list<array<string,mixed>> */
-    private static function componentPrices(array $offering, array $component): array
-    {
-        return array_values(array_filter($offering['prices'] ?? [], static fn (array $price): bool => ($price['id'] ?? null) === ($component['id'] ?? null)));
     }
 }

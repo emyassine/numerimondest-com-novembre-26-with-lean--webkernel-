@@ -18,7 +18,6 @@
     'qualified' => false,
     'services' => [],
     'practiceMap' => [],
-    'servicesByPractice' => [],
     'engagementMap' => [],
     'searchQuery' => '',
     'selectedPractice' => '',
@@ -253,7 +252,6 @@ html.nm-fit-js .nm-fit-section:not(.is-ready) { visibility: hidden; }
             'selectedEngagement' => $selectedEngagement,
             'ownerOnly' => $ownerOnly,
             'services' => $services,
-            'servicesByPractice' => $servicesByPractice,
         ])
     </div>
     </div>

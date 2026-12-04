@@ -6,7 +6,6 @@
     'selectedEngagement',
     'ownerOnly',
     'services',
-    'servicesByPractice',
 ])
 
 <style>
