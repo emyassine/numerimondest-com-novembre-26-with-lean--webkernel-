@@ -1,10 +1,335 @@
-# Site-wide rendering and caching architecture — design review
+# Site-wide rendering and caching architecture — design review (final)
 
-**Status: proposal for Claude Code review before implementation.** The goal is to render public content once per valid variant while preserving the current UI, localization, access checks and per-request behavior. The scope is the entire site, including shared layouts, page providers, public routes, forms and authenticated surfaces. The two staging observations below motivated this work. They do not define its scope.
+**Status:** offline review of the proposal, followed by the full proposal and all embedded evidence, retained unchanged in substance. Nothing from the original packet has been dropped. Amendments are marked **\[Amended\]**.
+
+**What this document is, and is not.** It is based only on the packet (evidence E1–E11 and the worked designs). I have not inspected a server, run tests or measured a speedup. Every statement below is tagged:
+
+- **\[O\] Observed**: visible directly in an embedded excerpt (evidence ID cited).
+- **\[I\] Inferred**: a risk or cost that follows from the excerpts but needs code or a trace outside this packet to confirm.
+- **\[P\] Proposed**: a recommended change.
+
+**Layout.** Part 1: Review (findings, answers to the seven questions, amendments, plan, benchmark protocol, missing evidence). Part 2: the proposal, retained in full. Part 3: the framework audit, retained in full. Part 4: embedded source evidence E1–E11, plus E12 (the full footer, supplied after the first review pass). Part 5: worked designs.
+
+---
+
+# Part 1 — Review
+
+## 1.1 Summary of conclusions
+
+1. **A view-level fragment cache is necessary but not sufficient.** On a hit it can skip component construction and, if the provider is restructured, Markdown and corpus work. It cannot skip bootstrap (E2), session/CSRF work (E10), nonce generation (E1/E2) or the provider-before-locale ordering (E5, E6). Those must be fixed first or the 29 ms target is unlikely to be reachable by the view layer alone **\[I\]**.
+2. **Two P0 blockers precede any cache work:** which runtime tree ships (E1 vs E2) and a single pinned release snapshot per request (E3).
+3. **The proposed `remember(FragmentKey, Closure)` signature should be replaced** by a lookup/publish pair that the compiler can emit inline. This avoids closure scope capture (E8) and lets locking and exception cleanup live in one place **\[P\]**.
+4. **The legal-document path is the clearest win** and the clearest correctness risk: article and search corpus are rebuilt in the provider (E7), the provider hard-codes English sources (E7 regex), and it runs before locale is applied (E6).
+5. **The footer cannot be inside any shared boundary** as written: it embeds a per-request timer, and the second fetch doubles document requests (E11). With the full markup supplied (E12), the timer turns out to be its only per-request value, so the footer can become fully static: see 1.9.
+6. **Estimates:** I give no millisecond estimates. The packet contains two single samples (109.92 ms, 74.19 ms) and no phase breakdown, so any saving would be speculation. Section 1.7 lists the traces that would produce one.
+
+## 1.2 Confirmed findings (with evidence)
+
+| ID | Finding | Type | Evidence |
+| --- | --- | --- | --- |
+| F1 | The site controller calls `PageDiscovery::find()` and only afterwards `applyLocale($site)`. `applyLocale` is called with `$site` only, so reordering looks mechanically possible. Which providers read locale state while resolving is not shown. | O (order), I (impact) | E6 lines 324–335 |
+| F2 | For a provider URL, discovery iterates all pages via `self::pages($site)` before calling `$providerClass::resolve()`. This is the "full lookup" branch. The earlier, cheaper branch is outside the excerpt. | O (loop), I (frequency) | E5 lines 172–193 |
+| F3 | The legal provider reads the article, validates the path against `.en.md` only, and re-reads other documents for search, applying company tokens per document. A template-level cache cannot skip this. | O | E7 lines 37–52, 84–99 |
+| F4 | The compiled include runs inside a bound closure that calls `extract($data, EXTR_SKIP)` and exposes `$__webkernel_component` and `$__webkernel_engine`. A generated fragment must preserve exactly these bindings. | O | E8 lines 818–837 |
+| F5 | `DeploymentLock::read()` does `clearstatcache`, a file read, JSON decode and one `is_dir` per artifact on every call. `artifactDirectory()` calls `read()` again. The call count per request is not measured. A missing artifact triggers `requestSilentRecoveryDeployment` from within a request. | O (behavior), I (count) | E3 lines 42–59, 77–99 |
+| F6 | Deploy builds artifacts into a generation directory, then calls `DeploymentLock::publish` last. This ordering supports generation-scoped fragment artifacts. Writers outside the generation and failure cleanup are not shown. | O (order), I (gaps) | E4 lines 69–84, 95–105 |
+| F7 | Two HTTP boot paths differ: central reads per-declaration manifests; the site copy reads site configuration, runs `boot` callbacks, boots asset roots and declared route files. Every request pays this, hits included. | O | E1, E2 |
+| F8 | `I18nContext::flush()` is called during boot in both trees. The ordering concern is therefore not stale state across requests in the HTTP path but provider-before-`applyLocale` within one request. CLI and other entry points are unverified. | O (flush), I (other SAPIs) | E1 line 136, E2 line 141 |
+| F9 | `Csrf::token()` calls `Session::start()` and may write to the session. Any public GET that renders a token becomes session-dependent. | O | E10 lines 22–36 |
+| F10 | The footer interpolates `request_time()` at render time and runs a `fetch(window.location.href, {cache:'no-store'})` after `DOMContentLoaded`, so each page view issues two document requests. `request_time()` sampled in the footer excludes work after that point. | O (footer, fetch), I (understatement) | E11 |
+| F11 | `Repository::rememberWithWarmth` treats non-null as a hit, runs the callback on a miss, then `put`s, with no lock and no report of write failure. An empty string is a hit, which is correct. Serialization and store configuration are outside the excerpt. | O | E9 lines 588–606 |
+| F12 | `View::share('csp_nonce', ...)` is set per request. Any inline script or style that carries the nonce must stay outside shared bytes. | O (sharing), I (usage in templates) | E1 line 129, E2 lines 140–141 |
+
+## 1.3 Answers to the seven questions
+
+**Q1. Work before the view, work removed on a hit, remaining cost.** Before the view starts (E2, E6): preflight, config boot including per-config-file `is_file` and `addDirectory`, security headers and nonce, container scope, site `boot` callbacks, asset and package registries, route-file declaration, view/i18n boot, then `PageDiscovery::find` (with the provider), then `applyLocale`, then `View::resolve(...)->render()`. Removed on a fragment hit: component construction and slot work inside the block. For the legal route, additionally Markdown parsing and corpus construction, but only after the provider is restructured (F3). Still paid on every hit: everything up to and including `applyLocale`, the layout around the fragment, session and CSRF work wherever private children exist, header application and response assembly **\[I\]**. Cross-package changes needed: `simple-site` (reorder, route map), `service-provider` (snapshot), `view` (compiler), `http-runtime` (scope), the app (provider and legal views). Missing evidence: phase timings; `Pipeline.php`; `applyLocale` body; the `pages()` function.
+
+**Q2. Inputs and side effects of candidate fragments.** Resolution points **\[P\]**:
+
+- **Site**: from route resolution (E6 `$site`), before view.
+- **Generation**: from the per-request release snapshot (F5, Part 1.5).
+- **Locale**: resolved once by `applyLocale`, passed in the request scope.
+- **Fallback source and revision**: from the deployment-built document manifest (Part 5 French example); keyed by document ID and page locale.
+- **Data revision and variants**: declared per fragment; currency only where converted amounts appear.
+
+Side effects to audit per fragment: `@once`, pushes, sections, asset and preload registration, generated IDs, `View::share`. None can be replayed from HTML.
+
+**Q3. Compiler review and generated PHP.** I could not review `Pipeline.php` (not in the packet). From E8 alone: variables live in the include's scope; generated code that stays inline in that file keeps all bindings with no capture cost. Both approaches below are **\[P\]** and untested.
+
+*Simple fragment, inline conditional with buffering on the miss branch (recommended):*
+
+```php
+<?php $__fk = $__webkernel_fragments->key('home.practice-intro'); ?>
+<?php if (($__fh = $__webkernel_fragments->lookup($__fk)) !== null): ?>
+<?= $__fh ?>
+<?php else:
+    $__fl = ob_get_level();
+    ob_start();
+    try { ?>
+  <!-- original compiled block, unchanged, same scope -->
+<?php
+        $__fh = ob_get_clean();
+    } catch (\Throwable $__e) {
+        while (ob_get_level() > $__fl) { ob_end_clean(); }
+        throw $__e;
+    }
+    $__webkernel_fragments->publish($__fk, $__fh); // never throws; logs write failure
+    echo $__fh;
+endif; ?>
+```
+
+*Component-containing fragment.* Identical wrapper. The block uses `$__webkernel_engine` and `$__webkernel_component` as today because it never leaves the include scope. On a hit, neither the component nor its slots execute.
+
+*Closure variant (as in the proposal):* it would need `use (...)` for every referenced variable plus the two engine bindings, or `get_defined_vars()`, which copies private state on every hit (rejected in the proposal). It also hides `return`, `break` and `continue` semantics inside the closure.
+
+*Rules to enforce at compile time:* reject unmatched `@fragment`/`@endfragment`, nesting, and `return`/`break`/`continue`/`goto` escaping the block. Reject a fragment that opens outside a component tag and closes inside its slot, or the reverse, because slots are deferred and execute in a different order than the source. Report the source file and line.
+
+**Q4. Locale ordering and the single owner.** E6 shows `applyLocale($site)` after `find()`, and it takes no page argument **\[O\]**. Moving it before `find()` looks safe for the controller itself **\[I\]**, but services, projects and package routes may read locale inside their own providers; each must be audited. Owner decisions **\[P\]**: `simple-site` owns locale resolution and passes the result into provider context; the application's single section builder owns heading IDs (used by article, TOC and search); the document manifest owns fallback selection.
+
+**Q5. Eligibility, nesting, tokens, and what a hit skips in the layout.** A parent containing a private child is never cacheable (the hit skips the child). The footer (E11) includes a per-request timer and an inline script; CSRF tokens bind to the session (E10); nonces are per request (E1/E2). A hit in the current layout would skip only component construction of explicitly public regions. It would not skip nav active state, currency controls, shortlist count, footer timing, token fields or nonce-bearing tags. Those need request-time insertion points outside persisted bytes.
+
+**Q6. File artifacts vs request-time population vs warming.**
+
+- *Request-time population:* simplest, needs lock and atomic rename (Part 2 storage section). First visitor to each variant pays a miss.
+- *Deployment-built artifacts:* correct for released content that is finite (legal documents × locales, search corpus). Written before `DeploymentLock::publish` (E4), so they ride the generation.
+- *Warming:* optional; limit to finite variants (documents × locales). Not whole pages.
+
+Invalidation: generation directory replaced at deploy; mutable data keyed by revision; cleanup after the rollback window; metrics on hit, miss, lock wait, write failure. Rollback is switching to the previous complete generation. APCu is not justified without a profile showing file lookup cost.
+
+**Q7. Deliverable.** Sections 1.4–1.8 below.
+
+## 1.4 Changes recommended to the proposal **\[Amended\]**
+
+1. **Replace `remember(FragmentKey, Closure)`** with `lookup(FragmentKey): ?string` plus `publish(FragmentKey, string): void`, and keep `remember()` as a convenience for hand-written PHP only. The compiler emits the inline form above. Distinguish `''` from a miss by using `null` for a miss.
+2. **Keep typed artifacts separate** from the HTML cache: `RenderedArticle` is a versioned JSON artifact `{schema, html, sections}` with validation on read. Do not widen `FragmentCache` to serialize objects.
+3. **Snapshot first.** `FragmentKey::generation` must come from the per-request release snapshot, never from a fresh receipt read.
+4. **Deployment-built route and document manifest** covering route precedence, duplicates, provider-owned routes, and per-locale document source and revision.
+5. **Move locale resolution before provider lookup**; make providers expose cheap identity and metadata first.
+6. **Footer exclusion.** No fragment may wrap the footer as written. Superseded in part by 1.9: once the timer is removed, the footer can be one static fragment. Replace the second fetch with `PerformanceNavigationTiming`, and expose server time through a `Server-Timing` response header or a request-end value.
+7. **Preload and asset registration** from components inside a candidate fragment must move into release metadata before that fragment is skippable.
+8. **Key hygiene.** Include site, generation, effective locale, fragment name, schema version and sorted typed variants; hash for the filename, keep field names for diagnostics.
+9. **Lock policy.** Per-key bounded lock, recheck after acquire, render locally on timeout without overwriting a winner, never overwrite a newer revision after lock expiry.
+10. **Cache ownership.** Decide whether `webkernel/cache` becomes a declared dependency (it is absent from the inspected lockfile). If it is used, define a data-only payload and a dedicated flush domain.
+
+## 1.5 Site-wide implementation and cutover plan
+
+| Phase | Work | Packages and consumers | Obsolete after |
+| --- | --- | --- | --- |
+| 0 | Decide the shipping runtime tree; reconcile the five differing files; add a CI byte-equality check of delivered vs reviewed package | `http-runtime`, `service-provider`, `commands`, `simple-site`, `package-assets` | One runtime tree |
+| 1 | Per-request release snapshot passed to config, routing, views, HTTP bootstrap | `service-provider`, `http-runtime`, `view`, config, routing | Direct `DeploymentLock::read()`/`artifactDirectory()` calls in request path |
+| 2 | Locale before provider; route and document manifest built at deploy; provider identity/metadata split | `simple-site`, `i18n`, app providers (legal, services, projects) | Full `pages()` scan for provider URLs; English-only suffix validation |
+| 3 | Legal documents: shared section builder, `RenderedArticle` artifact, search index per site, release and locale | app legal provider and view, search UI | Per-request Markdown and corpus build in provider |
+| 4 | `@fragment` compiler support, `FragmentStore` (lock, atomic write, metrics), dev bypass | `view`, new or existing cache package | Closure-only API |
+| 5 | Roll out to home, services, catalogue, editorial pages, error pages; migrate contact, account, inquiry to the same composition contract with private producers per request | app views and components | Ad hoc per-page caching if any |
+| 6 | Footer timing replacement; instrument phases | `navigation.view.php`, `http-runtime` | Second `fetch` |
+
+**Artifact publication order:** builders write route/document manifest, then search index and article artifacts, then compiled views, then (optionally) warmed fragments, all inside the generation directory; then `DeploymentLock::publish`. Nothing outside the generation may be required by readers; any such file must be inventoried first.
+
+**Rollback:** switch the receipt to the previous complete generation. Keep it through the rollback window. In-flight requests finish on their pinned snapshot. Mutable-data revisions are independent of code rollback; define whether a rollback also reverts data revisions.
+
+**Cutover:** run old and new composition only inside one release for verification, not as a permanent parallel renderer. Migrate every internal caller in the same release and delete superseded paths.
+
+## 1.6 Repeatable benchmark protocol
+
+1. **Fixed conditions:** same staging release and generation, same PHP-FPM, OPcache and profiling flags; record them.
+2. **Routes:** every HTML route family, including home and pricing policy.
+3. **Variants:** anonymous and authenticated; each supported locale; fallback case; each currency where applicable.
+4. **Scenarios:** baseline (no fragment caching), first miss, repeated hits, concurrent misses, node joining cold.
+5. **Sampling:** record status, generation, sample count and concurrency. Exclude 403s and error pages as rendering samples. Exclude the footer's duplicate fetch.
+6. **Metrics:** median, p95, maximum, and count above 29 ms, reported separately for server duration and for curl TTFB.
+7. **Attribution:** phases (bootstrap, discovery, Markdown, search preparation, view render, assembly), plus cache lookup, hit/miss, render-on-miss, write duration, with bounded fragment labels. Assert zero Markdown parses and zero corpus builds on a hit.
+8. **Re-run with profiling off** and compare.
+9. **Reject a change** if its measurement does not show the targeted exclusive cost decreasing, or if correctness scenarios in Part 2 fail.
+
+## 1.7 Missing evidence and how to obtain it
+
+| Gap | How the maintainer can obtain it |
+| --- | --- |
+| Phase breakdown of a hit and a miss | Existing opt-in profiling on staging, one trace per route family, warm OPcache |
+| `Compile/Pipeline.php`, slot deferral, `@once`/push implementation | Read the file; add compile fixtures for the two generated shapes above |
+| `applyLocale`, `I18nContext`, `pages()`, other providers | Read those files; grep providers for `__t`, `I18nContext`, `Config::get('...locale')` |
+| Receipt reads per request | Counter in `DeploymentLock::read()` during a staging run |
+| `Session::start()` side effects and cookies on anonymous GET | Count session starts and `Set-Cookie` on anonymous routes |
+| Where nonces and preloads are emitted in templates | grep for `csp_nonce` and preload registration in layout and components |
+| Cache package behavior and whether it ships | Check the production lockfile; read `FileStore` serialization and lock code |
+| Route registrations vs inventory | Dump registered routes and diff against the inventory table |
+| PHP SAPI, OPcache and storage topology | `php -i` on the deployed SAPI; confirm single or shared host storage |
+
+## 1.8 Example finding retained and extended
+
+The packet's example finding stands: E5–E7 show that a view-level cache alone cannot prevent provider-side corpus construction. Proposed owner: `simple-site` for locale and document identity, the application for the public corpus per locale and publication revision. Acceptance: two documents visited consecutively in French reuse one corpus, their selected sidebar links differ, and fallback search links resolve to the headings actually rendered. Still unknown: milliseconds saved and share of time in bootstrap.
+
+## 1.9 Update after the full footer was supplied (E12) **\[Amended\]**
+
+The maintainer supplied the complete footer markup and script (E12, in Part 4). It sharpens every footer conclusion above. Nothing else in Part 1 changes.
+
+### New findings
+
+| ID | Finding | Type |
+| --- | --- | --- |
+| F13 | Only one value in the footer varies per request: `request_time()`. The company name, location and the `$nav_items['footer']` links are public. Once the timer is removed, the footer is eligible as one static fragment. Not shown: whether `$studio_config` or `$nav_items['footer']` vary by site, locale or user. If the links or labels are translated, key by site and locale; if the list depends on session or permissions, the footer is not eligible. | O (timer), I (variants) |
+| F14 | The inline `<script>` has no `nonce` attribute, while the runtime creates a per-request nonce (E1/E2). If the CSP limits `script-src` to nonces without `'unsafe-inline'`, the script is blocked and "Full Request Time" stays on "measuring...". If it works on staging, the CSP allows inline scripts. Check the `Content-Security-Policy` header and the browser console. | O (no nonce), I (CSP) |
+| F15 | Markup defect: one opening `<span class="nm-footer-copy">` and two closing `</span>` tags. Browsers repair it silently. Fix it when the footer moves. | O |
+| F16 | `fetchWithTiming` is a global function declared in the footer. Other code may call it: search before removing. It also reads the whole HTML body as text and tries `JSON.parse` on it, then discards the result. | O (global, parse), I (other callers) |
+| F17 | The second request is a full page request with `cache: 'no-store'` and an extra `X-Requested-With: XMLHttpRequest` header. It doubles server work per browser page view, including session and CSRF work. Whether the server treats that header differently is not shown. The "Server Build" figure on screen belongs to the first request (the second response is discarded), so it is not inflated by the duplicate; staging load and concurrency may be. | O (request), I (server handling) |
+| F18 | "Full Request Time" runs from just before `fetch()` to after the body is read. That is the client-side time of a second request, not of the navigation the visitor made. The label is misleading. | O |
+| F19 | The privacy-settings link dispatches an Alpine event (`open-modal`, `nm-privacy-settings-modal`). That behavior is static and safe in shared bytes, but it needs Alpine and the modal to exist outside the fragment. `$item['class']` could carry an active state: verify for footer items. | O (event), I (class) |
+
+### Revised recommendation for the footer
+
+1. **Remove the second fetch.** Report two numbers from the real navigation: document response time from `PerformanceNavigationTiming`, and server duration from a `Server-Timing` response header. Add the header at response preparation, after rendering. E6 shows the `Response` is created from the rendered `$html`, so the controller or the HTTP runtime can set it there. The header must carry no private data, and cache outcome labels must come from a bounded set.
+2. **Make the footer one static fragment** `layout.footer`, keyed by site, generation and locale (add variants only if F13 shows the nav items vary).
+3. **Script placement.** Option A (preferred if the CSP allows `'self'`): move the script to a released JS asset, registered by the layout outside the fragment. Option B: keep the script outside the fragment with `nonce="{{ $csp_nonce }}"`. A nonce must never sit inside persisted bytes.
+4. **Product decisions for the owner.** Whether a public footer should show timing in production at all (if not, ship no script there). Whether the labels "Server Build", "Full Request Time" and "measuring..." should be translated (they are hard-coded English now). Whether to rename "Full Request Time" to "Document response time".
+5. **Benchmarks.** curl runs no JavaScript, so it makes one request; browser runs make two until the fetch is removed. Exclude the duplicate from every benchmark.
+6. **Expected effect.** Estimate only: the fragment saves the small `foreach` and attribute work for the footer, so its main value is correctness (the timer no longer blocks sharing the layout) and removing one document request per browser page view. No millisecond figure can be claimed without a trace.
+
+### Proposed final footer (replaces E12) **\[Amended\]**
+
+Illustrative and untested. `@fragment` is the proposed directive; the `Server-Timing` header with an `app` metric is a proposed addition.
+
+```blade
+<div>
+  @fragment('layout.footer')
+  <footer class="nm-footer" id="contact" style="margin-top:5rem;">
+      <span class="nm-footer-copy" style="margin-bottom:0rem;">
+          (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: <span id="server-time">n/a</span> - Full Request Time: <span id="request-time">measuring...</span>
+      </span>
+      <div class="nm-footer-links">
+          @foreach ($nav_items['footer'] as $item)
+              <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['data_open_privacy_settings'] ?? false) x-on:click.prevent="$dispatch('open-modal', { id: 'nm-privacy-settings-modal' })" @endif @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
+          @endforeach
+      </div>
+  </footer>
+  @endfragment
+
+  {{-- Request-time insertion point, outside persisted bytes (carries the nonce) --}}
+  <script nonce="{{ $csp_nonce }}">
+      document.addEventListener('DOMContentLoaded', () => {
+          const nav = performance.getEntriesByType('navigation')[0];
+          if (!nav || nav.responseEnd <= 0) return;
+          const fmt = (ms) => ms.toFixed(2).replace('.', ',') + ' ms';
+          const doc = document.getElementById('request-time');
+          if (doc) doc.textContent = fmt(nav.responseEnd - nav.startTime);
+          const app = (nav.serverTiming || []).find((t) => t.name === 'app');
+          const srv = document.getElementById('server-time');
+          if (srv && app) srv.textContent = fmt(app.duration);
+      });
+  </script>
+</div>
+```
+
+If the header is absent, "Server Build" shows "n/a" instead of a wrong number. The duplicate `</span>` is gone and `fetchWithTiming` is removed (confirm first that nothing else calls it).
+
+### What a cache hit now skips in the footer
+
+On a hit: the `foreach`, attribute building and escaping for the footer links, and component construction if the footer is a component. Still per request: the nonce attribute, the script's data (read from the browser's own timing entries), and everything in bootstrap, session and CSRF handling (E2, E10).
+
+## 1.10 Multi-site and reusable packages **\[Amended\]**
+
+numerimondes.com is the first site, and at least four more will be built on the same reusable packages. Everything in this document that is specific to numerimondes is an example from that site, not a package contract: `legal.article`, `pricing-policy`, `LegalDocumentPageProvider` (under `app/`, E7), the `nm-studio` config and the `nm-footer` CSS classes (E7, E11). The design must therefore hold for any site, with fast pages by default and dynamic pages wherever a site needs them. These points are **\[P\]** unless marked otherwise.
+
+1. **Two layers.** Packages hold the generic machinery: release snapshot, fragment lookup and publish, `@fragment` compiler support, route and document manifest builder, locale resolution, section builder, lock and metrics. Each site's app holds content, config, providers and views. A package must not mention a site, `nm-`, legal documents or pricing.
+2. **Fragment names carry an owner.** Use `<owner>.<name>`: the package name for package-owned fragments (for example `site-shell.footer`), a site-chosen prefix for site-owned ones. The key already includes the site ID (Part 2 `FragmentKey`), so the same name in two sites cannot collide. Validate the name pattern at compile time and reject a duplicate name inside one template, with file and line.
+3. **Site identity comes from registration, not from the request.** Take the site ID from the site registration and the canonical origin and prefix from its config. Never derive either from the Host header.
+4. **Make the document contract generic.** Replace `LegalDocuments` with a site-neutral `DocumentCollection` contract keyed by collection ID (`legal` for numerimondes; `blog`, `help` or others elsewhere): `renderArticle(collection, documentId, pageLocale)` and `searchIndex(collection, pageLocale)`. Supported locales and the fallback come from the site's config, so the hard-coded `.en.md` check in E7 disappears. The section builder has one owner in the package.
+5. **One declaration per site, validated at deploy.** Each site declares supported locales and fallback, currencies, document collections, canonical origin, cache policy (on or off, maximum TTL, storage budget) and optional warm-up list. A site with no declaration renders fully dynamically, which is the safe default.
+6. **Partition storage per site.** Use `<generation>/fragments/<site>/`, with locks scoped per site. Eviction, size limits, metrics, purge and a kill switch then work per site without touching the others. Whether sites share a host, PHP-FPM pool or disk is not in the packet; it decides how far noisy-neighbour effects matter.
+7. **Release and package impact.** A shared package change can affect every site that uses it. Keep an inventory of which site consumes which package revision, and let the generation hash include those revisions so a package change invalidates only the sites that depend on it. This raises the stakes of the P0 runtime question (Part 3): with five or more sites, two diverging runtime trees multiply the risk. Use one source of truth and run the byte-equality CI check per site.
+8. **Dynamic when needed.** Dynamic stays the default; each fragment is an explicit opt-in. A mostly dynamic site (accounts, dashboards, forms) declares few or no fragments and still uses the same composition contract, with private producers evaluated per request. Mutable public data uses revision keys, and a TTL only where the data owner accepts the staleness. A per-site and per-fragment switch turns caching off without a code change or a URL change.
+9. **Shared chrome takes site values as input.** The footer in 1.9 is a package candidate (`site-shell.footer`). Company name, location, links and whether to show timing must arrive as props or site config. The `nm-` prefix and `nm-studio` config are numerimondes-specific; whether the package keeps a neutral prefix or a per-site prefix setting is a decision for the owner.
+10. **Budgets and measurement per site.** The 29 ms target was set for numerimondes. Each new site sets its own budget and runs the same benchmark protocol (1.6) on its own staging release. Metrics carry bounded `site` and `fragment` labels.
+
+### Onboarding checklist for a new site
+
+1. Register the site: ID, canonical origin, prefix.
+2. Declare locales and fallback, currencies and document collections.
+3. Inventory routes per family with the coverage table in Part 2, and list private inputs (sessions, CSRF, nonces, permissions).
+4. Choose a few substantial fragments; leave everything else dynamic.
+5. Build, then run the acceptance scenarios in Part 2 and the benchmark in 1.6.
+6. Enable caching for the site only after the scenarios pass, with its kill switch ready.
+
+### Missing evidence for the multi-site design
+
+| Gap | How the maintainer can obtain it |
+| --- | --- |
+| How sites are registered today (the `$site` array seen in E5/E6 has at least a `prefix`) | Read the site configuration loader and list the keys each package reads |
+| Which packages already read `nm-*` config or classes | Search the packages for `nm-studio`, `nm-` and hard-coded locale suffixes |
+| Whether sites share a host, PHP-FPM pool and runtime storage | Check the deployment topology and storage paths per site |
+| Whether sites deploy together or separately | Check the release procedure and the receipt location per site |
+
+## 1.11 Ownership in webkernel packages, and staying dynamic **\[Amended\]**
+
+Two decisions from the maintainer, now part of the design: (a) every mechanism lives in a reusable `webkernel/packages` package, and the site apps only hold content, config and thin glue; (b) the site must stay as dynamic as PHP allows, with invalidation that happens automatically. Package names below are proposals to reconcile with the existing packages seen in the packet (`cache`, `view`, `simple-site`, `service-provider`, `i18n`, `http-runtime`, `commands`).
+
+### Rule for where code goes
+
+If two sites would write the same code, it belongs in a package. If only content, labels or settings differ, it is site config. The names `legal.article`, `LegalDocumentPageProvider`, `nm-studio` and `nm-footer` become, in the package, a generic collection called `legal` (or `blog`, `help`, ...), a generic provider base class, site config and a configurable CSS prefix. The numerimondes site keeps only its own collection config, content files and view skin.
+
+### Package map **\[P\]**
+
+| Mechanism | Owning package | What stays in each site |
+| --- | --- | --- |
+| `@fragment` directive, compiler support, inline hit/miss code (Part 1, Q3) | `view` | Fragment names and boundaries inside its own templates |
+| Fragment store: lookup, publish, atomic write, per-key lock, metrics, data-only payload | `cache` (existing, E9), as a fragment store beside `Repository`; decide dependency ownership first (Part 3, P1) | Cache policy in the site declaration |
+| Per-request release snapshot | `service-provider` (owner of `DeploymentLock`, E3), consumed by `http-runtime` | Nothing |
+| Request scope: site, locale, snapshot, nonce; `Server-Timing` header | `http-runtime` | Nothing |
+| Locale resolved before providers; clearing of static locale state | `simple-site`, with `i18n` | Supported locales and fallback in the site declaration |
+| Route and document manifest, built at deploy as one more builder (the mechanism in E4) | `simple-site` | Route declarations and provider classes |
+| Document collections: Markdown, fallback selection, heading IDs, `RenderedArticle`, search index | new package, for example `documents` | Collection config, content files, wording (company tokens) |
+| Shared chrome such as the footer from 1.9, taking site values as input | new package, for example `site-shell`, or the existing component package if one exists | Company data, links, CSS prefix, whether timing is shown |
+| CSRF, session, nonce | existing packages, unchanged | Nothing |
+
+The provider base class in `simple-site` should expose cheap identity and metadata first and run expensive work lazily (Part 2, worked example), so every future site gets that behavior by extending it.
+
+### Staying dynamic: nothing is blocked, nothing needs a manual purge **\[P\]**
+
+Caching must be an optimization on top of dynamic PHP, never a second source of truth. E3 already shows this shape: with no deployment receipt the runtime falls back to dynamic mode. The design keeps that property in every mode:
+
+1. **Fail open.** Any missing, unreadable or corrupt cache entry, a full disk, a lock timeout or a disabled cache means a normal render. Deleting the whole fragment directory at any moment is safe and gives the same output.
+2. **Content changes show up without a deployment.** In dynamic mode, a fragment's key includes a fingerprint of the files it depends on: its template, the Markdown or translation files it reads, and declared includes. Editing a file changes the fingerprint, so the next request misses and re-renders. Deployed mode uses the generation instead, which replaces per-request file checks. The cost of the fingerprint (stat calls per hit) is not measured; collect the dependency list at compile time and memoize it per request.
+3. **Data changes invalidate themselves.** A fragment declares the data it depends on (for example `catalogue`, `fx-rates`). Each dependency has a revision token advanced by its writer, in the same code path that saves the data. The key includes the current tokens, so a changed revision means a different key and the old entry is simply never read again. No purge call is needed. One small read of each token per request, memoized, is the expected cost.
+4. **Old entries clean themselves up.** Expire unreferenced entries by age and per-site size budget, so stale keys cannot accumulate.
+5. **Private content stays live inside cached pages.** Private children (forms, tokens, nonces, shortlist, account state) keep request-time insertion points, so a mostly cached page is still dynamic where it matters.
+6. **Escape hatches, no redeploy.** Switches per site and per fragment; a bypass for authorized previews so editors see unpublished changes; development bypass by default (Part 2); and a `cache:clear` command that accepts a site or a name prefix.
+7. **Never a hard dependency.** If the receipt, a manifest or a token cannot be read, the request still renders dynamically and records the failure.
+
+### Delivery order: benefit from the first release, built in the right place
+
+Build each piece directly in its package with numerimondes as the first consumer. Do not create temporary app-level copies. The order below is by expected value and risk; the ordering is an estimate, and no millisecond saving is claimed without a trace.
+
+| Step | Change | Package | Benefit from this step |
+| --- | --- | --- | --- |
+| 1 | Remove the second footer fetch; add `Server-Timing` (1.9) | `http-runtime`, footer component | One document request fewer per browser page view; correct timing numbers for every later measurement |
+| 2 | Resolve locale before the provider (F1) | `simple-site` | Correct localized provider work; prerequisite for steps 3 and 4 |
+| 3 | Document collections with file-fingerprint caching of article and search index | `documents` (new) | Legal pages stop re-parsing Markdown and rebuilding the corpus on every request, and work automatically in dynamic mode |
+| 4 | Route and document manifest at deploy | `simple-site` | Provider URLs stop enumerating all pages (F2) |
+| 5 | Per-request release snapshot | `service-provider`, `http-runtime` | Consistent code and fragments across a deployment; fewer receipt reads |
+| 6 | `@fragment` and the fragment store | `view`, `cache` | Reusable public blocks on every site, with data-token invalidation |
+| 7 | Shared chrome package, then onboarding of the next sites | `site-shell`, site declarations | New sites get all of the above by declaration |
+
+Each step must pass the acceptance scenarios in Part 2 for the sites that use it. A step that fails its measurement is reverted, not patched around (Part 3 review deliverable).
+
+### Missing evidence for this section
+
+| Gap | How the maintainer can obtain it |
+| --- | --- |
+| What the existing `cache` package's `FileStore` does about locking, atomic writes and deserialization | Read `FileStore` and the lock classes in the central tree |
+| Whether a `documents`-like or component package already exists | List `webkernel/packages` in both trees |
+| How often file stats cost on the target storage | Time `stat` calls on the staging disk under load |
+| Which data owners can advance a revision in their write path | List the writers for catalogue, prices and currency rates |
+
+---
+
+# Part 2 — Proposal (retained in full)
+
+## Site-wide rendering and caching architecture
+
+**Status: final design, reviewed in Part 1 and updated with the full footer markup (E12).** The goal is to render public content once per valid variant while preserving the current UI, localization, access checks and per-request behavior. The scope is the entire site, including shared layouts, page providers, public routes, forms and authenticated surfaces. The two staging observations below motivated this work. They do not define its scope.
 
 **Backward compatibility is not a requirement.** The review may replace the current compiler, provider APIs, view syntax and artifact formats where warranted. Migrate all internal callers together and remove superseded paths. Do not introduce compatibility adapters or permanent parallel renderers. Preserve product behavior, accessibility, authorization and localization as acceptance criteria.
 
-## Target request lifecycle and ownership
+### Target request lifecycle and ownership
 
 1. **Deployment** builds a release manifest identifying routes, providers, supported locales, dependency revisions and render boundaries. Validate declarations before activation. The compiler must report an invalid boundary with its source file and line. Publish compatible code, templates and artifacts together. Rollback means switching to a complete previous release.
 2. **Request entry** resolves the site, route, authorization requirements and effective locale. The runtime supplies this context to providers and views. A route that needs private data performs its access checks on every request.
@@ -12,12 +337,12 @@
 4. **Invalidation** belongs to the publisher of each dependency. A deployment replaces release artifacts. A catalogue or translation publication changes its revision. A session change is visible on the next authorized request. Record which writer advances each revision and what happens on failure.
 5. **Operations** owns the release switch, warmup policy, storage limits, hit/miss metrics and latency reports. Define what happens when a node joins cold, an artifact is unavailable or a deployment rolls back during traffic.
 
-## Coverage required for the review
+### Coverage required for the review
 
 During implementation, inventory registered routes, provider-generated paths, layouts, shared components, error responses and mounted applications. For each family identify the data owner, public variants, private inputs, invalidation event, security checks and timing budget. Reconcile the inventory with actual route registrations before sign-off.
 
 | Surface | Public work that can be reused | Work whose lifetime requires explicit handling |
-|---|---|---|
+| --- | --- | --- |
 | Home, about, projects and other editorial pages | Released copy, translated headings, published project content | Active route, asset registration and interactive forms on detail pages |
 | Services, catalogue and pricing | Published offering descriptions and revisioned price data | Currency, rate revision, personalization and shortlist state |
 | Legal documents, policies and search | Localized Markdown, headings and the public search corpus | Locale fallback, active navigation and unpublished documents |
@@ -25,29 +350,28 @@ During implementation, inventory registered routes, provider-generated paths, la
 | Layout, settings, navigation and errors | Stable labels, structure and public links | Request-specific headers, nonces, currency controls, selected state and status codes |
 | API, downloads, redirects and mutations | Use the route's own HTTP contract where applicable | Preserve method handling, authorization, response headers and side effects. Record these routes in the inventory even when HTML composition does not apply. |
 
+**Offline review basis and rules (applied in Part 1).** You have this document only. The source paths are provenance for the maintainer. Use the embedded source excerpts and worked examples below for your review. Distinguish observed behavior, inferred risks and proposed changes. Cite an evidence ID for every source-level finding. If a claim needs code or measurements outside this packet, identify the missing observation and how the maintainer could obtain it. Do not claim to have inspected a server, run tests or measured a speedup.
 
-**Offline review instructions for Claude.** You have this document only. The source paths are provenance for the maintainer. Use the embedded source excerpts and worked examples below for your review. Distinguish observed behavior, inferred risks and proposed changes. Cite an evidence ID for every source-level finding. If a claim needs code or measurements outside this packet, identify the missing observation and how the maintainer could obtain it. Do not claim to have inspected a server, run tests or measured a speedup.
-
-## Why these requests currently cost time
+### Why these requests currently cost time
 
 | Source in this checkout | Behavior to account for |
-|---|---|
-| [Front controller](public/index.php) and [HTTP runtime](webkernel/packages/http-runtime/src/Http.php) | A normal page request boots services, applies response headers and passes through CSRF handling and routing. Fragment hits still pay for this work. Keep lookup inside the authorized rendering path. |
-| [Simple-site controller](webkernel/packages/simple-site/src/Http/SiteController.php) | Calls `PageDiscovery::find()` before `applyLocale()`, then calls `View::resolve(...)->render()`. Locale-sensitive provider work must happen after locale resolution. Audit other providers before changing call order. |
-| [Page discovery](webkernel/packages/simple-site/src/Site/PageDiscovery.php) | For a provider URL without a matching template file, lookup can enumerate pages and then call the provider. Measure this separately from rendering. A deployment-built route-to-document map may help if discovery dominates. |
-| [Legal provider](app/src/Studio/Site/LegalDocumentPageProvider.php) | Reads a document, expands configured company tokens, then reads documents again to produce the search entries. Today the content path validation explicitly requires an English Markdown suffix. Caching only the final article markup leaves this upstream work intact. |
-| [Legal detail view](app/resources/views/pages/legal/document.inc.view.php) | Derives section anchors, renders Markdown, and consumes the sections in the mobile subheader and desktop rail. The provider independently generates anchors for search results. |
-| [Compiled view artifacts](webkernel/packages/view/src/Deployment/ViewArtifactBuilder.php) and [view engine](webkernel/packages/view/src/Engine.php) | Compiled PHP avoids parsing templates on each hit. Executing that PHP still renders nested components and slots. The proposed HTML cache is an additional layer. |
-| [Footer](app/resources/components-site/website/navigation.view.php) | “Server Build” samples elapsed PHP time during rendering. “Full Request Time” currently measures a second fetch of the same URL after DOMContentLoaded, with browser caching disabled. This doubles document requests in that flow. Use the original navigation timing for browser reporting and exclude the duplicate from benchmarks. |
+| --- | --- |
+| Front controller (`public/index.php`) and HTTP runtime (`webkernel/packages/http-runtime/src/Http.php`) | A normal page request boots services, applies response headers and passes through CSRF handling and routing. Fragment hits still pay for this work. Keep lookup inside the authorized rendering path. |
+| Simple-site controller (`webkernel/packages/simple-site/src/Http/SiteController.php`) | Calls `PageDiscovery::find()` before `applyLocale()`, then calls `View::resolve(...)->render()`. Locale-sensitive provider work must happen after locale resolution. Audit other providers before changing call order. |
+| Page discovery (`webkernel/packages/simple-site/src/Site/PageDiscovery.php`) | For a provider URL without a matching template file, lookup can enumerate pages and then call the provider. Measure this separately from rendering. A deployment-built route-to-document map may help if discovery dominates. |
+| Legal provider (`app/src/Studio/Site/LegalDocumentPageProvider.php`) | Reads a document, expands configured company tokens, then reads documents again to produce the search entries. Today the content path validation explicitly requires an English Markdown suffix. Caching only the final article markup leaves this upstream work intact. |
+| Legal detail view (`app/resources/views/pages/legal/document.inc.view.php`) | Derives section anchors, renders Markdown, and consumes the sections in the mobile subheader and desktop rail. The provider independently generates anchors for search results. |
+| Compiled view artifacts (`webkernel/packages/view/src/Deployment/ViewArtifactBuilder.php`) and view engine (`webkernel/packages/view/src/Engine.php`) | Compiled PHP avoids parsing templates on each hit. Executing that PHP still renders nested components and slots. The proposed HTML cache is an additional layer. |
+| Footer (`app/resources/components-site/website/navigation.view.php`) | “Server Build” samples elapsed PHP time during rendering. “Full Request Time” currently measures a second fetch of the same URL after DOMContentLoaded, with browser caching disabled. This doubles document requests in that flow. Use the original navigation timing for browser reporting and exclude the duplicate from benchmarks. |
 
 The reported staging samples were 109.92 ms for the pricing policy and 74.19 ms for home at the footer. They are individual observations. The target is **29 ms server time**. Record cache hits, cold misses and total server duration separately before attributing a saving to the view layer.
 
-## Decide what can be shared
+### Decide what can be shared
 
 A fragment is eligible when two authorized requests with the same declared inputs can receive identical public bytes. Follow the data through helpers, child components, slots and provider calls. A database read can supply cacheable public content if the data has a reliable revision. A template with no database reads can still depend on a session.
 
 | Inputs that determine the output | Proposed lifetime | Examples and boundary |
-|---|---|---|
+| --- | --- | --- |
 | Released code, config, files and translations | Deployment generation | Public article, home copy, fixed navigation labels. Include the site and effective locale. |
 | Mutable public data | Published revision, or a bounded TTL justified by acceptable staleness | Catalogue prices, currency rates. Include validated currency when the output contains converted amounts. Agree on tolerated staleness with the data owner. |
 | Session, identity, permissions, submitted values or secrets | Render for this request | Shortlist count, account status, CSRF fields, one-time messages and CSP nonces. |
@@ -55,9 +379,9 @@ A fragment is eligible when two authorized requests with the same declared input
 
 Dynamic is the default. Start with a few substantial fragments. Caching each heading, paragraph or icon individually can cost more in lookups than it saves. Device width normally belongs in responsive CSS and does not require a cache variant.
 
-## Proposed view contract
+### Proposed view contract
 
-The following signatures and directive are **illustrative APIs**. Evaluate these signatures against the target lifecycle and all site consumers. Propose replacements when the existing abstractions force eager work or hide dependencies.
+The following signatures and directive are **illustrative APIs**. Evaluate these signatures against the target lifecycle and all site consumers. Propose replacements when the existing abstractions force eager work or hide dependencies. **\[Amended\]** See Part 1, section 1.4 item 1: replace the closure-based `remember()` with `lookup()` plus `publish()` and emit the inline conditional form.
 
 ```php
 final readonly class FragmentKey
@@ -89,11 +413,11 @@ The engine would supply site, generation and resolved locale. Authors declare a 
 
 On a hit, emit the stored HTML exactly once and skip the block, including its component construction. On a miss, capture its output, publish it only after successful completion and emit the same bytes. Preserve escaping at the original template expressions. Only the renderer may produce trusted cached HTML. Never read stored HTML via PHP include.
 
-**Review the compiler before choosing closure syntax.** [Pipeline](webkernel/packages/view/src/Compile/Pipeline.php) defers slots, tokenizes PHP, then processes components, statements and echoes in inline HTML. A generated closure needs the original view variables, engine bindings and slot context. Copying every variable via get_defined_vars() on every hit would add cost and capture private state. A generated conditional around the existing block with output buffering on the miss branch is another implementation of the same lazy contract. Check scope, exception cleanup and nested buffer depth for both. Reject unmatched directives at compile time. For the first version, reject nested fragments and control flow that exits a capture early unless semantics are explicitly supported.
+**Review the compiler before choosing closure syntax.** Pipeline (`webkernel/packages/view/src/Compile/Pipeline.php`) defers slots, tokenizes PHP, then processes components, statements and echoes in inline HTML. A generated closure needs the original view variables, engine bindings and slot context. Copying every variable via `get_defined_vars()` on every hit would add cost and capture private state. A generated conditional around the existing block with output buffering on the miss branch is another implementation of the same lazy contract. Check scope, exception cleanup and nested buffer depth for both. Reject unmatched directives at compile time. For the first version, reject nested fragments and control flow that exits a capture early unless semantics are explicitly supported.
 
 A cached block must be safe to skip. Inspect `@once`, pushes, sections, hooks, asset/preload registration, generated IDs and component slots. HTML alone cannot replay changes to engine state. Move required registration outside the boundary or mark the fragment ineligible. Check multiple instances in the same response for duplicated IDs, styles and missing scripts. Do not cache a parent containing a dynamic child: a parent hit would skip that child too.
 
-## Locale, files and invalidation
+### Locale, files and invalidation
 
 1. Resolve the site and effective locale against configured supported locales. Use the same result for `__t()`, Markdown selection, search and the document language. A raw Accept-Language header, cookie value, URL or query string is unsuitable as a cache key.
 2. Use a stable document ID such as `pricing-policy`. Select `pricing-policy.fr.md` for French and use the configured fallback when absent. Resolve only registered document paths within the content directory. Define what happens if neither file exists using the existing missing-document behavior.
@@ -102,7 +426,7 @@ A cached block must be safe to skip. Inspect `@once`, pushes, sections, hooks, a
 5. Sort named variants and encode typed values unambiguously before hashing the key. Keep the original field names for diagnostics. Include site prefix or canonical origin if these can vary within a site and affect links. Prefer configured canonical values. Limit variants to registered IDs, locales and currencies.
 6. In development, bypass persistent fragment reuse by default so view and translation edits appear immediately. Under deployment, use the active immutable generation throughout the request. Missing generation or unavailable storage should fall back to ordinary rendering.
 
-## Worked example — a multilingual document
+### Worked example — a multilingual document
 
 The provider should expose cheap document identity and metadata before expensive work. Move Markdown parsing and search-index preparation behind their respective lookups. Use the same Markdown processing and escaping rules as the existing view, including the current treatment of trusted HTML. Review the parser's treatment of fenced code, inline markup, duplicate headings and non-Latin characters.
 
@@ -128,7 +452,7 @@ Build search entries once per site, release and page locale, across the document
 
 For home, audit the practice and project catalogues and image preload registration before selecting boundaries. For navigation, inspect currency controls, shortlist counts and per-request form tokens before sharing any subtree. Migrate contact, account and inquiry flows to the same composition contract, with their private producers evaluated per request.
 
-## Storage, concurrency and operations
+### Storage, concurrency and operations
 
 - First candidate: files outside the document root, under a deployment generation in runtime storage. Use hashed filenames, restrictive ownership and data-only reads. Evaluate APCu only if profiling finds file lookup expensive and the target PHP-FPM environment supports it.
 - Write to a temporary file in the destination directory and rename atomically. Distinguish an empty cached string from a miss. Never publish a partial buffer or an exception response. Invalid or unreadable entries are misses. A write failure should still return the successfully rendered response.
@@ -136,14 +460,14 @@ For home, audit the practice and project catalogues and image preload registrati
 - Partition by deployment and schema version. Switch generations atomically with the existing deployment receipt. Retire old files according to the rollback window and allow in-flight readers to finish. For multiple nodes, document how each node receives the same release and mutable-data revision.
 - Keep authorization and request checks ahead of reuse. Internal fragment caching does not authorize shared HTTP caching of the assembled response. Preserve response headers, cookies and per-response nonce handling. Never store personalized HTML, form drafts, tokens, private search entries or request headers in a shared fragment or in cache diagnostics.
 
-## Measurement and acceptance
+### Measurement and acceptance
 
 Benchmark every HTML route family on the same staging release and PHP configuration. Include home and the pricing policy for comparison with the reported baseline. Exercise anonymous and authenticated traffic, supported locales and currency variants where applicable. Record response status, generation, sample count, request concurrency and any profiling flags. Compare baseline, first miss and repeated hits. Report median, p95, maximum and count exceeding 29 ms. A median below target does not establish a maximum below target. A 403 or an error page is not a rendering sample.
 
 Use existing request and view profiling to attribute time to bootstrap, provider discovery, Markdown, search preparation, view rendering and assembly. Instrument cache lookup, hit/miss, render-on-miss and write duration with bounded fragment labels. Confirm that on a hit both Markdown parsing and index rebuilding have zero calls. Measure again with profiling disabled. Curl TTFB includes network time and is a separate number from server duration.
 
 | Scenario | Acceptance condition |
-|---|---|
+| --- | --- |
 | First render and repeat request | Same visible content, markup semantics and links. Repeat skips expensive producers. An intentionally dynamic footer timing can differ. |
 | French, English, Arabic and missing translation | Each request sees the correct locale, direction, labels, fallback article and search results. Switching locales in either order does not reuse another variant. |
 | Anchor consistency | Desktop TOC, mobile TOC and search resolve to the same headings, including duplicates and headings in translated files. |
@@ -152,7 +476,7 @@ Use existing request and view profiling to attribute time to bootstrap, provider
 | Concurrent misses, renderer exception, disk full or corrupt entry | Healthy requests receive complete responses. A failed write or render cannot replace a valid entry with partial output. |
 | Development edits and cache disablement | Editing a Markdown file or template shows the new content. Disabling fragment caching restores normal rendering without changing a URL. |
 
-## Questions for Claude Code before implementation
+### Review questions (answered in Part 1)
 
 1. Trace representative routes using the embedded evidence below; identify missing evidence explicitly. Which work happens before the view starts, which work disappears on a hit, and what does the common HTTP and rendering path still cost? Identify changes needed across package boundaries.
 2. Identify every input and side effect of each candidate fragment. Show where tenant/site, deployment, locale, fallback source, data revision and any additional public variants are resolved.
@@ -162,7 +486,11 @@ Use existing request and view profiling to attribute time to bootstrap, provider
 6. Compare file artifacts, request-time fragment population and optional deployment warming on this host. Specify invalidation, cleanup, observability and rollback behavior.
 7. Return a review with file and line references, confirmed findings, changes recommended to this proposal, a site-wide implementation and cutover plan listing affected packages, consumers, obsolete APIs to remove, artifact publication order and rollback procedure and a repeatable benchmark protocol. Mark estimates as estimates. Implementation and rollout follow review.
 
-## Framework audit beyond the view compiler
+*(Answered in Part 1, sections 1.3–1.7.)*
+
+---
+
+# Part 3 — Framework audit beyond the view compiler (retained in full)
 
 Scope of this source review: the central packages under `../webkernel/packages` (relative to the site root) and the packages shipped under `webkernel/packages`. Findings below concern the HTTP, rendering, caching and release paths. They are code observations, not timings from PHP-FPM. Priority expresses dependency order.
 
@@ -200,7 +528,9 @@ Both HTTP trees contain opt-in profiling, with differing details. Establish a co
 
 **Review deliverable:** for every proposed framework change, identify the owning package, both source revisions, the callers affected, the work removed on a hit, the correctness invariant and the measurement that would reject the change. Review of unrelated packages such as mail, exporters and queues requires an independently identified dependency on the measured request or publication path.
 
-## Embedded source evidence for offline review
+---
+
+# Part 4 — Embedded source evidence (retained in full)
 
 Exact excerpts from the local source trees on 2026-12-04. Each block is a separate contiguous range. Fingerprints are the first 16 hex characters of SHA-256 of the complete source file. They identify the inspected file, not the revision running on staging.
 
@@ -229,7 +559,6 @@ Central checkout. Compare where bindings and views come from with E2 before prop
         $mark_phase('services');
 
 ```
-
 
 ### E2. Application bootstrap
 
@@ -284,7 +613,6 @@ Site checkout. Every fragment hit reached through this runtime still pays for bo
         I18nContext::flush();
         $mark_phase('services');
 ```
-
 
 ### E3. Release selection and activation
 
@@ -341,7 +669,6 @@ The reader consults a mutable receipt. Multiple consumers can select different g
         if (! is_string($relative)) {
 ```
 
-
 ### E4. Builder publication order
 
 Builders prepare a generation before the active receipt changes. Review publishers that also write outside the generation.
@@ -383,7 +710,6 @@ Builders prepare a generation before the active receipt changes. Review publishe
             return 0;
 ```
 
-
 ### E5. Provider lookup
 
 Read this with E6. Resolving a route can run a provider before rendering or consulting a view fragment.
@@ -414,7 +740,6 @@ Read this with E6. Resolving a route can run a provider before rendering or cons
         return null;
     }
 ```
-
 
 ### E6. Order of document and locale resolution
 
@@ -449,7 +774,6 @@ A provider may need French while preparing data. Choosing French after the provi
         return new Response($html, (int) ($props['status'] ?? 200), ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 ```
-
 
 ### E7. Legal article and corpus work
 
@@ -497,7 +821,6 @@ The article is read and the search corpus traversed in the provider. A hit in a 
                 $searchSource = strtr($searchSource, [
 ```
 
-
 ### E8. Compiled PHP variable scope
 
 The engine extracts view variables and binds a component scope. Generated code must preserve these bindings inside a lazy region.
@@ -527,7 +850,6 @@ The engine extracts view variables and binds a component scope. Generated code m
         \Closure::bind($__webkernel_render, $this, $__webkernel_render_component::class)($__webkernel_file, $__webkernel_data);
 ```
 
-
 ### E9. Existing cache primitive
 
 A non-null hit skips the callback. This method alone does not coordinate two workers that both miss. The boolean distinguishes a hit from local computation, not successful publication.
@@ -553,9 +875,7 @@ A non-null hit skips the callback. This method alone does not coordinate two wor
         return [$value, false];
     }
 
-    /**
 ```
-
 
 ### E10. Session-bound token
 
@@ -580,7 +900,6 @@ Caching these form bytes could send one visitor a token issued for a different s
         return $tokens[$form_id];
     }
 ```
-
 
 ### E11. Footer timing
 
@@ -610,7 +929,73 @@ The second block is JavaScript embedded in the view. A navigation immediately fo
                   target.textContent = 'error';
 ```
 
-## Worked designs for the offline reviewer
+### E12. Full footer markup and script (added after the first review pass)
+
+Supplied by the maintainer as the complete footer block of `app/resources/components-site/website/navigation.view.php`. No line range or fingerprint was given, so this is not an exact-range excerpt like E1–E11. It contains the two E11 ranges and everything between and after them.
+
+```php
+<div>
+  <footer class="nm-footer" id="contact" style="margin-top:5rem;">
+      <span class="nm-footer-copy" style="margin-bottom:0rem;">
+          (c) {{ $studio_config['company']['name'] }} - {{ $studio_config['company']['location'] }} - Server Build: {{ number_format(request_time(), 2, ',', ' ') . ' ms' }} - Full Request Time: <span id="request-time">measuring...</span>
+          </span>
+      </span>
+      <div class="nm-footer-links">
+          @foreach ($nav_items['footer'] as $item)
+              <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['data_open_privacy_settings'] ?? false) x-on:click.prevent="$dispatch('open-modal', { id: 'nm-privacy-settings-modal' })" @endif @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
+          @endforeach
+      </div>
+  </footer>
+
+  <script>
+      async function fetchWithTiming(url, options = {}) {
+          const start = performance.now();
+          const response = await fetch(url, options);
+
+          if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+          }
+
+          const raw = await response.text();
+          let data = raw;
+
+          try {
+              data = JSON.parse(raw);
+          } catch (_err) {
+              // Keep raw text when response body is HTML or plain text.
+          }
+
+          const durationMs = (performance.now() - start).toFixed(2).replace('.', ',');
+          const target = document.getElementById('request-time');
+
+          if (target) {
+              target.textContent = `${durationMs} ms`;
+          }
+
+          return data;
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+          fetchWithTiming(window.location.href, {
+              cache: 'no-store',
+              headers: {
+                  'X-Requested-With': 'XMLHttpRequest',
+              },
+          }).catch((err) => {
+              const target = document.getElementById('request-time');
+              if (target) {
+                  target.textContent = 'error';
+              }
+              console.error(err);
+          });
+      });
+  </script>
+</div>
+```
+
+---
+
+# Part 5 — Worked designs (retained in full)
 
 All snippets below are proposed contracts or pseudocode. They are not commands to run against a deployment.
 
@@ -645,6 +1030,25 @@ echo $forms->renderInquiry($currentRequest);
 ```
 
 On a miss, the article reader runs once for the producer, renders the component and returns its HTML. On a hit, neither the reader nor component runs. In both cases the form gets the current visitor's state. A component that calls a preload registry while rendering has an additional output. Move its public preload declarations into release metadata before making that component skippable.
+
+**\[Amended\]** Same contract, inline form without a closure (see Part 1, Q3). The article load and render sit in the miss branch; the inquiry form stays outside every fragment:
+
+```php
+<?php $__fk = $__webkernel_fragments->key('legal.article', ['doc' => $articleId]); ?>
+<?php if (($__fh = $__webkernel_fragments->lookup($__fk)) === null):
+    $__fl = ob_get_level(); ob_start();
+    try {
+        $article = $articles->loadPublished($articleId, $locale);
+        echo $views->renderPublicArticle($article);
+        $__fh = ob_get_clean();
+    } catch (\Throwable $__e) {
+        while (ob_get_level() > $__fl) { ob_end_clean(); }
+        throw $__e;
+    }
+    $__webkernel_fragments->publish($__fk, $__fh);
+endif; echo $__fh; ?>
+<?= $forms->renderInquiry($currentRequest) /* every request */ ?>
+```
 
 ### Resolve a French article with an English fallback
 
