@@ -20,6 +20,7 @@ parser.add_argument('--cookie', default='')
 parser.add_argument('--locale', default='en')
 parser.add_argument('--currency', default='')
 parser.add_argument('--profile', choices=['on', 'off'], default='off')
+parser.add_argument('--user-agent', default='Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')
 parser.add_argument('--header', action='append', default=[], help='Additional request header; may be repeated')
 args = parser.parse_args()
 _session_jars = threading.local()
@@ -47,6 +48,7 @@ def sample(url, jar=None):
         command = [
             'curl', '-sS', '-o', body.name, '-D', headers.name,
             '-w', '%{http_code} %{time_starttransfer} %{content_type}',
+            '-A', args.user_agent,
             '-H', 'Accept-Language: ' + args.locale,
         ]
         cookie_parts = [args.cookie] if args.cookie else []

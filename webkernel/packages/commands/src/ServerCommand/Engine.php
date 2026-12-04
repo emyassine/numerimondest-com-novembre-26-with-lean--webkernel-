@@ -159,6 +159,10 @@ final class Engine
             $env = [];
         }
         $env['WEBKERNEL_SERVER_MOUNTS'] = json_encode($this->mounts, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        // Local work must always render current source, even when a previous
+        // deployment receipt and public fragment cache remain in the checkout.
+        $env['WEBKERNEL_DISABLE_DEPLOYMENT_ARTIFACTS'] = '1';
+        $env['WEBKERNEL_DISABLE_FRAGMENTS'] = '1';
         if ($this->profile_lifecycle) {
             $env['WEBKERNEL_PROFILE_LIFECYCLE'] = '1';
         }

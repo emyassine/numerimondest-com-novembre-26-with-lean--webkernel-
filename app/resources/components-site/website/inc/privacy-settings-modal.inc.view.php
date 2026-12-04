@@ -4,7 +4,8 @@
     description="Manage browser storage and how this site appears on your device."
     icon="heroicon-o-adjustments-horizontal"
     width="lg"
-    close-button
+    :close-button="true"
+    :close-by-escaping="true"
 >
     @include('global::website.inc.privacy-settings.inc', ['surface' => 'modal'])
 </x-webkernel-platform::modal>

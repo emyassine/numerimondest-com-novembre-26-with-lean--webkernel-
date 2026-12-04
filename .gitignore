@@ -22,3 +22,4 @@ web-sync.config.json
 /runtime/telemetry/
 portal/application/vendor/
 portal/perfex_v3.4.0.zip
+/runtime/tmp/

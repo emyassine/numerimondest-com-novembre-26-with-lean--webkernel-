@@ -25,8 +25,34 @@ try {
     check(Release::read($root)['generation'] === str_repeat('b',32), 'Rollback does not affect in-flight request');
     Release::endRequest(); Release::beginRequest();
     check(Release::read($root)['generation'] === str_repeat('a',32), 'Rollback visible next request');
+    putenv('WEBKERNEL_DISABLE_DEPLOYMENT_ARTIFACTS=1');
+    Release::beginRequest();
+    check(Release::read($root) === null, 'Development server bypasses a leftover deployment receipt');
+    Release::endRequest();
+    putenv('WEBKERNEL_DISABLE_DEPLOYMENT_ARTIFACTS');
+    file_put_contents($root.'/platform-cache.lock', '{corrupt');
+    Release::beginRequest();
+    check(Release::read($root) === null, 'Corrupt disposable receipt falls back to dynamic rendering');
+    Release::endRequest();
+    $missingGeneration = str_repeat('c', 32);
+    file_put_contents($root.'/platform-cache.lock', json_encode([
+        'format' => 1,
+        'generation' => $missingGeneration,
+        'artifacts' => ['views' => 'runtime/cache/deploy/'.$missingGeneration.'/views'],
+    ], JSON_THROW_ON_ERROR));
+    Release::beginRequest();
+    check(Release::read($root) === null, 'Missing disposable generation artifact falls back to dynamic rendering');
+    Release::endRequest();
+    file_put_contents($root.'/platform-cache.lock', json_encode([
+        'format' => 1,
+        'generation' => str_repeat('d', 32),
+        'artifacts' => ['views' => 'runtime/cache/deploy/'.str_repeat('d', 32).'/../outside'],
+    ], JSON_THROW_ON_ERROR));
+    Release::beginRequest();
+    check(Release::read($root) === null, 'Unsafe disposable artifact path falls back to dynamic rendering');
+    Release::endRequest();
     Release::beginBuild(); check(Release::read($root) === null, 'Build bypass'); Release::endBuild();
-    echo "PASS release snapshot: activation, rollback, dynamic null, worker reset, build bypass\n";
+    echo "PASS release snapshot: activation, rollback, dynamic fallback, invalid or missing artifacts, worker reset, build bypass\n";
 } finally {
     Release::endRequest();
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);

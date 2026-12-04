@@ -47,7 +47,7 @@ use App\Studio\Integration\Crm\Crm;
 .nm-header {
   position: fixed;
   inset: 0 auto auto 50%;
-  z-index: 50;
+  z-index: 30;
   width: min(calc(100vw - 40px), 1408px);
   transform: translateX(-50%);
   padding: 8px 50px;

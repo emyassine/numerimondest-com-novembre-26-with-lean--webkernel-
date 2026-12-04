@@ -58,7 +58,7 @@ final class DeploymentLock
     /** @return array{format: int, generation: string, artifacts: array<string, string>}|null */
     public static function read(string $root_path): ?array
     {
-        if (self::$build_mode) {
+        if (self::$build_mode || getenv('WEBKERNEL_DISABLE_DEPLOYMENT_ARTIFACTS') === '1') {
             return null;
         }
         $root = rtrim($root_path, '/\\');
@@ -81,7 +81,7 @@ final class DeploymentLock
             return null;
         }
 
-        $contents = file_get_contents($path);
+        $contents = @file_get_contents($path);
         $payload = is_string($contents) ? json_decode($contents, true) : null;
         if (
             ! is_array($payload)
@@ -90,7 +90,7 @@ final class DeploymentLock
             || preg_match('/\A[a-f0-9]{32}\z/', $payload['generation']) !== 1
             || ! is_array($payload['artifacts'] ?? null)
         ) {
-            throw new RuntimeException('The platform-cache.lock file is invalid. Run ./platform deploy to rebuild it.');
+            return self::ignoreInvalidReceipt($root_path);
         }
 
         foreach ($payload['artifacts'] as $key => $relative_path) {
@@ -102,7 +102,7 @@ final class DeploymentLock
                 || in_array('..', explode('/', str_replace('\\', '/', $relative_path)), true)
                 || ! str_starts_with($relative_path, 'runtime/cache/deploy/'.$payload['generation'].'/')
             ) {
-                throw new RuntimeException('The platform-cache.lock file contains an invalid artifact path.');
+                return self::ignoreInvalidReceipt($root_path);
             }
         }
 
@@ -118,6 +118,14 @@ final class DeploymentLock
         }
 
         return $payload;
+    }
+
+    /** A broken disposable release receipt must not prevent dynamic rendering. */
+    private static function ignoreInvalidReceipt(string $root_path): ?array
+    {
+        self::requestSilentRecoveryDeployment($root_path);
+
+        return null;
     }
 
     public static function artifactDirectory(string $root_path, string $key): ?string

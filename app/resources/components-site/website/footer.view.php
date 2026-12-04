@@ -54,7 +54,7 @@
         </span>
         <div class="nm-footer-links">
             @foreach ($items as $item)
-                <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['data_open_privacy_settings'] ?? false) x-on:click.prevent="$dispatch('open-modal', { id: 'nm-privacy-settings-modal' })" @endif @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
+                <a href="{{ $item['href'] }}" class="{{ $item['class'] ?? '' }}" @if ($item['data_open_privacy_settings'] ?? false) x-data x-on:click.prevent="$dispatch('open-modal', { id: 'nm-privacy-settings-modal' })" @endif @if ($item['external'] ?? false) target="_blank" rel="noreferrer" @endif>{{ $item['label'] }}</a>
             @endforeach
         </div>
     </footer>

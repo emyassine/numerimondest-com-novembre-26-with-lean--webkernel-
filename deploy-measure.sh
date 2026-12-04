@@ -265,7 +265,11 @@ def paint(value, style):
     return f"{colors[style]}{value}{colors['reset']}"
 
 def summary(label, key):
-    values = [row[key] for row in rows if row[key] is not None]
+    status_key = "first_status" if key.startswith("first_") else "repeat_status"
+    values = [
+        row[key] for row in rows
+        if row[key] is not None and row[status_key].isdigit() and 200 <= int(row[status_key]) < 300
+    ]
     if not values:
         return f"{label}: no successful measurements"
     return (
@@ -282,7 +286,15 @@ summaries = [
 print(paint(f"Pages measured: {len(rows)}", "bold"))
 first_encodings = Counter(row["first_encoding"] for row in rows)
 repeat_encodings = Counter(row["repeat_encoding"] for row in rows)
+first_codes = Counter(row["first_status"] for row in rows)
+repeat_codes = Counter(row["repeat_status"] for row in rows)
+unexpected = [row for row in rows if row["first_status"] != "200" or row["repeat_status"] != "200"]
 print(f"Server Content-Encoding: first={dict(first_encodings)}; repeat={dict(repeat_encodings)}")
+print(f"HTTP status counts: first={dict(first_codes)}; repeat={dict(repeat_codes)}")
+if unexpected:
+    print("Unexpected HTTP responses (excluded from successful timing summaries):")
+    for row in unexpected:
+        print(f"  {row['label']}: {row['first_status']}/{row['repeat_status']}")
 for line in summaries:
     label, values = line.split(":", 1)
     print(f"{paint(label, 'cyan')}:{values}")
@@ -404,6 +416,7 @@ if export_path:
         f"Pages measured: {len(rows)}",
         f"First hit HTTP statuses: {dict(first_codes)}",
         f"Repeat hit HTTP statuses: {dict(repeat_codes)}",
+        f"Unexpected HTTP responses: {len(unexpected)} (excluded from successful timing summaries)",
         "",
         *summaries,
         "",
@@ -412,6 +425,8 @@ if export_path:
     ]
     with open(export_path, "w", encoding="utf-8") as destination:
         destination.write("\n".join(report))
+if unexpected:
+    raise SystemExit(1)
 PY
 if [[ "$EXPORT_REPORT" == true ]]; then
     printf '\nExport written: %s\n' "$EXPORT_PATH"
